@@ -100,7 +100,7 @@ Based on the technologies we've discussed and the code you've shared:
 
 - JS
 - System design
-- Polyfill
+- Polyfill - pratice map,filter,reduce
 
 <br>
 - Node js
@@ -118,7 +118,7 @@ Based on the technologies we've discussed and the code you've shared:
 
 <br>
 
-- Testing
+- Testing - ek test karo jisme api call and component test
 - TS
 - write based
 

@@ -1,3 +1,1805 @@
+> ### Render phase vs commit phase. walkmethorugh details about including dom mutation, layout effect, passive effect and browser painting occurs
+
+Here `layout effect is useLayouteffect` and `passive effect is useEffect`.
+
+In React Fiber, the work is divided into **two phases: Render Phase and Commit Phase.**
+
+| Render Phase                                                                | Commit Phase                                              |
+| --------------------------------------------------------------------------- | --------------------------------------------------------- |
+| React calculates what changes are needed in the UI.                         | React applies those changes to the actual DOM.            |
+| React compares the old Fiber tree with the new Fiber tree (reconciliation). | React updates, inserts, or removes DOM elements.          |
+| It determines which components need to update.                              | It runs effects and lifecycle-related operations.         |
+| It can be paused, resumed, or discarded (in concurrent rendering).          | It is synchronous and cannot be interrupted once started. |
+| No actual DOM changes happen here.                                          | Actual DOM changes happen here.                           |
+
+
+**Simple example**
+
+Suppose you update a counter from `0` to `1`.
+
+- **Render Phase:** React calculates that the text `0` needs to change to `1`.
+- **Commit Phase:** React updates the actual DOM, and you see `1` on the screen.
+
+**Interview one-liner:** Render phase determines *what needs to change*, while commit phase *applies those changes to the DOM*.
+
+<br>
+
+#### What is a Passive Effect in React?
+
+A **passive effect** is an effect that runs **after React has committed the DOM changes and the browser has had a chance to paint the UI**.
+
+In React, passive effects are created using `useEffect()`.
+
+```js
+useEffect(() => {
+  console.log("Passive effect executed");
+}, []);
+```
+
+<br>
+<br>
+
+> ### React Element object vs Fiber node
+
+- React Element aur Fiber Node dono JavaScript objects hain, lekin dono ka purpose alag hai
+- React Element ek lightweight object hota hai jo describe karta hai ki UI mein kya render karna hai—jaise 
+  ```js
+  { type: "div", props: { className: "app" } }`; 
+  ```
+- Jabki Fiber Node React ka internal object hota hai jo us component ya DOM element ko rendering system mein represent karta hai aur uska work track karta hai, jaise parent (`return`), child (`child`), sibling (`sibling`), props, state, update aur rendering-related information.
+- Simple words mein, **React Element UI ka blueprint/description hai, aur Fiber Node React ka internal working record hai jiske through React us blueprint ko process, update aur DOM mein commit karta hai**
+
+<br>
+<br>
+
+> ### React Reconciliation - Complete Internal Working
+
+#### How React creates the initial DOM (Initial Mount)
+
+Suppose we have this application:
+
+```js
+import { useState } from "react";
+
+function App() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div className="app">
+      <h1>Counter</h1>
+      <p>Count: {count}</p>
+      <button onClick={() => setCount(count + 1)}>
+        Increment
+      </button>
+    </div>
+  );
+}
+```
+
+And our HTML contains:
+
+```js
+<div id="root"></div>
+```
+
+We initialize React:
+
+```js
+import { createRoot } from "react-dom/client";
+
+const root = createRoot(document.getElementById("root"));
+
+root.render(<App />);
+```
+
+<br>
+
+#### Stage 1 - `createRoot()` creates React's root infrastructure
+
+You have this:
+
+```js
+const root = createRoot(document.getElementById("root"));
+```
+
+React receives the actual DOM element:
+
+```js
+<div id="root"></div>
+```
+
+React now initializes its internal root structure. Two important things are created:
+
+**1. FiberRoot**
+
+This is the root-level object. Manages the React root, including scheduling and root rendering information.
+
+**2. HostRoot Fiber**
+
+Root of the Fiber tree
+
+
+At this moment, React has initialized its root, but your `App` component has not been rendered yet.
+
+<br>
+
+#### Stage 2 — `root.render(<App />)` schedules the render
+
+Now you execute:
+
+```js
+root.render(<App />);
+```
+
+**What happens here?**
+
+`<App />` has already been converted by Babel into a `React Element object` representing the `App` component.
+
+Conceptually:
+
+```js
+{
+  type: App,
+  props: {},
+  key: null
+}
+```
+
+React receives this element through `root.render()` and **schedules an update on the HostRoot Fiber**.
+
+Conceptually, React's root update queue now contains the instruction:
+
+> Render this `App` element as the root of my application.
+
+```
+FiberRoot
+   |
+   ↓
+HostRoot Fiber
+   |
+   └── Update Queue
+         └── Render <App />
+```
+
+React schedules the work for its renderer/reconciler to process.
+
+**Important:** `root.render()` doesn't directly call `App()` and doesn't immediately create all the DOM nodes. It initiates/schedules the rendering process.
+
+<br>
+
+#### Stage 2: React `starts the Render Phase` and processes `App`
+
+Now React starts processing this scheduled work. It enters the **Render Phase**, where it determines what the UI should look like.
+
+<br>
+
+**1. React processes the HostRoot Fiber**
+
+React's work loop starts with the `HostRoot` Fiber. It processes the pending update and gets the React Element Object representing `<App />`.
+
+```js
+<App />
+```
+
+This element contains information like:
+
+```js
+{
+  type: App,
+  props: {},
+  key: null
+}
+```
+
+<br>
+
+**2. React creates `App` Fiber**
+
+React uses the React Element Object to create a corresponding **Fiber node** for the `App` component.
+
+Conceptually, the Fiber looks something like this:
+
+```js
+{
+  type: App,
+  tag: FunctionComponent,
+  pendingProps: {},
+  child: null,
+  sibling: null,
+  return: HostRootFiber
+}
+```
+
+The `return` pointer represents the parent Fiber, while `child` and `sibling` pointers will help React traverse the tree.
+
+This is a simplified representation, not the exact internal structure.
+
+The important thing is that React now has a Fiber node for `App` that it can process.
+
+```
+FiberRoot
+   │
+   ▼
+HostRoot Fiber
+   │
+   ▼
+App Fiber
+```
+
+<br>
+
+**3. React executes `App`function**
+
+React now executes the function component through its rendering mechanism:
+
+```js
+function App() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div className="app">
+      <h1>Counter</h1>
+      <p>Count: {count}</p>
+      <button onClick={() => setCount(count + 1)}>
+        Increment
+      </button>
+    </div>
+  );
+}
+```
+
+During this execution:
+
+1. `useState(0)` retrieves the initial state, which is `0`.
+2. React prepares the `setCount` state update function.
+3. The function returns JSX.
+4. JSX is converted into React Element objects describing the `div`, `h1`, `p`, and `button`.
+
+```js
+{
+  type: "div",
+  props: {
+    className: "app",
+    children: [
+      {
+        type: "h1",
+        props: {
+          children: "Counter"
+        }
+      },
+      {
+        type: "p",
+        props: {
+          children: "Count: 0"
+        }
+      },
+      {
+        type: "button",
+        props: {
+          onClick: () => setCount(count + 1),
+          children: "Increment"
+        }
+      }
+    ]
+  }
+}
+```
+
+The `JSX compiler(Babel/React JSX transform)` transforms this `JSX into React Element objects` describing the UI
+
+At this point, React has the description of what the UI should look like, but it hasn't created the actual DOM elements yet.
+
+<br>
+<br>
+
+#### Stage 3: React reconciles the returned JSX and builds child Fibers
+
+**1. React creates child Fibers**
+
+React processes the returned `div` first and creates a Fiber for it.
+
+Then it processes the children of the `div`:
+
+- `h1` → creates a Fiber
+- `p` → creates a Fiber
+- `button` → creates a Fiber
+
+The text inside elements, such as `"Counter"` and `"Count: 0"`, can also have their own HostText Fibers.
+
+<br>
+
+**2. The Fiber tree gets expanded**
+
+Conceptually, the tree now looks like this:
+
+```
+HostRoot
+   │
+   ▼
+App
+   │
+   ▼
+div
+   │
+   ├── h1
+   │    └── "Counter"
+   │
+   ├── p
+   │    └── "Count: 0"
+   │
+   └── button
+        └── "Increment"
+```
+
+React connects these Fibers using pointers:
+
+- `child` → first child
+- `sibling` → next sibling
+- `return` → parent
+
+For example, the `div` Fiber's `child` points to `h1`, `h1`'s `sibling` points to `p`, and `p`'s `sibling` points to `button`.
+
+<br>
+
+**3. What is happening at this stage?**
+
+Because this is the first render:
+- All these child Fibers are new.
+- React identifies that these nodes need to be created in the DOM eventually.
+
+This process is part of **reconciliation**.
+
+<br>
+<br>
+
+#### Stage 4: React completes the Render Phase (Completion Work)
+
+<br>
+
+**1. React completes Fibers from the bottom upward**
+
+```
+          App
+           │
+           ▼
+          div
+           │
+     ┌─────┼─────┐
+     ▼     ▼     ▼
+    h1     p   button
+```
+
+- React pehle `div` ka Fiber Node create karta hai, phir uske children (`h1`, `p`, `button`) ke Fiber Nodes create aur process karta hai.
+- Jab children ka processing complete ho jaata hai, React wapas parent `div` Fiber par aata hai aur uska `completeWork` perform karta hai.
+- `completeWork` ke dauran `React DOM elements` (jaise `div`, `h1`, `p`, `button`) ko prepare karta hai aur children ke prepared DOM nodes ko parent ke saath assemble karta hai.
+- React ye bhi mark karta hai ki Commit Phase mein kya changes perform karne hain, jaise DOM nodes insert karna aur required properties/event handlers apply karna.
+- **Fiber complete hone ka matlab:** Us Fiber ka Render Phase wala processing work finish ho gaya hai; iska matlab ye nahi ki DOM browser mein insert ho chuka hai. Actual DOM changes Commit Phase mein hote hain.
+
+<br>
+
+**2. React prepares DOM instances**
+
+For the initial render, React DOM may create actual DOM objects during the Render Phase, such as:
+
+```js
+document.createElement("div");
+document.createElement("h1");
+document.createElement("p");
+document.createElement("button");
+```
+
+But these are **not yet attached to the visible `#root` container**.
+
+So there's an important distinction:
+
+- DOM objects may already have been created.
+- React is still in the Render Phase.
+- The visible browser DOM has not yet been updated with this new UI.
+
+<br>
+
+**3. The Render Phase finishes**
+
+Conceptually, the completed Fiber tree looks like this:
+
+```
+FiberRoot
+   │
+   ▼
+HostRoot
+   │
+   ▼
+App
+   │
+   ▼
+div  ← DOM instance prepared
+   │
+   ├── h1  ← DOM instance prepared
+   │    └── "Counter"
+   │
+   ├── p   ← DOM instance prepared
+   │    └── "Count: 0"
+   │
+   └── button ← DOM instance prepared
+        └── "Increment"
+```
+
+React has now finished determining what needs to be rendered and has prepared the necessary work.
+
+<br>
+<br>
+
+#### Stage 5: Commit Phase — React updates the actual DOM
+
+Now React enters the **Commit Phase**. Unlike the Render Phase, this phase applies the prepared changes to the actual browser DOM.
+
+**1. React inserts DOM nodes into the root container**
+
+Our HTML initially had an empty root:
+
+```js
+<div id="root"></div>
+```
+
+React now inserts the prepared DOM elements into this container.
+
+Conceptually, the resulting DOM becomes:
+
+```js
+<div id="root">
+  <div class="app">
+    <h1>Counter</h1>
+    <p>Count: 0</p>
+    <button>Increment</button>
+  </div>
+</div>
+```
+
+React performs the necessary DOM operations to create the visible UI, set attributes and properties, and attach event handling.
+
+<br>
+
+**2. React completes the commit work**
+
+During the Commit Phase, React also handles relevant commit-time work, such as layout effects and ref attachment, in the appropriate order.
+
+After React's DOM updates and synchronous commit work, the browser can paint the updated UI to the screen.
+
+<br>
+<br>
+
+### Current flow — Initial render complete
+
+```
+1. createRoot()
+       ↓
+2. root.render(<App />)
+       ↓
+3. Schedule update on HostRoot
+       ↓
+4. Render Phase
+   ├── Process HostRoot
+   ├── Create App Fiber
+   ├── Execute App()
+   ├── Reconcile returned JSX
+   └── Build Fiber tree
+       ↓
+5. Commit Phase
+   ├── Apply DOM mutations
+   ├── Attach event handling
+   ├── Handle refs and layout effects
+   └── Complete commit work
+       ↓
+6. Browser paints UI
+```
+
+<br>
+<br>
+
+#### Stage 6: User clicks Increment — React schedules a state update
+
+Now the user clicks the **Increment** button.
+
+```js
+() => setCount(count + 1)
+```
+
+it tells React that the component's state needs to be updated.
+
+React creates an `internal update record` for the state change. Conceptually, it may look like:
+
+```js
+{
+  action: 1,
+  // Other internal scheduling information
+}
+```
+The update is associated with the `useState` Hook belonging to the `App` Fiber.
+
+```
+App Fiber
+   │
+   └── useState Hook
+         │
+         ├── Current state: 0
+         │
+         └── Pending update: 1
+```
+
+React maintains this update information so it can process state updates in the appropriate order.
+
+<br>
+
+**3. React schedules work on the Fiber tree**
+
+React now marks the relevant Fiber as having pending work and schedules the update on the root.
+
+Conceptually:
+
+```
+FiberRoot
+   │
+   ▼
+HostRoot
+   │
+   ▼
+App Fiber  ← Pending state update
+   │
+   ▼
+div
+   ├── h1
+   ├── p
+   └── button
+```
+
+React uses its scheduling system (including **lanes**, which represent update priorities) to determine when this work should be processed.
+
+Now React starts processing that scheduled update.
+
+**1. React starts a new Render Phase**
+
+- Instead of creating an entirely new Fiber tree from scratch, 
+- React uses the `existing Fiber tree` and its `alternate mechanism` to `prepare` the `next version of the tree`. This next tree is called the **Work-in-Progress (WIP) Fiber tree**, where React processes the pending update.
+
+<br>
+
+**2. React processes the `useState` update queue**
+
+React reaches the `App` Fiber and processes its Hook state update queue.
+
+Previously:
+
+```
+count = 0;
+```
+
+The queued update was:
+
+```
+setCount(1);
+```
+
+React processes that update and calculates the new state:
+
+```
+count = 1;
+```
+
+This is the important point: **React calculates the updated state during the Render Phase, not by directly modifying the old state variable.**
+
+<br>
+
+**3. React executes `App()` again**
+
+React re-renders the `App` component with the `updated state`.
+
+```js
+function App() {
+  const [count, setCount] = useState(1); // New state during this render
+
+  return (
+    <div className="app">
+      <h1>Counter</h1>
+      <p>Count: {count}</p>
+      <button onClick={() => setCount(count + 1)}>
+        Increment
+      </button>
+    </div>
+  );
+}
+```
+
+The new returned React Elements object now describe:
+
+```js
+div
+ ├── h1 → "Counter"
+ ├── p  → "Count: 1"   ← Changed
+ └── button → "Increment"
+```
+
+<br>
+
+### Where we are now
+
+```
+Click Increment
+      ↓
+setCount(1)
+      ↓
+Update queued & scheduled
+      ↓
+React starts Render Phase
+      ↓
+Processes useState update queue
+      ↓
+New state = 1
+      ↓
+App() executes again
+      ↓
+Returns new React Elements
+      │
+      ├── h1 → "Counter"       (unchanged)
+      ├── p  → "Count: 1"      (changed)
+      └── button → "Increment" (unchanged)
+```
+<br>
+<br>
+
+#### Stage 8: Reconciliation — React compares the old and new trees
+
+In the previous stage, React executed `App` again and processed the Hook update queue.
+
+The new state is:
+
+```js
+count = 1;
+```
+
+So `App` returned new JSX describing:
+
+```js
+<div className="app">
+  <h1>Counter</h1>
+  <p>Count: 1</p>
+  <button onClick={() => setCount(count + 1)}>
+    Increment
+  </button>
+</div>
+```
+
+Now React needs to determine **what actually changed compared to the previous render**.
+
+**1. React compares the old and new React Elements**
+
+Previous render:
+
+```js
+<p>Count: 0</p>
+```
+
+New render:
+
+```js
+<p>Count: 1</p>
+```
+
+React compares the corresponding elements using reconciliation rules, primarily their **type and key**.
+
+| Old Element | New Element | Result            |
+| ----------- | ----------- | ----------------- |
+| `div`       | `div`       | Same type → reuse |
+| `h1`        | `h1`        | Same type → reuse |
+| `p`         | `p`         | Same type → reuse |
+| `button`    | `button`    | Same type → reuse |
+
+Because the element types remain the same, React can reuse the existing Fiber nodes rather than replacing the entire subtree.
+
+<br>
+
+**2. React identifies the actual change**
+
+Although React re-renders `App` and receives new JSX, the only meaningful change in our example is:
+
+```
+- Count: 0
++ Count: 1
+```
+
+Conceptually, React identifies the `p` element's text content as needing an update.
+
+```
+Old Fiber Tree                 New/WIP Fiber Tree
+
+App                            App
+ │                              │
+ ▼                              ▼
+div                            div   (reuse)
+ │                              │
+ ├── h1                         ├── h1  (unchanged)
+ ├── p                          ├── p   (text changed)
+ │   └── "Count: 0"              │   └── "Count: 1"
+ └── button                     └── button (unchanged)
+```
+
+React does not need to recreate the `div`, `h1`, `p`, or `button` DOM elements merely because the count changed.
+
+<br>
+
+**3. React marks the required update**
+
+During reconciliation, React records the work that needs to happen during the Commit Phase.
+
+Conceptually:
+
+```
+p Fiber
+   │
+   └── Update flag
+         │
+         └── Update text content from "Count: 0"
+             to "Count: 1"
+```
+
+This is a simplified explanation of the work React tracks internally using Fiber flags.
+
+<br>
+<br>
+
+#### Stage 9: Commit Phase — React updates only the changed DOM
+
+Now React enters the **Commit Phase** to apply this change to the actual browser DOM.
+
+**1. React uses the work identified during reconciliation**
+
+React already knows:
+
+- The `div` is the same element.
+- The `h1` is unchanged.
+- The `p` contains changed text.
+- The `button` is unchanged.
+
+Therefore, React doesn't need to recreate the entire UI.
+
+<br>
+
+**2. React updates the DOM**
+
+The previous DOM was:
+
+```js
+<p>Count: 0</p>
+```
+
+React performs the necessary DOM mutation to update it:
+
+```js
+<p>Count: 1</p>
+```
+
+The rest of the DOM remains intact:
+
+<br>
+
+**3. Browser displays the updated UI**
+
+After React commits the DOM changes, the browser can paint the updated screen.
+
+<br>
+<br>
+
+### **Entire update flow we have learned**
+
+```
+User clicks Increment
+        ↓
+setCount(1)
+        ↓
+React schedules update
+        ↓
+Render Phase
+        ↓
+App executes again
+        ↓
+Hook queue → new state = 1
+        ↓
+New React Elements are created
+        ↓
+Reconciliation compares old and new
+        ↓
+Identifies text change in <p>
+        ↓
+Commit Phase
+        ↓
+DOM text changes: 0 → 1
+        ↓
+Browser paints updated UI
+```
+
+
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+
+
+# **Topic 2 — React Fiber: Why React can interrupt rendering**
+
+So far, we learned how React performs rendering and reconciliation. Now let's understand **why React introduced Fiber architecture**.
+
+## **Stage 1: The problem with the old rendering approach**
+
+Imagine you have a React application with 5,000 components.
+
+When a state update happens, React needs to:
+
+1. Execute components.
+2. Compare old and new React Elements.
+3. Perform reconciliation.
+4. Determine the required DOM changes.
+
+In the older React architecture (before Fiber), rendering was largely synchronous and recursive. Once React started processing a large rendering task, it couldn't easily pause that work and give control back to the browser.
+
+### **Imagine this situation**
+
+The user types in a search input:
+
+```
+User types "R"
+       ↓
+React starts rendering 5,000 components
+       ↓
+Rendering takes 200ms
+       ↓
+User tries to type "E"
+       ↓
+Browser is busy
+       ↓
+Input feels laggy
+```
+
+JavaScript executes on the main thread, so if React occupies it with long-running rendering work, the browser may not get an opportunity to process input or paint smoothly.
+
+## **Main thread — blocking example**
+
+React rendering (200ms)
+
+Browser cannot process other main-thread work during this blocking task.
+
+Illustrative timeline, not a measured React workload.
+
+This could cause:
+
+- Laggy input
+- Frozen UI
+- Delayed animations
+- Poor user experience
+
+## **Why Fiber was introduced**
+
+React Fiber redesigned the reconciliation architecture so React can divide rendering work into smaller units.
+
+Instead of treating the entire rendering process as one large task, React can work on individual Fibers.
+
+Conceptually:
+
+```
+Old approach:
+
+Render everything ──────────────────────► Finish
+
+
+Fiber approach:
+
+Work 1 ──► Work 2 ──► Pause
+                         │
+                    Browser gets time
+                         │
+                  Resume Work 3 ──► Work 4
+```
+
+Fiber gives React the ability to:
+
+- Pause rendering work.
+- Resume rendering later.
+- Prioritize more important updates.
+- Abandon outdated rendering work.
+- Schedule work according to priority.
+
+**Important:** This interruptibility applies to the Render Phase, not the Commit Phase. React needs to commit a completed tree synchronously so the DOM doesn't end up partially updated.
+
+We'll stop here.
+
+**Next stage:** How a Fiber node represents an individual unit of work and how React traverses the Fiber tree to make rendering interruptible.
+
+
+
+## **Topic 2 — Stage 2: Fiber Node as a Unit of Work**
+
+In the previous stage, we learned that Fiber allows React to break rendering into smaller pieces of work so it can pause, resume, or prioritize rendering.
+
+Now let's understand **what exactly is one unit of work**.
+
+### **1. Every component/element gets a Fiber node**
+
+Consider our Counter:
+
+```
+function App() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div className="app">
+      <h1>Counter</h1>
+      <p>Count: {count}</p>
+      <button onClick={() => setCount(count + 1)}>
+        Increment
+      </button>
+    </div>
+  );
+}
+```
+
+React creates a Fiber tree conceptually like this:
+
+```
+App Fiber
+   │
+   ▼
+div Fiber
+   │
+   ├── h1 Fiber
+   │     └── Text Fiber
+   │
+   ├── p Fiber
+   │     └── Text Fiber
+   │
+   └── button Fiber
+         └── Text Fiber
+```
+
+Each Fiber node represents work React needs to perform or track for that particular component or element.
+
+For example:
+
+- `App` Fiber → execute the function component and process Hooks.
+- `div` Fiber → handle the host DOM element.
+- `p` Fiber → handle the paragraph and its children.
+- Text Fiber → handle text content.
+
+### **2. Fiber nodes contain traversal pointers**
+
+Fiber nodes are linked together using three important pointers:
+
+| Pointer   | Purpose                          |
+| --------- | -------------------------------- |
+| `child`   | Points to the first child Fiber  |
+| `sibling` | Points to the next sibling Fiber |
+| `return`  | Points back to the parent Fiber  |
+
+For example:
+
+```
+                 App
+                  │
+                child
+                  ▼
+                 div
+                  │
+                child
+                  ▼
+                 h1 ──sibling──► p ──sibling──► button
+                  ▲                ▲                 ▲
+                  └──── return ────┴──── return ────┘
+```
+
+These pointers allow React to traverse the tree without relying solely on recursive function calls.
+
+### **3. Why this makes rendering interruptible**
+
+React can process one Fiber, move to the next Fiber, and check whether it should continue or yield control.
+
+Conceptually:
+
+```
+Process App Fiber
+       ↓
+Process div Fiber
+       ↓
+Process h1 Fiber
+       ↓
+Should React continue?
+       │
+       ├── Yes → Process next Fiber
+       │
+       └── No  → Pause and yield
+                    ↓
+              Resume later
+```
+
+The Fiber node is therefore a unit of work React can process individually.
+
+Interview takeaway: Fiber is not just a tree representing the UI. It is also a data structure that represents units of work, with pointers that allow React to traverse, schedule, pause, resume, and prioritize rendering.
+
+We'll stop here.
+
+Next stage: **How React actually traverses the Fiber tree using&#x20;**`child`**,&#x20;**`sibling`**, and&#x20;**`return`**&#x20;pointers (the&#x20;**`beginWork`**&#x20;and&#x20;**`completeWork`**&#x20;flow).**
+
+
+
+## **Topic 2 — Stage 3: How React traverses the Fiber Tree**
+
+In the previous stage, we learned that Fiber nodes have three important pointers:
+
+- `child`
+- `sibling`
+- `return`
+
+Now let's see how React actually uses these pointers to traverse the Fiber tree.
+
+React's traversal has two major parts:
+
+1. **Begin Work** — process a Fiber and move down toward its children.
+2. **Complete Work** — once children are processed, complete the current Fiber and move back up.
+
+### **1. Begin Work — moving downward**
+
+React starts with the `App` Fiber.
+
+It processes the current Fiber and checks whether it has a child.
+
+If it has a child, React moves to that child.
+
+For our example:
+
+```
+App
+ └── div
+      ├── h1
+      ├── p
+      └── button
+```
+
+The traversal begins like this:
+
+```
+App
+ ↓
+div
+ ↓
+h1
+ ↓
+Text: Counter
+```
+
+Conceptually, React performs `beginWork` on each Fiber to determine what work is required and which child Fiber should be processed next.
+
+### **2. Complete Work — moving upward**
+
+Suppose React reaches the text node `"Counter"` and there are no more children to process.
+
+Now React cannot move further down, so it starts completing the work and moves back to its parent.
+
+```
+App
+ └── div
+      ├── h1
+      │    └── Counter  ← reached the bottom
+      │         ↑
+      │       Complete
+      │         ↑
+      │        h1
+      ├── p
+      └── button
+```
+
+During completion, React finishes the current Fiber and checks whether it has another sibling to process.
+
+### **3. React moves to siblings**
+
+After completing `h1`, React sees that `h1` has a sibling `p`.
+
+So instead of going back to `App` immediately, it moves to `p`.
+
+```
+div
+ ├── h1  ✓ Completed
+ ├── p   ← Next
+ └── button
+```
+
+After finishing `p`, it moves to `button`.
+
+Once all children are completed, React moves back to the parent `div`, then eventually to `App`.
+
+### **4. The complete traversal pattern**
+
+## **Fiber traversal**
+
+**App**
+
+beginWork ↓
+
+**div**
+
+beginWork ↓
+
+**h1**
+
+Complete ↑
+
+**p**
+
+Complete ↑
+
+**button**
+
+Complete ↑
+
+Children processed through siblings →
+
+Complete Work ↑
+
+Simplified traversal sequence:
+
+```
+App          → beginWork
+  div        → beginWork
+    h1       → beginWork
+      Text   → beginWork
+      Text   → completeWork
+    h1       → completeWork
+    p        → beginWork
+      Text   → beginWork
+      Text   → completeWork
+    p        → completeWork
+    button   → beginWork
+      Text   → beginWork
+      Text   → completeWork
+    button   → completeWork
+  div        → completeWork
+App          → completeWork
+```
+
+### **The important concept**
+
+React uses this traversal pattern:
+
+```
+Go DOWN  → beginWork
+Go DOWN  → beginWork
+No child → completeWork
+Go UP    → completeWork
+Sibling  → beginWork
+```
+
+This traversal allows React to process the Fiber tree in small units instead of doing the entire rendering task as one uninterrupted recursive operation.
+
+**Next stage:** We'll connect this traversal with scheduling—how React decides whether to continue processing Fibers, pause, yield to the browser, or resume later.
+
+
+## **Topic 2 — Stage 4: How React decides to continue, pause, or yield**
+
+In the previous stage, we learned how React traverses Fibers using `beginWork` and `completeWork`.
+
+Now the important question is:
+
+**After processing some Fibers, how does React decide whether to continue rendering or give control back to the browser?**
+
+This is where the **Scheduler and time slicing** come into play.
+
+### **1. React processes Fiber work**
+
+Suppose we have a large component tree:
+
+```
+App
+ └── Dashboard
+      ├── Header
+      ├── Sidebar
+      ├── Charts
+      ├── Reports
+      └── Transactions
+```
+
+React starts processing Fibers:
+
+```
+App         ✓
+Dashboard   ✓
+Header      ✓
+Sidebar     ✓
+Charts      ← Currently processing
+```
+
+React doesn't necessarily need to finish the entire tree in one go.
+
+### **2. React checks whether it should continue**
+
+Conceptually, React's work loop does something similar to:
+
+```
+while (nextUnitOfWork !== null) {
+  performUnitOfWork(nextUnitOfWork);
+
+  if (shouldYield()) {
+    break;
+  }
+}
+```
+
+This is **simplified pseudocode**, not the exact React implementation.
+
+- `performUnitOfWork()` processes one Fiber.
+- `shouldYield()` checks whether React should stop doing rendering work for now.
+
+If React should continue, it processes the next Fiber.
+
+If React should yield, it stops its current render work and allows the browser to handle other tasks.
+
+### **3. What happens when React yields?**
+
+Imagine rendering a large dashboard.
+
+## **Conceptual time-sliced rendering**
+
+Slice 1 — React rendering
+
+App
+
+Header
+
+Sidebar
+
+Charts
+
+Yield — browser gets a chance
+
+Input
+
+Paint
+
+Events
+
+Slice 2 — React resumes
+
+Reports
+
+Transactions
+
+Finish
+
+React may pause its render work, allow other main-thread work to run, and resume later.
+
+This helps improve responsiveness.
+
+### **4. Important clarification**
+
+Not every React render is interruptible in practice.
+
+- Concurrent rendering allows React to interrupt, restart, or abandon render work when appropriate.
+- React may render synchronously depending on the update and execution mode.
+- Individual JavaScript functions/components aren't magically interrupted in the middle of execution.
+- The Commit Phase is not time-sliced like the Render Phase; DOM mutations are committed synchronously.
+
+For example, if one component contains a huge synchronous loop, React cannot pause in the middle of that loop just because it uses Fiber.
+
+### **Interview takeaway**
+
+> React Fiber represents rendering as units of work. Its Scheduler and work loop allow React to process these units, check whether it should yield, and pause or resume render work to maintain UI responsiveness. This capability is primarily associated with concurrent rendering.
+
+We'll stop here.
+
+**Next stage:** How React prioritizes updates using **Lanes**, for example prioritizing user typing over a slow dashboard update.
+
+
+# **Topic 2 — Stage 5: React Lanes — Update Prioritization**
+
+In the previous stage, we learned that React can pause rendering, yield to the browser, and resume work later.
+
+Now the question is:
+
+**If multiple updates happen at the same time, which one should React process first?**
+
+This is where **Lanes** come in.
+
+## **1. Imagine this real-world scenario**
+
+Suppose you have a dashboard with:
+
+- A search input
+- A large table with 5,000 records
+- Filtering logic that takes time to render
+
+When a user types in the search box, two updates happen:
+
+```
+User types "R"
+       │
+       ├── Update search input value
+       │
+       └── Update/filter 5,000 records
+```
+
+Both updates are related, but they don't have equal importance.
+
+The search input should respond immediately. The large table can update slightly later.
+
+## **2. React assigns different priorities (Lanes)**
+
+React internally uses a system called **Lanes** to represent update priority.
+
+Conceptually:
+
+| Update                      | Priority        |
+| --------------------------- | --------------- |
+| Typing / urgent interaction | High priority   |
+| Normal UI updates           | Normal priority |
+| Transition updates          | Lower priority  |
+
+For example:
+
+```
+import { useState, useTransition } from "react";
+
+function Search() {
+  const [search, setSearch] = useState("");
+  const [filteredData, setFilteredData] = useState([]);
+  const [isPending, startTransition] = useTransition();
+
+  function handleChange(e) {
+    const value = e.target.value;
+
+    // Urgent update
+    setSearch(value);
+
+    // Non-urgent update
+    startTransition(() => {
+      setFilteredData(filterLargeDataset(value));
+    });
+  }
+
+  return (
+    <>
+      <input value={search} onChange={handleChange} />
+
+      {isPending && <p>Updating results...</p>}
+
+      <Results data={filteredData} />
+    </>
+  );
+}
+```
+
+### **What's happening here?**
+
+**Urgent update:**
+
+```
+setSearch(value);
+```
+
+React prioritizes updating the input so the user sees the typed character immediately.
+
+**Non-urgent update:**
+
+```
+startTransition(() => {
+  setFilteredData(filterLargeDataset(value));
+});
+```
+
+React marks the update as a Transition. This allows React to prioritize more urgent work, such as additional typing, over rendering the large results UI.
+
+## **3. How React handles competing updates**
+
+Imagine the user types `R`, then quickly types `E`.
+
+```
+Update 1: Search = "R"
+Update 2: Search = "RE"
+```
+
+React may start rendering results for `"R"`.
+
+But before it finishes, a newer urgent update arrives for `"RE"`.
+
+Conceptually:
+
+```
+Render results for "R"
+          │
+          ▼
+New urgent update: "RE"
+          │
+          ▼
+React can interrupt outdated rendering
+          │
+          ▼
+Prioritize "RE"
+          │
+          ▼
+Render latest results
+```
+
+React may interrupt, restart, or abandon the in-progress render and prioritize newer work. This avoids wasting time completing outdated UI work when a more important update has arrived.
+
+## **4. How Lanes work internally — simplified**
+
+Internally, React represents lanes using bitmasks rather than a simple numeric priority list.
+
+Conceptually:
+
+```
+Pending updates on FiberRoot
+
+┌────────────────────────────┐
+│ Urgent lane               │ ← Process first
+│ Transition lane           │ ← Process later
+│ Other pending lanes       │
+└────────────────────────────┘
+```
+
+React tracks pending lanes on the root and selects which lanes to process based on scheduling rules, priority, and other conditions.
+
+### **Interview takeaway**
+
+> React Lanes are an internal priority mechanism that allows React to track and prioritize different updates. With concurrent rendering and transitions, React can prioritize urgent updates, interrupt lower-priority render work, and keep the UI responsive.
+
+We'll stop here.
+
+**Next stage:** How React handles interrupted rendering, abandons outdated Work-in-Progress trees, and starts rendering newer updates.
+
+
+# **Topic 2 — Stage 6: Interrupting and Abandoning Work-in-Progress**
+
+In the previous stage, we learned how React uses **Lanes** to prioritize updates.
+
+Now let's understand what happens when React is already rendering something, but a more important update arrives.
+
+## **1. React starts rendering an update**
+
+Imagine a search page with a large list.
+
+The user types `A`, and React starts rendering the filtered results for `A`.
+
+```
+Current UI:
+Search = ""
+Results = all records
+
+New update:
+Search = "A"
+```
+
+React starts building the new Work-in-Progress (WIP) tree.
+
+```
+Current Fiber Tree (committed)
+          │
+          │ remains intact
+          ▼
+Work-in-Progress Tree
+          │
+          ├── App              ✓
+          ├── Search           ✓
+          ├── Results         ← rendering
+          └── List            ← pending
+```
+
+The Current tree is still the tree representing the UI currently committed to the DOM.
+
+## **2. A newer update arrives**
+
+Before React finishes rendering results for `A`, the user types another character: `B`.
+
+Now the latest search value is `AB`.
+
+```
+Update 1 → Search = "A"   (Transition)
+Update 2 → Search = "AB"  (Urgent input)
+```
+
+React recognizes that the newer urgent update should be prioritized.
+
+## **3. React interrupts the old render**
+
+React can stop processing the current render work for `A` and switch to processing the urgent update.
+
+```
+Rendering results for "A"
+             │
+             ▼
+       New update "AB"
+             │
+             ▼
+       React interrupts
+             │
+             ▼
+       Prioritizes "AB"
+```
+
+The old WIP render hasn't been committed, so the browser DOM still shows the previous committed UI.
+
+React doesn't show a half-rendered tree.
+
+## **4. What happens to the old WIP tree?**
+
+React may reuse some existing work or discard/restart the interrupted work, depending on the scheduling situation and whether the work remains useful.
+
+Conceptually:
+
+```
+Current Tree (committed)
+        │
+        ├── Previous UI → remains available
+        │
+        ▼
+WIP Tree for "A"
+        │
+        └── Interrupted / potentially discarded
+                    │
+                    ▼
+            WIP work for "AB"
+                    │
+                    ▼
+              Render completes
+                    │
+                    ▼
+                 Commit
+```
+
+The key distinction:
+
+- **Current tree:** represents the committed UI.
+- **WIP tree:** React's attempt to prepare the next UI.
+- **Interrupted render:** hasn't been committed.
+- **Commit:** applies the completed update to the DOM.
+
+## **5. Why this is important**
+
+This is one of the major benefits of Fiber architecture and concurrent rendering.
+
+React can avoid committing an outdated result when a more relevant update arrives, helping keep interactions responsive.
+
+### **Interview answer**
+
+> In concurrent rendering, React can interrupt an ongoing render when a higher-priority update arrives. The Current Fiber tree remains the committed version, while the Work-in-Progress tree contains the new rendering attempt. React can reuse or abandon that work and prioritize the newer update. Since the interrupted render hasn't been committed, the DOM remains consistent.
+
+We've now covered:
+
+- Fiber architecture
+- Units of work
+- `beginWork` and `completeWork`
+- Scheduling and yielding
+- Lanes and priorities
+- Interrupting and restarting render work
+
+**Next topic:** We can go deeper into **Current Fiber vs Work-in-Progress Fiber and the double-buffering mechanism**—how React keeps two Fiber trees and switches between them after a successful commit.
+
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+
+<br>
+<br>
+
+> ### Type of component in react
+
+1. Functional Components and Class Components
+
+<details>
+
+```js
+// Functional component
+function Welcome() {
+  return <h1>Hello, React!</h1>;
+}
+
+export default Welcome;
+```
+
+```js
+// Class component
+import React from "react";
+
+class Counter extends React.Component {
+  constructor(props) {
+    super(props);
+
+    this.state = {
+      count: 0,
+    };
+  }
+
+  render() {
+    return (
+      <div>
+        <h2>{this.state.count}</h2>
+
+        <button
+          onClick={() =>
+            this.setState({ count: this.state.count + 1 })
+          }
+        >
+          Increment
+        </button>
+      </div>
+    );
+  }
+}
+```
+</details>
+
+2. Stateless and Stateful Components
+
+<details>
+
+```js
+// Stateless component
+function UserProfile({ name }) {
+  return <h2>Welcome, {name}</h2>;
+}
+```
+
+```js
+import { useState } from "react";
+
+function UserProfile() {
+  const [name, setName] = useState("Pradeep");
+
+  return (
+    <div>
+      <h2>{name}</h2>
+      <button onClick={() => setName("Rahul")}>
+        Change Name
+      </button>
+    </div>
+  );
+}
+```
+</details>
+
+3. Controlled and Uncontrolled Components
+
+```js
+// Controlled component
+
+import { useState } from "react";
+
+function LoginForm() {
+  const [email, setEmail] = useState("");
+
+  return (
+    <input
+      value={email}
+      onChange={(e) => setEmail(e.target.value)}
+      placeholder="Enter email"
+    />
+  );
+}
+```
+
+```js
+// Uncontrolled component
+
+import { useRef } from "react";
+
+function LoginForm() {
+  const emailRef = useRef(null);
+
+  function handleSubmit() {
+    console.log(emailRef.current.value);
+  }
+
+  return (
+    <>
+      <input ref={emailRef} placeholder="Enter email" />
+
+      <button onClick={handleSubmit}>
+        Submit
+      </button>
+    </>
+  );
+}
+```
+
+<br>
+<br>
+
+> ### Types of errors in React
+
+| Error type               | What it means  (Solution)                             | Example                                                     |
+| ------------------------ | ------------------------------------------- | ----------------------------------------------------------- |
+| **Render errors**        | Error while rendering a component  (Error Boundary)         | Accessing `user.name` when `user` is `undefined`            |
+| **Event handler errors** | Error inside an event callback   (try-catch)           | Error while submitting a form or clicking a button          |
+| **Async errors**         | Error from API calls, promises, async/await (try-catch) | API returns 500 or network failure                          |
+| **Runtime errors**       | JavaScript error during execution  (defensive coding ie handling through optional ?)         | `Cannot read properties of undefined`                       |
+| **Build/compile errors** | Error during compilation or development     | Syntax error, invalid JSX, TypeScript error                 |
+| **Logic errors**         | Code runs but produces incorrect behavior   | Wrong calculation, incorrect condition, faulty state update |
+
+
+<br>
+<br>
+
+> ### how using useref makes it to call the uncontrolled component
+
+We need to distinguish between React controlling the **DOM element's value** and React providing a **reference to the DOM element**.
+
+### **1. What does&#x20;**`useRef`**&#x20;actually do here?**
+
+```js
+const emailRef = useRef(null);
+
+<input ref={emailRef} />
+```
+
+`useRef` creates a reference object:
+
+```js
+{
+  current: null
+}
+```
+
+After React mounts the input, React assigns the actual DOM element to `emailRef.current`.
+
+Conceptually:
+
+```js
+emailRef.current = HTMLInputElement;
+```
+
+Now we can access the DOM element directly:
+
+```js
+emailRef.current.value;
+```
+
+But notice, **we are not telling React what the input's value should be.** We are just accessing the DOM element.
+
+<br>
+
+#### 2. Who controls the value?
+
+In this example:
+
+```js
+<input ref={emailRef} />
+```
+
+When the user types:
+
+```
+P → Pr → Pra → Prad → Pradeep
+```
+
+The `browser itself updates the input's value internally`.
+
+React is not updating state after every keystroke. We are only reading the value when we need it.
+
+```js
+function handleSubmit() {
+  console.log(emailRef.current.value);
+}
+```
+
+Here, we are reading the DOM value, not reading a React state variable.
+
+<br>
+
+#### 3. Compare&#x20;**`useRef`**&#x20;vs&#x20;`useState`
+
+**Uncontrolled — useRef**
+- Browser / DOM owns the input value
+- React ref provides access to the DOM
+- Read the value when required
+
+**Controlled — useState**
+- React state owns the input value
+- `onChange` updates React state
+- React renders the input using the updated state
+
+<br>
+<br>
+
 > ### Second argument of React.memo 
 
 The second argument of React.memo is a custom comparison function called arePropsEqual. It receives the previous and next props and returns a boolean. 
@@ -558,6 +2360,123 @@ The three Hooks to remember are:
 1. useEffect() – Runs after the component commits and generally after the browser paints. it occurs after commit phase
 2. useLayoutEffect() – Runs after DOM mutations but before browser paint. It occurs in commit phase
 3. useInsertionEffect() – Runs before layout effects, primarily for dynamic CSS injection.
+
+<br>
+
+#### useInsertionEffect in React
+
+`useInsertionEffect` is a React Hook primarily designed for **CSS-in-JS libraries** to insert styles into the DOM before the browser paints and before `useLayoutEffect` runs.
+
+It helps prevent situations where styles are inserted too late, potentially causing layout flickering or incorrect visual rendering.
+
+```js
+import { useInsertionEffect } from "react";
+
+function Button() {
+  useInsertionEffect(() => {
+    const style = document.createElement("style");
+
+    style.textContent = `
+      .my-button {
+        color: red;
+        background: yellow;
+      }
+    `;
+
+    document.head.appendChild(style);
+
+    return () => {
+      style.remove();
+    };
+  }, []);
+
+  return <button className="my-button">Click Me</button>;
+}
+```
+
+<br>
+
+**Difference between React effects**
+
+| Hook                 | Execution timing                          | Primary use                            |
+| -------------------- | ----------------------------------------- | -------------------------------------- |
+| `useEffect`          | After browser paint (generally)           | API calls, subscriptions, side effects |
+| `useLayoutEffect`    | After DOM mutations, before browser paint | DOM measurement, layout adjustments    |
+| `useInsertionEffect` | Before layout effects                     | Injecting CSS styles                   |
+
+```
+React Render
+     |
+     v
+DOM Mutations
+     |
+     v
+useInsertionEffect
+     |
+     v
+useLayoutEffect
+     |
+     v
+Browser Paint
+     |
+     v
+useEffect
+```
+
+#### Important interview points
+
+- It is mainly used by **CSS-in-JS libraries** such as styled-components or Emotion.
+- It executes before `useLayoutEffect`.
+- It helps style libraries inject CSS before layout effects perform measurements.
+- It cannot be used to update React state.
+- Refs are not available yet during `useInsertionEffect`.
+- For normal application code, prefer `useEffect` or `useLayoutEffect`.
+
+<br>
+<br>
+
+> ### Automatic Batching in Modern React (React 18+)
+
+**Automatic batching** is a performance optimization where React groups multiple state updates together and performs **a single re-render instead of re-rendering after every state update**.
+
+It was introduced in **React 18** and works with the modern root API (`createRoot`).&#x20;
+
+
+**How it works internally**
+
+When you call a state setter:
+
+1. React **queues** the state update.
+2. It doesn't immediately render after each setter.
+3. React schedules the work to be processed.
+4. More updates happening within the same batch are added to the queue.
+5. React processes the queued updates together.
+6. It renders the component once with the updated state and commits the changes to the DOM.
+
+```js
+setCount(count + 1);
+setIsVisible(true);
+setTheme("dark");
+```
+
+The important thing: **batching doesn't mean React combines the setter calls into one setter.** It queues individual updates and processes them together.
+
+
+**Can we disable automatic batching?**
+
+Yes. In rare cases when you need React to update the DOM immediately, you can use `flushSync`.
+
+```js
+import { flushSync } from "react-dom";
+
+flushSync(() => {
+  setCount(c => c + 1);
+});
+
+// DOM is updated synchronously here
+```
+
+But `flushSync` should be used sparingly because it forces React to flush work synchronously and can reduce performance.
 
 <br>
 <br>
@@ -4253,7 +6172,9 @@ The same applies for `select` and `textArea` inputs. But you need to use **defau
 <br>
 
 > ### Concurrent mode or  Concurrent Rendering?
-In React, **Concurrent Mode** or React's concurrent rendering capabilities allows React to work on **multiple UI updates with different priorities** without blocking the main thread unnecessarily.
+Concurrent rendering is a capability in React that allows it to start rendering an update, pause it, prioritize other updates, resume it later, or abandon it completely if a newer update arrives.
+
+An important point: React can interrupt rendering, but it does not interrupt the commit phase. Once React starts committing changes to the DOM, that phase runs synchronously.
 
 **. Important APIs related to Concurrent Rendering**
 
@@ -4263,6 +6184,34 @@ In React, **Concurrent Mode** or React's concurrent rendering capabilities allow
 | `useDeferredValue` | Defers updating a value when rendering is expensive             |
 | `Suspense`         | Shows fallback UI while waiting for supported asynchronous work |
 | `startTransition`  | Marks updates as non-urgent outside the hook                    |
+
+#### startTransition 
+
+Here startTransition is directly imported from react, basically when we do not need the isPending
+
+```js
+import { startTransition, useState } from 'react';
+
+function App() {
+  const [input, setInput] = useState('');
+  const [search, setSearch] = useState('');
+
+  function handleClick(e) {
+    const value = e.target.value;
+
+    // Urgent update: keep typing responsive
+    setInput(value);
+
+    // Non-urgent update: expensive results rendering
+    startTransition(() => {
+      setSearch(value);
+    });
+  }
+
+  return <button onClick={handleClick}>Profile</button>;
+}
+```
+
 
 **Interview-ready definition:**
 
@@ -4656,6 +6605,15 @@ function Search() {
 | --------------------------- | ------------------------------------------------------------ |
 | `isPending`                 | `true` while transition is in progress (you can show loader) |
 | `startTransition(callback)` | Wrap your slow state updates here                            |
+
+<br>
+
+Jab hum `useTransition` use karte hain aur ek hi event handler mein do state updates karte hain, toh dono updates event handler ke during schedule ho jaati hain, lekin React unhe same priority par process nahi karta. Urgent update, jaise `setCount()`, ko React higher priority deta hai, jisse uska rendering aur commit pehle ho sakta hai aur user ko fast UI update dikh jaata hai. Meanwhile, transition wali state update bhi schedule hoti hai, but React uske rendering work ko lower priority par process karta hai. Fast UI show hone ke baad React slow update ki rendering continue karta hai, aur agar beech mein koi urgent user interaction aata hai, toh React slow rendering ko pause ya interrupt karke urgent work handle kar sakta hai, phir slow rendering resume kar sakta hai. So, **dono updates schedule ho jaati hain, but React urgent update ko priority deta hai, aur transition update ki rendering baad mein interruptible manner mein hoti hai—ye parallel execution nahi hai, balki priority-based scheduling hai.**
+
+
+<br>
+
+Ab `useDeferredValue aur useTransition` ka `difference` ye hai ki useTransition aapko state update ko low priority mark karne ka control deta hai, jabki useDeferredValue kisi existing value ke updated version ko defer karne deta hai.
 
 <br>
 

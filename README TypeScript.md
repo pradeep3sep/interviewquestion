@@ -1230,6 +1230,102 @@ When to Use Type Casting
 <br>
 <br>
 
+> ### Recursive Type
+
+A **recursive type** is a type that refers to itself. It is useful when data has a nested structure, such as folders, trees, nested objects, or comments.
+
+
+```js
+type Folder = {
+  name: string;
+  children?: Folder[];
+};
+
+const folder: Folder = {
+  name: "root",
+  children: [
+    {
+      name: "src",
+      children: [
+        { name: "components" },
+        { name: "pages" }
+      ]
+    }
+  ]
+};
+```
+<br>
+<br>
+
+> ### Conditional Type
+
+A **conditional type** works like a ternary operator at the type level. It checks whether a type satisfies a condition and returns one type or another.
+
+```js
+type IsString<T> = T extends string ? "Yes" : "No";
+
+type A = IsString<string>;  // "Yes"
+type B = IsString<number>; // "No"
+```
+
+Here:
+
+- If `T` extends `string`, the result is `"Yes"`.
+- Otherwise, the result is `"No"`.
+
+<br>
+<br>
+
+### Mapped Type (You probably meant Mapped Type)
+
+A **mapped type** allows us to create a new type by iterating over the keys of an existing type and modifying their properties.
+
+```js
+type User = {
+  name: string;
+  age: number;
+  email: string;
+};
+
+type OptionalUser = {
+  [Key in keyof User]?: User[Key];
+};
+```
+
+Result:
+
+```js
+type OptionalUser = {
+  name?: string;
+  age?: number;
+  email?: string;
+};
+```
+
+<br>
+<br>
+
+> ### Utility Types
+
+**Utility types** are built-in TypeScript types that help us transform existing types without rewriting them from scratch.
+
+| Utility Type     | Purpose                                      |
+| ---------------- | -------------------------------------------- |
+| `Partial<T>`     | Makes all properties optional                |
+| `Required<T>`    | Makes all properties required                |
+| `Readonly<T>`    | Makes all properties readonly                |
+| `Pick<T, K>`     | Selects specific properties                  |
+| `Omit<T, K>`     | Removes specific properties                  |
+| `Record<K, T>`   | Creates an object type using keys and values |
+| `Exclude<T, U>`  | Removes types from a union                   |
+| `Extract<T, U>`  | Extracts matching types from a union         |
+| `NonNullable<T>` | Removes `null` and `undefined`               |
+| `ReturnType<T>`  | Extracts a function's return type            |
+| `Parameters<T>`  | Extracts a function's parameter types        |
+
+<br>
+<br>
+
 ## React + Typescript Udemy Learning
 
 - `Children` prop will be `ReactNode`
