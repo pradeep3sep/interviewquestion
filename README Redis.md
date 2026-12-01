@@ -122,6 +122,14 @@ This allows all backend instances to share the same Redis cache.
 Production consideration: The example propagates Redis failures, so a Redis outage can also cause API failures. For data where caching is an optimization rather than a requirement, I would implement a controlled database fallback, Redis timeouts, and appropriate monitoring.
 
 <br>
+<br>
+
+> ### What is the purpose of `SET NX EX`?
+
+set only if the `key does not already exist` (`NX`) and automatically `expire` it after a set number of `seconds` (`EX`).
+
+<br>
+<br>
 
 ### Cache invalidation — the most important challenge
 
@@ -535,3 +543,133 @@ PERSIST user:1
 ```
 
 This removes the TTL from the key.
+
+<br>
+
+> ### let say we have the redis on our project, how i will cache the object which is very deep level object
+
+You can serialize the entire object into a JSON string and store it in Redis aginst the key
+
+> ### What is the cache-aside pattern
+Cache-aside is a caching strategy where the application first checks Redis before querying the database. If the requested data is available in Redis, we return it directly. Otherwise, we fetch it from the database, store it in Redis with an appropriate TTL, and return it to the client. When data is updated, we generally invalidate(delete) the corresponding Redis key so that the next request loads fresh data from the database.
+
+
+<br>
+
+> ### What happens if two requests simultaneously encounter a cache miss
+
+It is called a **Cache Stampede** (also known as Dog-Pile Effect) when many requests simultaneously try to load the same missing or expired cache entry.
+
+<br>
+
+**1. What happens when two requests encounter a cache miss?**
+
+Suppose 10,000 users request the same product at almost the same time.
+
+Redis doesn't have this product cached yet.
+
+The problem:
+
+- Request 1 checks Redis and gets a cache miss.
+- Request 2 checks Redis and also gets a cache miss.
+- Both independently query MySQL.
+- Both attempt to store the same data in Redis.
+
+For two requests, this might not be a big issue. But imagine 10,000 concurrent requests hitting MySQL for the same data.
+
+This can overload your database.
+
+<br>
+
+**2. How do we solve this problem?**
+
+There are several approaches, but one commonly used solution is **Distributed Locking using Redis**.
+
+Only `one request should be allowed to fetch the data from MySQL` and populate Redis. `Other requests` should `wait briefly` and `check Redis again`.
+
+<br>
+
+**3. Node.js implementation using Redis lock**
+
+We can use Redis `SET NX EX` to acquire a lock.
+
+- `NX`: Set the key only if it doesn't already exist.
+- `EX`: Set an expiration time so that the lock doesn't remain forever.
+
+**Note**
+
+We have provide the EX and NX key while setting
+
+`redis.set(...) returns` a status string `"OK"` when the `write succeeds`, or `null / None` `when a condition prevents` it from setting (such as NX when the key already exists, or XX when the key does not exist).`
+
+Using the modern `node-redis` client:
+
+```js
+const { randomUUID } = require("crypto");
+
+async function getProduct(productId) {
+    const cacheKey = `product:${productId}`;
+    const lockKey = `lock:${productId}`;
+
+    // 1. Check cache
+    let cached = await redis.get(cacheKey);
+
+    if (cached) {
+        return JSON.parse(cached);
+    }
+
+    // 2. Try acquiring lock
+    const lockToken = randomUUID();
+
+    const lockAcquired = await redis.set(
+        lockKey,
+        lockToken,
+        {
+            NX: true,
+            EX: 10
+        }
+    );
+
+    if (lockAcquired) {
+        try {
+            // 3. Double-check cache
+            cached = await redis.get(cacheKey);
+
+            if (cached) {
+                return JSON.parse(cached);
+            }
+
+            // 4. Fetch from MySQL
+            const product = await db.getProduct(productId);
+
+            if (product) {
+                await redis.set(
+                    cacheKey,
+                    JSON.stringify(product),
+                    { EX: 3600 }
+                );
+            }
+
+            return product;
+
+        } finally {
+            // 5. Release only our own lock
+            await redis.eval(
+                `if redis.call("get", KEYS[1]) == ARGV[1]
+                 then return redis.call("del", KEYS[1])
+                 else return 0 end`,
+                {
+                    keys: [lockKey],
+                    arguments: [lockToken]
+                }
+            );
+        }
+    }
+
+    // 6. Another request owns the lock.
+    // Wait briefly and retry.
+    await new Promise(resolve => setTimeout(resolve, 100));
+
+    return getProduct(productId);
+}
+```

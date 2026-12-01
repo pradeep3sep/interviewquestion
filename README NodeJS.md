@@ -20,6 +20,748 @@ Visit above url
 
 ### Instaed of making functions in the utils, We can also make function in the model or schema file. So the function related to that schema to be available in the file.
 
+<br>
+<br>
+
+> ### What is the difference between concurrency and parallelism?
+
+**Concurrency and Parallelism are two ways of executing multiple tasks, but the key difference is how those tasks are executed.**
+
+- **Concurrency:** Multiple tasks make progress during overlapping periods, but they don't necessarily execute at the exact same time.
+- **Parallelism:** Multiple tasks execute at the exact same time, typically using multiple CPU cores.
+
+Let's understand this with examples, especially from a Node.js perspective.
+
+#### 1. Concurrency
+
+Imagine you are a chef preparing three dishes:
+
+1. You put rice on the stove.
+2. While rice is cooking, you start chopping vegetables.
+3. While vegetables are cooking, you prepare the next dish.
+
+You are handling multiple tasks by switching between them rather than completing one task entirely before starting another.
+
+This is concurrency.
+
+<br>
+
+**Technical example:**
+
+Suppose your Node.js server receives three API requests:
+
+- Request A: Fetch user details from MySQL.
+- Request B: Fetch products from MongoDB.
+- Request C: Call an external payment API.
+
+Node.js can initiate all three I/O operations without waiting for one to finish before starting the next.
+
+While one operation is waiting for a database response, Node.js can handle other work.
+
+This is concurrency.
+
+<br>
+
+#### 2. Parallelism
+
+Now imagine you have three chefs working in the same kitchen.
+
+- Chef 1 prepares rice.
+- Chef 2 chops vegetables.
+- Chef 3 prepares dessert.
+
+All three chefs work at exactly the same time.
+
+This is parallelism.
+
+
+**Technical example:**
+
+Suppose you have a CPU-intensive operation, such as processing a large image.
+
+You divide the image into three chunks:
+
+- Worker 1 processes chunk 1.
+- Worker 2 processes chunk 2.
+- Worker 3 processes chunk 3.
+
+If these workers execute on separate CPU cores, the processing happens in parallel.
+
+In Node.js, you can achieve this using:
+
+- Worker Threads
+- Child Processes
+- Cluster (multiple Node.js processes)
+
+<br>
+
+#### 3. Concurrency vs Parallelism
+
+| Feature         | Concurrency                                           | Parallelism                           |
+| --------------- | ----------------------------------------------------- | ------------------------------------- |
+| Meaning         | Multiple tasks make progress over overlapping periods | Multiple tasks execute simultaneously |
+| Execution       | Interleaved execution is possible                     | Simultaneous execution                |
+| CPU cores       | Can work on a single core                             | Typically multiple cores              |
+| Main goal       | Efficient task management                             | Faster execution                      |
+| Best suited for | I/O-intensive operations                              | CPU-intensive operations              |
+| Node.js example | Async/await, Promises, Event Loop                     | Worker Threads, Child Processes       |
+
+<br>
+
+#### 4. How does this work in Node.js?
+
+```js
+console.log("Task 1");
+
+setTimeout(() => {
+    console.log("Task 2");
+}, 1000);
+
+console.log("Task 3");
+```
+
+Output:
+
+```
+Task 1
+Task 3
+Task 2
+```
+
+**Why?**
+
+1. Node.js executes Task 1.
+2. It schedules the timer and continues without blocking.
+3. It executes Task 3.
+4. Once the timer expires, its callback is executed through the event loop.
+
+This demonstrates concurrency, not parallel execution of JavaScript callbacks.
+
+However, Node.js can achieve parallelism using Worker Threads.
+
+For example:
+
+```js
+const { Worker } = require("worker_threads");
+
+const worker = new Worker("./worker.js");
+
+worker.on("message", (result) => {
+    console.log("Result:", result);
+});
+```
+
+The worker executes JavaScript on a separate thread, allowing CPU-intensive work to run independently of the main JavaScript thread.
+
+<br>
+<br>
+
+> ### SOLID Principle
+
+**SOLID principles** are five object-oriented design principles that help developers write clean, maintainable, reusable, scalable, and loosely coupled code.
+
+<br>
+
+#### 1. Single Responsibility Principle (SRP)
+
+**Definition:** A class or module should have only one responsibility.
+
+Imagine you have a UserController that handles:
+
+- Creating users.
+- Validating user data.
+- Saving users in MySQL.
+- Sending welcome emails.
+
+This is not a good design because the controller has multiple responsibilities.
+
+<details>
+
+**Bad approach:**
+
+```js
+class UserController {
+  async createUser(data) {
+    // Validate user
+    // Save user in database
+    // Send welcome email
+  }
+}
+```
+
+**Better approach:**
+
+```js
+class UserValidator {
+  validate(data) {
+    // Validate user data
+  }
+}
+
+class UserRepository {
+  async save(data) {
+    // Save user in MySQL
+  }
+}
+
+class EmailService {
+  async sendWelcomeEmail(user) {
+    // Send welcome email
+  }
+}
+
+class UserController {
+  async createUser(data) {
+    // Coordinate the operation
+  }
+}
+```
+
+Now each class has a specific responsibility.
+
+</details>
+
+<br>
+
+#### 2. Open/Closed Principle (OCP)
+
+**Definition:** A class should be open for extension but closed for modification.
+
+Suppose you have a payment system supporting different payment methods.
+
+<details>
+
+**Bad approach:**
+
+```js
+function processPayment(type, amount) {
+  if (type === "UPI") {
+    // UPI payment
+  } else if (type === "CARD") {
+    // Card payment
+  } else if (type === "PAYPAL") {
+    // PayPal payment
+  }
+}
+```
+
+Whenever you introduce a new payment method, you have to modify the existing function.
+
+**Better approach:**
+
+```js
+class UPIPayment {
+  pay(amount) {
+    console.log("UPI payment:", amount);
+  }
+}
+
+class CardPayment {
+  pay(amount) {
+    console.log("Card payment:", amount);
+  }
+}
+
+class PayPalPayment {
+  pay(amount) {
+    console.log("PayPal payment:", amount);
+  }
+}
+
+function processPayment(paymentMethod, amount) {
+  paymentMethod.pay(amount);
+}
+```
+
+Now you can introduce a new payment class without modifying `processPayment()`.
+
+</details>
+
+<br>
+
+#### 3. Liskov Substitution Principle (LSP)
+
+**Definition:** A child class should be replaceable by its parent class without changing the correctness of the application.
+
+Consider a basic example:
+
+```js
+class Bird {
+  fly() {
+    console.log("Bird is flying");
+  }
+}
+
+class Sparrow extends Bird {
+  fly() {
+    console.log("Sparrow is flying");
+  }
+}
+
+class Penguin extends Bird {
+  fly() {
+    throw new Error("Penguins cannot fly");
+  }
+}
+```
+
+Here, Penguin extends Bird, but it cannot satisfy the behavior expected from Bird.
+
+If some code expects every Bird to fly, Penguin breaks that expectation.
+
+**Better approach:**
+
+```js
+class Bird {
+  eat() {
+    console.log("Bird is eating");
+  }
+}
+
+class FlyingBird extends Bird {
+  fly() {
+    console.log("Bird is flying");
+  }
+}
+
+class Sparrow extends FlyingBird {}
+
+class Penguin extends Bird {}
+```
+
+Now only birds that can fly inherit from `FlyingBird`.
+
+
+<br>
+
+#### 4. Interface Segregation Principle (ISP)
+
+**Definition:** Don't force a class to implement methods that it doesn't need.
+
+JavaScript doesn't have traditional interfaces like TypeScript, Java, or C#, but we can understand this principle through an example.
+
+Imagine:
+
+```js
+class Worker {
+  work() {}
+  eat() {}
+  sleep() {}
+}
+```
+
+Now imagine a Robot class implementing Worker.
+
+```js
+class Robot extends Worker {
+  work() {}
+
+  eat() {
+    throw new Error("Robot cannot eat");
+  }
+
+  sleep() {
+    throw new Error("Robot cannot sleep");
+  }
+}
+```
+
+This is a poor design.
+
+**Better approach:**
+
+Separate responsibilities into smaller interfaces (or contracts):
+
+```js
+class HumanWorker {
+  work() {}
+  eat() {}
+  sleep() {}
+}
+
+class RobotWorker {
+  work() {}
+}
+```
+
+In TypeScript, we can express this more accurately using interfaces:
+
+```js
+interface Workable {
+  work(): void;
+}
+
+interface Eatable {
+  eat(): void;
+}
+
+interface Sleepable {
+  sleep(): void;
+}
+
+class Robot implements Workable {
+  work() {}
+}
+
+class Human implements Workable, Eatable, Sleepable {
+  work() {}
+  eat() {}
+  sleep() {}
+}
+```
+
+<br>
+
+#### 5. Dependency Inversion Principle (DIP)
+
+**Definition:** High-level modules should not depend directly on low-level modules. Both should depend on abstractions.
+
+Consider an application where OrderService directly depends on MySQL.
+
+**Bad approach:**
+
+```js
+class MySQLDatabase {
+  save(data) {
+    console.log("Saving to MySQL");
+  }
+}
+
+class OrderService {
+  constructor() {
+    this.database = new MySQLDatabase();
+  }
+
+  createOrder(order) {
+    this.database.save(order);
+  }
+}
+```
+
+Problem: If tomorrow you want to switch from MySQL to MongoDB, you need to modify OrderService.
+
+**Better approach:**
+
+```js
+class OrderService {
+  constructor(database) {
+    this.database = database;
+  }
+
+  createOrder(order) {
+    this.database.save(order);
+  }
+}
+
+class MySQLDatabase {
+  save(data) {
+    console.log("Saving to MySQL");
+  }
+}
+
+class MongoDatabase {
+  save(data) {
+    console.log("Saving to MongoDB");
+  }
+}
+
+// Dependency injection
+const orderService = new OrderService(
+  new MySQLDatabase()
+);
+```
+
+Now OrderService doesn't know whether the implementation is MySQL or MongoDB.
+
+You can inject either implementation.
+
+**Interview explanation:** DIP reduces tight coupling and makes applications easier to test, extend, and maintain.
+
+<br>
+<br>
+
+> ### Starting a server using Node.js
+
+```js
+const http = require('http');
+
+const server = http.createServer((req, res) => {
+    res.writeHead(200, {
+        'Content-Type': 'text/plain'
+    });
+
+    res.end('Hello from Node.js server');
+});
+
+server.listen(3000, () => {
+    console.log('Server running on port 3000');
+});
+```
+
+
+<br>
+<br>
+
+> ### Starting a server using Express.js
+
+```js
+const express = require('express');
+
+const app = express();
+
+app.get('/', (req, res) => {
+    res.send('Hello from Express server');
+});
+
+app.listen(3000, () => {
+    console.log('Express server running on port 3000');
+});
+```
+
+<br>
+<br>
+
+> ### What is the difference between Node.js Cluster and Worker Threads?
+
+The most important difference is:
+
+- **Cluster:** Creates multiple Node.js processes, each having its own memory and event loop.
+- **Worker Threads:** Creates multiple threads within a single Node.js process, allowing CPU-intensive tasks to execute in parallel.
+
+
+#### 1. Node.js Cluster
+
+By default, Node.js runs JavaScript on a single main thread. If your application runs on an 8-core machine, a single Node.js process won't automatically utilize all 8 cores for JavaScript execution.
+
+This is where the Cluster module comes in.
+
+Cluster allows you to create multiple child processes (workers), and each process runs its own instance of the Node.js event loop.
+
+![Utilizing Node.js Cluster for Maximum CPU Efficiency | Hupp Technologies Pvt. Ltd. | Top Mobile and Web Development Company](https://images.openai.com/static-rsc-4/8YMnbwHQC95JtpmvvOId00SeQ3zkOHOMKiEHKQs1OILzz1m3EGv9dGy1IbGiDZLknaXpKXvRXO3EDrbDNnmIGMpq6cy-1j2JiWFp6rvT1FXk7IGCEm3N3KagUeX4HFmcG153aUaOwx6UiK1U4lnB6cHrWbHh0AYYH03m4HoDoto?purpose=inline)
+
+
+**Example:**
+
+Suppose you have an 8-core machine. You can create 8 worker processes, where each worker runs an independent instance of your Express application.
+
+```js
+const cluster = require("cluster");
+const os = require("os");
+const express = require("express");
+
+if (cluster.isPrimary) {
+    const numCPUs = os.cpus().length;
+
+    console.log(`Primary process: ${process.pid}`);
+
+    for (let i = 0; i < numCPUs; i++) {
+        cluster.fork();
+    }
+
+    cluster.on("exit", (worker) => {
+        console.log(`Worker ${worker.process.pid} died`);
+
+        // Restart worker
+        cluster.fork();
+    });
+
+} else {
+    const app = express();
+
+    app.get("/", (req, res) => {
+        res.send(`Handled by process ${process.pid}`);
+    });
+
+    app.listen(3000);
+}
+```
+
+**What happens here?**
+
+1. The primary process creates multiple worker processes.
+2. Each worker starts its own Express application.
+3. Incoming HTTP requests are distributed among the workers.
+4. If one worker crashes, the primary process can create a replacement.
+5. Each worker has its own memory, event loop, and V8 instance.
+
+**One important thing**: Since each process has separate memory, a variable modified in one worker won't automatically be available in another worker.
+
+For example, if you maintain an in-memory session in one worker, another worker won't automatically have access to it. You would typically use Redis or another shared data store.
+
+<br>
+
+#### 2. Worker Threads
+
+Worker Threads are different because they create multiple threads inside the same Node.js process.
+
+They are particularly useful when you have CPU-intensive operations that would otherwise block the main event loop.
+
+![How Worker Threads Bring Multithreading to Node.js](https://images.openai.com/static-rsc-4/8vRrlp-iiIdouEh5rJ8giKFFC2zWccQTDlJhyPnAtO88O5g5BSg58_QbnOCDpY8UedRq7goQ25tU7iO3deuN6Yw0QNONOEuZ2AP42OeQ-2sxHwb4DCqpK9iD2ALJawBQTrcT0sUsAJEPXAQqj3YXWStHAsdybUBIA-I_mcWOeAA?purpose=inline)
+
+
+**Example:**
+
+Imagine your Express application needs to generate a large PDF, process an image, or perform complex mathematical calculations.
+
+If you execute these operations directly on the main thread, they can block the event loop and prevent other requests from being processed efficiently.
+
+Instead, you can delegate that work to a Worker Thread.
+
+**Main file: index.js**
+
+```js
+const { Worker } = require("worker_threads");
+const express = require("express");
+
+const app = express();
+
+app.get("/calculate", (req, res) => {
+
+    const worker = new Worker("./worker.js");
+
+    worker.on("message", (result) => {
+        res.json({ result });
+    });
+
+    worker.on("error", (error) => {
+        res.status(500).json({ error: error.message });
+    });
+
+});
+
+app.listen(3000);
+```
+
+**Worker file: worker.js**
+
+```js
+const { parentPort } = require("worker_threads");
+
+let result = 0;
+
+// CPU-intensive calculation
+for (let i = 0; i < 1000000000; i++) {
+    result += i;
+}
+
+parentPort.postMessage(result);
+```
+
+**What happens here?**
+
+1. The main thread receives an HTTP request.
+2. It creates a Worker Thread.
+3. The CPU-intensive calculation runs inside the worker thread.
+4. The main event loop remains free to handle other requests.
+5. Once the calculation finishes, the worker sends the result back using `parentPort.postMessage()`.
+
+Unlike Cluster, Worker Threads can also share memory using `SharedArrayBuffer` and coordinate access using `Atomics`.
+
+In production, you would generally use a worker pool instead of creating a new thread for every request.
+
+#### 3. Cluster vs Worker Threads: Key Differences
+
+This is the comparison you should remember for interviews.
+
+| Feature             | Cluster                           | Worker Threads                                   |
+| ------------------- | --------------------------------- | ------------------------------------------------ |
+| Architecture        | Multiple processes                | Multiple threads                                 |
+| Memory              | Separate memory per process       | Separate JS execution contexts; can share memory |
+| Event loop          | Each process has its own          | Each worker has its own                          |
+| V8 instance         | Separate per process              | Separate per worker                              |
+| Communication       | IPC (inter-process communication) | Message passing                                  |
+| Shared memory       | Not directly shared               | Supported via SharedArrayBuffer                  |
+| Resource overhead   | Generally higher                  | Generally lower                                  |
+| Primary use case    | Scaling HTTP servers              | CPU-intensive tasks                              |
+| Failure isolation   | Stronger process isolation        | Threads share the same process                   |
+| Express application | Multiple instances                | Usually one main server with background workers  |
+
+<br>
+
+#### 4. When Should You Use Which?
+
+Consider these real-world scenarios.
+
+**Scenario 1: Scaling an Express application** - Use Cluster
+
+Suppose your Express application receives 10,000 requests per second, and you want to distribute requests across multiple CPU cores.
+
+Cluster allows you to run multiple Express processes and distribute incoming connections among them.
+
+<br>
+
+**Scenario 2: Generating a large PDF** - Use Worker Threads
+
+Suppose a user requests a report containing millions of records, and generating the PDF involves heavy CPU computation.
+
+Instead of blocking the main event loop, delegate the PDF generation to a worker thread.
+
+<br>
+
+**Scenario 3: Image processing** - Use Worker Threads
+
+If your application performs image resizing, compression, or complex transformations using CPU-intensive JavaScript, worker threads can help.
+
+<br>
+
+**Scenario 4: High-traffic API with CPU-heavy operations** - Use Both
+
+You can use Cluster to run multiple Express processes and Worker Threads inside each process to handle CPU-intensive tasks.
+
+#### 5. My Recommendation for Your Node.js Projects**
+
+For your Node.js + Express applications, think about it this way:
+
+- If your goal is to **utilize multiple CPU cores for handling HTTP traffic**, consider Cluster or a process manager such as PM2 in cluster mode.
+- If your goal is to **execute CPU-intensive JavaScript without blocking the event loop**, use Worker Threads.
+- If your goal is to **handle asynchronous I/O operations** such as MySQL queries, MongoDB queries, or API calls, you generally don't need either. Node.js already handles these efficiently through its event loop and underlying asynchronous I/O mechanisms.
+
+Remember: Worker Threads are not a replacement for asynchronous I/O. Their biggest benefit is parallel CPU execution.
+
+<br>
+
+**One particularly important interview question:**
+
+*If Node.js already uses libuv's thread pool for certain operations, why do we need Worker Threads?*
+
+Answer: The libuv thread pool handles certain native asynchronous operations, such as filesystem operations, DNS lookups, and some cryptographic operations. However, CPU-intensive JavaScript code still executes on the JavaScript thread. Worker Threads allow us to execute JavaScript code in parallel on separate threads.
+
+```
+
+                  NODE.JS APPLICATION
+                          |
+                    CLUSTER MODULE
+                          |
+                   Primary Process
+                          |
+                Fork multiple processes
+              /           |           \
+             /            |            \
+       Worker 1        Worker 2       Worker 3
+       Process         Process        Process
+          |               |              |
+     +----+----+     +----+----+    +----+----+
+     |         |     |         |    |         |
+    V8       libuv  V8       libuv  V8       libuv
+  Engine   Event Loop Engine Event Loop ...
+     |         |     |         |
+     |      Thread   |      Thread
+     |       Pool    |       Pool
+     |
+  Worker Threads
+  (inside each process)
+     |
+  +--+----------------+
+  |                   |
+Worker Thread 1   Worker Thread 2
+  |                   |
+V8 Isolate        V8 Isolate
+Event Loop        Event Loop
+```
+
+<br>
+<br>
+
 > ### How does express handles the request coming to the server
 
 When a client (browser, frontend application, Postman, etc.) sends an HTTP request to a Node.js server running Express, Express processes the request through a series of steps.
@@ -59,6 +801,122 @@ flowchart TD
     E --> F[Business Logic / Database]
     F --> G[Response Sent Back to Client]
 ```
+
+<br>
+<br>
+
+> ### How does Node.js handle multiple concurrent requests despite being single-threaded?
+
+Node.js handles multiple concurrent requests using **Event Loop, non-blocking I/O, and the libuv thread pool**, even though JavaScript execution happens on a single main thread.
+
+The important thing to understand is that **Node.js does not process every request one by one until completion. Instead, it delegates time-consuming operations and continues handling other requests.**
+
+Let's understand this with a real-world example.
+
+<br>
+
+#### 1. How Node.js handles multiple requests
+
+Suppose three requests arrive at your Node.js Express server:
+
+- Request A: Fetch user data from MySQL.
+- Request B: Read a file from the filesystem.
+- Request C: Perform some JavaScript calculations.
+
+<br>
+
+#### 2. Event Loop
+
+The Event Loop is responsible for coordinating asynchronous operations and executing their callbacks on the main JavaScript thread.
+
+For example:
+
+```js
+app.get('/users', async (req, res) => {
+    console.log('Request started');
+
+    const users = await db.query('SELECT * FROM users');
+
+    console.log('Query completed');
+
+    res.json(users);
+});
+```
+
+When the database query starts:
+
+1. Node.js initiates the database operation.
+2. The database driver handles the network communication asynchronously.
+3. Node.js does not block the main JavaScript thread while waiting for the database.
+4. The Event Loop can execute other callbacks and process other requests.
+5. Once the database operation completes, its Promise is settled.
+6. The continuation after `await` executes on the main JavaScript thread.
+
+**Important:** `await` does not block the entire Node.js application. It suspends the current async function until the Promise settles.
+
+<br>
+
+#### 3. What is libuv?
+
+libuv is a C library used internally by Node.js to provide asynchronous I/O capabilities.
+
+It provides:
+
+- Event Loop implementation.
+- Thread pool for certain blocking operations.
+- Asynchronous networking support.
+- File system operations.
+- Timers and other event handling mechanisms.
+
+One important distinction:
+
+| Operation                 | How it's handled                      |
+| ------------------------- | ------------------------------------- |
+| HTTP networking           | OS-level non-blocking I/O             |
+| MySQL query               | Network I/O through database driver   |
+| MongoDB query             | Network I/O through MongoDB driver    |
+| File system operations    | Generally libuv thread pool           |
+| DNS lookup (`dns.lookup`) | libuv thread pool                     |
+| Crypto operations         | Some operations use libuv thread pool |
+| JavaScript execution      | Main thread                           |
+
+By default, the libuv thread pool has **4 threads**. You can configure it using `UV_THREADPOOL_SIZE`.
+
+<br>
+
+#### 4. What happens if one request performs a CPU-intensive operation?
+
+This is where Node.js's single-threaded nature becomes important.
+
+Consider:
+
+```js
+app.get('/heavy', (req, res) => {
+    let count = 0;
+
+    for (let i = 0; i < 10_000_000_000; i++) {
+        count++;
+    }
+
+    res.json({ count });
+});
+```
+
+This loop executes on the main JavaScript thread.
+
+Until this loop completes:
+
+- Other incoming request callbacks cannot execute.
+- Other JavaScript callbacks are delayed.
+- The Event Loop becomes blocked.
+- Overall application responsiveness decreases.
+
+**How can we solve this?**
+
+1. Use Worker Threads for CPU-intensive JavaScript operations.
+2. Use child processes for process-level isolation.
+3. Offload heavy processing to background workers using queues like BullMQ and Redis.
+4. Optimize expensive algorithms.
 
 <br>
 <br>
@@ -8411,176 +9269,6 @@ I would also test with representative data and different customer IDs because on
 One more important consideration: Indexes consume disk space and increase the cost of INSERT, UPDATE and DELETE operations. Therefore, I wouldn't create indexes on every frequently queried column.
 
 I would also check whether an existing composite index already covers the query before creating another one.
-
-<br>
-
-### how we know the load is coming is big and now we need to make the new instance
-
-In a production Node.js application, we don't wait until the server crashes or becomes slow to create a new instance. We use monitoring, metrics, and auto-scaling policies to detect increasing traffic and automatically launch new instances before the application becomes unhealthy.
-
-This is called Horizontal Auto Scaling.
-
-Let's understand how it works from a senior backend developer's perspective.
-
-#### How do we know that load is increasing?
-
-We monitor a few important metrics for every running Node.js instance.
-
-| Metric             | What it tells us                                   |
-| ------------------ | -------------------------------------------------- |
-| CPU utilization    | How much CPU the application is consuming          |
-| Memory usage       | How much RAM the application is consuming          |
-| Request rate (RPS) | How many requests are coming per second            |
-| Response time      | How long APIs take to respond                      |
-| Error rate         | Percentage of failed requests                      |
-| Event loop lag     | Whether Node.js is struggling to process callbacks |
-| Active connections | Number of concurrent connections                   |
-
-**For example**, imagine we have one Node.js instance.
-
-Instance 1 — Current metrics
-
-CPU utilization - 85%
-
-Memory utilization - 78%
-
-Average response time - 1.8 seconds
-
-Potential overload
-
-These metrics indicate that our instance may not be able to handle additional traffic efficiently.
-
-<br>
-
-#### 2. Who monitors these metrics?
-
-Depending on the infrastructure, we use tools such as:
-
-- AWS CloudWatch: Monitors EC2, ECS, CPU, memory, etc.
-- Prometheus + Grafana: Collects and visualizes application metrics.
-- Datadog / New Relic: Application performance monitoring.
-- Kubernetes Metrics Server: Provides resource metrics for pods.
-
-For Node.js specifically, we can expose custom metrics such as event loop lag, active requests, and request duration.
-
-<br>
-
-#### 3. When do we decide to create a new instance?
-
-We configure scaling rules (thresholds).
-
-For example:
-
-| Condition                                  | Action                            |
-| ------------------------------------------ | --------------------------------- |
-| CPU above 70% for 2 minutes                | Add one instance                  |
-| CPU above 80% for 3 minutes                | Add another instance              |
-| CPU below 30% for 10 minutes               | Remove one instance               |
-| Response time consistently above 2 seconds | Investigate and potentially scale |
-
-These are example thresholds, not universal production settings.
-
-**Important:** We don't scale based on CPU alone. Sometimes CPU is low, but the application is overloaded because of database connection limits, slow external APIs, or event loop blocking.
-
-<br>
-
-#### How is a new instance created automatically?
-
-Let's take an AWS example.
-
-We use:
-
-- AWS EC2 Auto Scaling Group
-- Application Load Balancer (ALB)
-- CloudWatch
-
-The process looks like this:
-
-Incoming user traffic
-
-Application Load Balancer
-
-Distributes requests across healthy instances
-
-Instance 1 - Healthy
-
-Instance 2 - Healthy
-
-Instance 3 - New
-
-CloudWatch monitors metrics
-
-If scaling policy threshold is crossed, Auto Scaling launches another EC2 instance.
-
-The actual sequence is:
-
-1. Traffic increases.
-2. CloudWatch detects that CPU utilization has crossed the configured threshold.
-3. CloudWatch triggers the Auto Scaling policy.
-4. Auto Scaling launches a new EC2 instance using the configured launch template.
-5. The new instance starts the Node.js application.
-6. The load balancer performs health checks.
-7. Once healthy, the load balancer starts sending traffic to the new instance.
-
-Notice: We don't manually add the new instance to the load balancer. With the correct Auto Scaling Group and target group configuration, registration happens automatically.
-
-<br>
-
-#### 5. How many instances should we create?
-
-We can configure minimum, maximum, and desired capacity.
-
-For example:
-
-| Configuration     | Value |
-| ----------------- | ----- |
-| Minimum instances | 2     |
-| Desired instances | 2     |
-| Maximum instances | 10    |
-
-Suppose traffic increases:
-
-Normal traffic - 2 instances
-
-Traffic increases - 3 instances
-
-Peak traffic - 6 instances
-
-Traffic decreases - 2 instances
-
-When traffic decreases, the scaling policy can terminate unnecessary instances, but it must respect the minimum capacity.
-
-<br>
-
-#### 6. What about sudden traffic spikes?
-
-Suppose your application normally receives 1,000 requests per second, but suddenly receives 20,000 requests per second.
-
-If we wait for CPU utilization to reach 80%, it might already be too late.
-
-We use three strategies:
-
-1. **Reactive scaling:** Create instances when metrics cross thresholds.
-2. **Predictive scaling:** Use historical traffic patterns to anticipate demand.
-3. **Scheduled scaling:** Increase capacity before known peak periods, such as a sale starting at 12 PM.
-
-We can also maintain extra ready capacity to handle sudden spikes.
-
-<br>
-
-#### 7. What if creating a new instance takes time?
-
-This is another important consideration.
-
-Launching an EC2 instance might take 1–3 minutes or more, depending on configuration.
-
-To handle this, we use:
-
-- **Minimum instances:** Always keep a baseline capacity available.
-- **Warm-up period:** Give new instances time to initialize before evaluating their metrics for scaling.
-- **Cooldown:** Prevent repeatedly launching instances due to short-lived spikes.
-- **Health checks:** Send traffic only to healthy instances.
-- **Load testing:** Determine capacity before production traffic arrives.
 
 <br>
 
