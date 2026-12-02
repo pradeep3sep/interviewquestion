@@ -1,6 +1,9 @@
 > #### Notes
-
 1. For deploying the MySQL server we have the AWS RDS
+
+<br>
+
+> ### MySQL and MongoDB in node js code
 
 ```js
 const { Sequelize } = require("sequelize");
@@ -98,25 +101,27 @@ This works initially, but creates problems as your application grows.
 
 <br>
 
-**Important S3 concepts**
-
-There are three important concepts you should understand.
-
-<br>
+#### Important S3 concepts
 
 **1. Bucket**
 
 A bucket is like a folder or container where you store files.
 
+<details>
+
 Example: `my-ecommerce-uploads`
 
 ![開始使用 Amazon S3 Intelligent-Tiering](https://images.openai.com/static-rsc-4/v2LEvcSJTPxnGSeIVFaDyqQMZANexqwmAOKFZdtPeLA8i2cdnsNDKt692LKFsMmXE1fAJknXyO7AlAPzLbRp9eJkKbdMAaLrchsjOkKg-wMNNxWccUoNe8pBdhL1nUunY-YN1Trk3FBgT2Ffqv5w852EC394Z1Np4CCHQ1W4gu0?purpose=inline)
+
+</details>
 
 <br>
 
 **2. Object**
 
 An object is an individual file stored inside a bucket.
+
+<details>
 
 Example:
 
@@ -128,11 +133,15 @@ invoice.pdf
 
 ![Analyzing Java applications performance with async-profiler in Amazon EKS | Containers](https://images.openai.com/static-rsc-4/VezxXaJcVNm6UzQuOGTVQhbP6HMfq_QP02Bck9RkaBhcpthpYXjaCX9E75Ah8IwBaRqyX4rKwfV7u4rXzaL9x4sS1W40qWBDVLpIM72eQwRuyybeji0NwPsgSmXbyoA5pRapPbj8CDWEGLMrdawAEe336fJgsOMTzIVrTdv0l7g?purpose=inline)
 
+</details>
+
 <br>
 
 **3. Key**
 
 A key is the unique identifier (object name/path) of a file inside a bucket.
+
+<details>
 
 Example:
 
@@ -141,11 +150,11 @@ users/101/profile.jpg
 products/500/image.png
 invoices/2026/invoice.pdf
 ```
+</details>
 
 <br>
 
-
-## **5. How do users access files stored in S3?**
+> ### How do users access files stored in S3
 
 There are three common approaches:
 
@@ -155,7 +164,7 @@ There are three common approaches:
 | Pre-signed URL | Temporary access to private files            |
 | CloudFront CDN | Faster delivery of files globally            |
 
-For example, if you store private user documents, you can generate a pre-signed URL that expires after 5 minutes.
+For example, if you store **private user documents**, you can generate a **pre-signed GET URL** that expires after 5 minutes.
 
 ```js
 const {
@@ -178,14 +187,9 @@ const url = await getSignedUrl(
 
 This allows the user to access the file temporarily without making the entire bucket public.
 
-Install the additional package:
+<br>
 
-```
-npm install @aws-sdk/s3-request-presigner
-```
-
-----------------------------------------
-
+> ### How to upload file on S#
 
 There are two common ways to upload files to S3:
 
@@ -194,7 +198,7 @@ There are two common ways to upload files to S3:
 
 <br>
 
-#### Backend-mediated upload**
+#### Backend-mediated upload
 
 <details>
 
@@ -286,7 +290,7 @@ Receives and stores actual file directly from frontend
         |
         |
 MySQL / MongoDB
-Stores S3 object key and file metadata
+FE hits the complete api, Stores S3 object key and file metadata
 ```
 
 Notice one important thing:
@@ -295,9 +299,9 @@ Notice one important thing:
 
 Your backend only generates permission for that upload.
 
-<br>
+<details>
 
-### Complete flow step by step
+Complete flow step by step
 
 **Step 1: User selects an image in React**
 ```js
@@ -610,7 +614,7 @@ const getProfileImageUrl = async (key) => {
 
 Frontend:
 
-```
+```html
 <img
   src={profileImageUrl}
   alt="Profile"
@@ -619,7 +623,9 @@ Frontend:
 
 Now the browser loads the image directly from S3.
 
-**6. Why do we need two backend APIs?**
+</details>
+
+> ### Why do we need two backend APIs?**
 
 You might wonder why we need:
 
@@ -653,11 +659,9 @@ video - https://youtu.be/O8tVez5n6uA?si=V-Q0Z-Odr1EuHdXf&t=372
 
 Auto Scaling is a mechanism in AWS that automatically **increases or decreases the number of server instances based on application traffic or resource utilization.**
 
-Suppose you have deployed your Node.js application on an AWS EC2 instance.
-
-Initially, your application handles 1,000 concurrent users without any problem.
-
-Suddenly, traffic increases and 10,000 users start accessing your application.
+- Suppose you have deployed your Node.js application on an AWS EC2 instance.
+- Initially, your application handles **1,000 concurrent users** without any problem.
+- Suddenly, traffic increases and **10,000 users** start accessing your application.
 
 Now:
 
@@ -672,7 +676,9 @@ One solution is to manually launch more EC2 instances, but this takes time.
 
 **Auto Scaling solves this problem by automatically launching additional EC2 instances when required.**
 
-#### How does AWS Auto Scaling work?
+<br>
+
+> ### How does AWS Auto Scaling work?
 
 AWS provides a service called **EC2 Auto Scaling Group (ASG)**.
 
@@ -686,11 +692,11 @@ The architecture looks like this:
 6. New instances automatically get registered with the Load Balancer.
 7. When traffic decreases, Auto Scaling terminates unnecessary instances.
 
-#### How do we configure Auto Scaling?
+<br>
+
+> ### How do we configure Auto Scaling?
 
 There are three important configurations.
-
-<br>
 
 **A. Launch Template**
 
@@ -758,7 +764,7 @@ If CPU utilization decreases, AWS can remove unnecessary instances.
 
 Suppose you have deployed your Express application on EC2.
 
-[- YouTube](https://images.openai.com/static-rsc-4/w6p7dt_Y88EmeWy1Osfs0plvfqHn3_4c4gEF98OqaNLf2BGB1Kk6kmQYVGbQcu0iC3VMQ3zvuU6mNJn39-y2HuzyLPJaVf6NgpJuATxle4J9N3lIVWKE-L2TDFANzTQMIYaLkbdQFJPgjz1b6mAGIxCmabth906aFqoCbg7rFaw?purpose=inline)
+![YouTube](https://images.openai.com/static-rsc-4/w6p7dt_Y88EmeWy1Osfs0plvfqHn3_4c4gEF98OqaNLf2BGB1Kk6kmQYVGbQcu0iC3VMQ3zvuU6mNJn39-y2HuzyLPJaVf6NgpJuATxle4J9N3lIVWKE-L2TDFANzTQMIYaLkbdQFJPgjz1b6mAGIxCmabth906aFqoCbg7rFaw?purpose=inline)
 
 
 <br>
@@ -785,12 +791,6 @@ You configure a Target Tracking policy:
 
 AWS continuously monitors the average `CPU utilization using CloudWatch`.
 
-**Target Tracking example**
-
-CPU utilization
-
-# **60%**
-
 | Situation | AWS action        |
 | --------- | ----------------- |
 | CPU = 85% | Add instances     |
@@ -798,12 +798,6 @@ CPU utilization
 | CPU = 25% | Reduce instances  |
 
 The important thing is that **you don't specify how many instances AWS should add for each CPU percentage.**
-
-You simply tell AWS:
-
-"Try to maintain average CPU utilization around 60%."
-
-AWS calculates the required capacity automatically.
 
 <br>
 
@@ -820,39 +814,9 @@ For example, suppose you configure the following:
 | 70–85%          | Add 2 instances   |
 | Above 85%       | Add 3 instances   |
 
-**Step Scaling example**
+<br>
 
-**CPU: 65%** - +1 instance
-
-**CPU: 78%** - +2 instances
-
-**CPU: 92%** - +3 instances
-
-Illustrative scaling adjustments, assuming the relevant CloudWatch alarms and scaling policies are configured.
-
-Here, you explicitly define the scaling behavior.
-
-For example:
-
-"If CPU utilization goes above 85%, add three EC2 instances."
-
-Unlike Target Tracking, you control the scaling adjustments for different threshold ranges.
-
-#### 3. Target Tracking vs Step Scaling
-
-| Feature              | Target Tracking              | Step Scaling                    |
-| -------------------- | ---------------------------- | ------------------------------- |
-| Approach             | Maintain a target metric     | Follow predefined scaling steps |
-| Configuration        | Target value                 | Thresholds and adjustments      |
-| Instance calculation | AWS calculates automatically | You define adjustments          |
-| Complexity           | Easier to configure          | More configuration              |
-| Flexibility          | Less granular control        | More granular control           |
-| Example              | Maintain CPU at 60%          | CPU above 85%, add 3 instances  |
-| Best suited for      | General application scaling  | Specific scaling requirements   |
-
-#### 4. Real-world interview scenario
-
-**Interviewer:** Suppose your Node.js application experiences sudden traffic spikes. Which scaling policy would you choose?
+> ### Suppose your Node.js application experiences sudden traffic spikes. Which scaling policy would you choose?
 
 **Your answer:**
 
@@ -867,15 +831,7 @@ However, if my application has specific scaling requirements, such as adding thr
 <br>
 <br>
 
-### how we know the load is coming is big and now we need to make the new instance
-
-In a production Node.js application, we don't wait until the server crashes or becomes slow to create a new instance. We use monitoring, metrics, and auto-scaling policies to detect increasing traffic and automatically launch new instances before the application becomes unhealthy.
-
-This is called Horizontal Auto Scaling.
-
-Let's understand how it works from a senior backend developer's perspective.
-
-#### How do we know that load is increasing?
+> ### How we know the load is coming is big and now we need to make the new instance
 
 We monitor a few important metrics for every running Node.js instance.
 
@@ -889,23 +845,10 @@ We monitor a few important metrics for every running Node.js instance.
 | Event loop lag     | Whether Node.js is struggling to process callbacks |
 | Active connections | Number of concurrent connections                   |
 
-**For example**, imagine we have one Node.js instance.
-
-Instance 1 — Current metrics
-
-CPU utilization - 85%
-
-Memory utilization - 78%
-
-Average response time - 1.8 seconds
-
-Potential overload
-
-These metrics indicate that our instance may not be able to handle additional traffic efficiently.
 
 <br>
 
-#### 2. Who monitors these metrics?
+#### Who monitors these metrics?
 
 Depending on the infrastructure, we use tools such as:
 
@@ -918,68 +861,7 @@ For Node.js specifically, we can expose custom metrics such as event loop lag, a
 
 <br>
 
-#### 3. When do we decide to create a new instance?
-
-We configure scaling rules (thresholds).
-
-For example:
-
-| Condition                                  | Action                            |
-| ------------------------------------------ | --------------------------------- |
-| CPU above 70% for 2 minutes                | Add one instance                  |
-| CPU above 80% for 3 minutes                | Add another instance              |
-| CPU below 30% for 10 minutes               | Remove one instance               |
-| Response time consistently above 2 seconds | Investigate and potentially scale |
-
-These are example thresholds, not universal production settings.
-
-**Important:** We don't scale based on CPU alone. Sometimes CPU is low, but the application is overloaded because of database connection limits, slow external APIs, or event loop blocking.
-
-<br>
-
-#### How is a new instance created automatically?
-
-Let's take an AWS example.
-
-We use:
-
-- AWS EC2 Auto Scaling Group
-- Application Load Balancer (ALB)
-- CloudWatch
-
-The process looks like this:
-
-Incoming user traffic
-
-Application Load Balancer
-
-Distributes requests across healthy instances
-
-Instance 1 - Healthy
-
-Instance 2 - Healthy
-
-Instance 3 - New
-
-CloudWatch monitors metrics
-
-If scaling policy threshold is crossed, Auto Scaling launches another EC2 instance.
-
-The actual sequence is:
-
-1. Traffic increases.
-2. CloudWatch detects that CPU utilization has crossed the configured threshold.
-3. CloudWatch triggers the Auto Scaling policy.
-4. Auto Scaling launches a new EC2 instance using the configured launch template.
-5. The new instance starts the Node.js application.
-6. The load balancer performs health checks.
-7. Once healthy, the load balancer starts sending traffic to the new instance.
-
-Notice: We don't manually add the new instance to the load balancer. With the correct Auto Scaling Group and target group configuration, registration happens automatically.
-
-<br>
-
-#### 5. How many instances should we create?
+> ### How many instances should we create?
 
 We can configure minimum, maximum, and desired capacity.
 
@@ -993,19 +875,19 @@ For example:
 
 Suppose traffic increases:
 
-Normal traffic - 2 instances
+**Normal traffic** - 2 instances
 
-Traffic increases - 3 instances
+**Traffic increases** - 3 instances
 
-Peak traffic - 6 instances
+**Peak traffic** - 6 instances
 
-Traffic decreases - 2 instances
+**Traffic decreases** - 2 instances
 
 When traffic decreases, the scaling policy can terminate unnecessary instances, but it must respect the minimum capacity.
 
 <br>
 
-#### 6. What about sudden traffic spikes?
+> ### What about sudden traffic spikes?
 
 Suppose your application normally receives 1,000 requests per second, but suddenly receives 20,000 requests per second.
 
@@ -1021,7 +903,7 @@ We can also maintain extra ready capacity to handle sudden spikes.
 
 <br>
 
-#### 7. What if creating a new instance takes time?
+> ### What if creating a new instance takes time?
 
 This is another important consideration.
 
@@ -1054,7 +936,7 @@ The main purpose is to:
 
 <br>
 
-**1. How Application Load Balancer works**
+**How Application Load Balancer works**
 
 ![Load Balancing and Auto-scaling | AWS](https://images.openai.com/static-rsc-4/43BArhCobiWPaUTREUOZxH3vMSTPEI-1hGX1hfVOIKDj_yfFCHc7C2OtKWeycfT_MdAMyIdxbJTDAtCINPjBHVj3IdhsAIX4arb0ToeZ8XEl8hEYe0Oh-16ru-VWU4eLSlxKb246e8SKtjQXikJ6bkxFM2UHtDvgOd4wxFzwiWE?purpose=inline)
 
@@ -1071,7 +953,7 @@ The request flow looks like this:
 
 <br>
 
-### 2. Important components of ALB
+> ### Important components of ALB
 
 There are four important concepts you should understand.
 
@@ -1099,7 +981,7 @@ For example, it can call `/health` on your Express application. If a server fail
 
 <br>
 
-#### 3. How do we use ALB in a Node.js application?
+> ### How do we use ALB in a Node.js application?
 
 Suppose you have two microservices:
 
@@ -1149,13 +1031,9 @@ shop.example.com    -> Shopping service
 
 This is particularly useful when working with microservices.
 
-## **4. How to configure ALB in AWS practically**
-
-Let's say you have two EC2 instances running your Express application on port 3000.
-
-Follow these steps:
-
 <br>
+
+> ### How to configure ALB in AWS practically**
 
 **Step 1: Launch EC2 instances**
 
@@ -1218,8 +1096,9 @@ http://my-alb-123456.ap-south-1.elb.amazonaws.com
 
 Your request should reach your Node.js application.
 
+<br>
 
-#### ALB vs NLB
+> ### ALB vs NLB
 
 **Application Load Balancer (ALB)** operates at Layer 7 (the Application Layer) of the OSI model, making it ideal for routing HTTP and HTTPS traffic. Because it inspects the actual content of each request, it can make intelligent routing decisions based on URL paths, hostnames, HTTP headers, or query parameters—such as directing `/api traffic` to one microservice and `/images` to another.
 
@@ -1227,8 +1106,9 @@ Your request should reach your Node.js application.
 
 For a typical Node.js/Express REST API, ALB is generally a good choice.
 
+<br>
 
-#### 7. Important things to remember in production
+> ### Important things to remember in production
 
 As a six-year experienced backend developer, these are worth understanding:
 
@@ -1239,7 +1119,9 @@ As a six-year experienced backend developer, these are worth understanding:
 5. **Auto Scaling:** Combine ALB with EC2 Auto Scaling Groups to handle increasing traffic.
 6. **CloudWatch:** Monitor request count, response time, healthy/unhealthy hosts, and HTTP errors.
 
-#### 8. Real-world architecture
+<br>
+
+> ### Real-world architecture
 
 For your Node.js + Express + MySQL/MongoDB stack, a typical AWS production architecture could look like this:
 
@@ -1304,35 +1186,15 @@ To define this rule we create this rule in **Security group** service having the
 <br>
 <br>
 
-### What is AWS SQS, and why do we use it?
+> ### What is AWS SQS, and why do we use it?
 
 **AWS SQS (Simple Queue Service)** is a fully managed message queuing service provided by AWS. It is used to communicate between different services or applications **asynchronously**.
 
 <br>
 
-#### 1. Understand with a real-world example
-
-Suppose you are developing an e-commerce application using Node.js and Express.
-
-A user places an order.
-
-After placing the order, you need to perform multiple operations:
-
-1. Save the order in MySQL.
-2. Send an order confirmation email.
-3. Generate an invoice.
-4. Notify the warehouse.
-5. Update analytics.
-
-One approach is to execute everything inside a single API request.
-
-<br>
-
 #### Without SQS — Synchronous processing
 
-**Frontend**
-
-POST /orders
+**Frontend** - POST /orders
 
 **Node.js Backend**
 
@@ -1384,7 +1246,7 @@ Now the flow is:
 
 <br>
 
-#### How do we use SQS in Node.js?
+> ### How do we use SQS in Node.js?
 
 **Step 1: Create an SQS queue**
 
@@ -1507,7 +1369,7 @@ This is a simplified example. In production, add error handling, controlled conc
 
 <br>
 
-#### Important SQS concepts you must understand
+> ### Important SQS concepts you must understand
 
 
 **A. Producer and Consumer**
@@ -1603,60 +1465,6 @@ This reduces unnecessary API calls and cost.&#x20;
 
 <br>
 
-#### IMP - What happens when 10,000 requests arrive simultaneously?**
-
-This is a common system-design interview scenario.
-
-Suppose 10,000 users place orders simultaneously.
-
-Without a queue, your backend might struggle to process all background tasks immediately.
-
-With SQS:
-
-1. Backend receives requests and saves orders.
-2. Backend publishes background jobs to SQS.
-3. SQS buffers the messages.
-4. Multiple worker instances consume messages.
-5. Workers process messages according to their capacity.
-6. If the queue grows, you can scale workers horizontally.
-
-[Building Loosely Coupled, Scalable, C# Applications with Amazon SQS and Amazon SNS | AWS Compute Blog](https://images.openai.com/static-rsc-4/Cx1imFSOcJ7uh8np9VIlk04XSXoALrrUi-nTy_UG7xewto0gWe-_MXVrUd-bPFIiQT1Rm1ir9B8mRU1jQHKbaDqgl2M5nCJ3QLFmHanFAkQNYJEtQ9cPUqPDuVbA4JM2QOUCbxs4OPcOw90S_OpIFO9SBBLKP6V9Pm1EB6S2Nn8?purpose=inline)
-
-
-For example, you could start with 5 workers and scale to 20 workers based on queue depth.
-
-This is called **horizontal scaling of consumers**.
-
-Remember: SQS helps absorb traffic spikes, but it doesn't automatically make your database or downstream services capable of handling unlimited traffic.
-
-#### **6. SQS vs SNS — What's the difference?**
-
-This is another common interview question.
-
-| SQS                                        | SNS                                        |
-| ------------------------------------------ | ------------------------------------------ |
-| Message queuing service                    | Pub/sub messaging service                  |
-| Messages are stored in a queue             | Messages are published to a topic          |
-| Consumers pull messages                    | SNS pushes notifications to subscribers    |
-| Typically distributes work among consumers | Distributes events to multiple subscribers |
-
-Example:
-
-When an order is created, you want to notify three independent services:
-
-- Email service
-- SMS service
-- Analytics service
-
-You can use SNS to publish the event and subscribe three different SQS queues.
-
-![Message broker – complete know-how, use cases and a step-by-step guide | TSH.io](https://images.openai.com/static-rsc-4/9Xg2_tjmU3X6hZSPj7LNBU8ueiS3hloGiAXGL0BDY-6AznRdtqh-Ew_88PPwYKsvt2z6tKPHUfCBl230Praiuif06UKtXa8YDYbirQFr-9cQyjl0Ir4HiiQhuzOEJ9YGOxLfLj37WZ0xzIciuTK6pp0_LwDgCZjiIV5lMDTmlD4?purpose=inline)
-
-
-This architecture is called the **SNS-to-SQS fanout pattern**.&#x20;
-
-<br>
-
 #### Important things to remember in production
 
 As an experienced Node.js developer, don't just understand how to send and receive messages. Understand these production considerations too.
@@ -1672,12 +1480,10 @@ As an experienced Node.js developer, don't just understand how to send and recei
 
 ![Hi  ](https://funnelgarden.com/wp-content/uploads/2020/01/AWS-SQS-Simple-Queue-Service-696x257.png)
 
-
-
 <br>
 <br>
 
-> ### What is SNS servie in aws (Simple Notification Service )
+> ### What is SNS service in aws (Simple Notification Service )
 
 In simple words, **SNS is used to send a message from one publisher to multiple subscribers.**
 
@@ -1946,60 +1752,7 @@ Flow:
 
 This prevents expensive operations from blocking API response handling.
 
-## **3. What if all 10,000 requests arrive in one second?**
-
-This is an important follow-up question.
-
-I would not assume that simply adding three servers solves the problem.
-
-I would first identify:
-
-- Expected requests per second.
-- Average response time.
-- CPU and memory utilization.
-- Database query execution time.
-- Maximum database connections.
-- Whether requests are read-heavy or write-heavy.
-
-Then I would load-test the application using tools like `k6 or Apache JMeter`.
-
-Based on the results, I would tune the infrastructure and application.
-
-Also, I would configure appropriate timeouts, request limits, health checks, and graceful shutdown to avoid cascading failures.
-
-## **4. Interview-ready answer**
-
-You can explain it like this in an interview:
-
-"If my Node.js application suddenly receives 10,000 concurrent requests, I would handle it through horizontal scaling and load distribution. First, I would place an AWS Application Load Balancer in front of multiple Node.js instances so that incoming traffic is distributed across them. I would configure Auto Scaling to add more instances when CPU or request load increases.
-
-At the application level, I would use Redis caching for frequently accessed data to reduce database calls. I would optimize database queries, use proper indexing and connection pooling, and introduce read replicas if the application is read-heavy.
-
-For expensive operations like sending emails or generating reports, I would use a message queue such as AWS SQS and process those tasks asynchronously using background workers. I would also implement rate limiting to protect the application from excessive requests.
-
-Finally, I would perform load testing using k6 or JMeter to identify bottlenecks and determine the actual infrastructure capacity."
-
-## **5. Potential interview questions (6 YOE)**
-
-These are the follow-up questions an interviewer might ask after your answer.
-
-1. What is the difference between horizontal scaling and vertical scaling?
-2. How does AWS Application Load Balancer distribute incoming requests?
-3. How does Node.js handle multiple concurrent requests despite being single-threaded?
-4. What is the difference between Node.js Cluster and Worker Threads?
-5. How would you handle 10,000 concurrent database connections?
-6. What is database connection pooling, and why is it important?
-7. How would Redis reduce database load?
-8. What happens if Redis goes down?
-9. What is rate limiting, and how would you implement distributed rate limiting?
-10. Why would you use AWS SQS instead of processing everything synchronously?
-11. What is the difference between synchronous and asynchronous processing?
-12. How does AWS Auto Scaling work?
-13. How would you identify whether Node.js or MySQL is the bottleneck?
-14. What is the difference between requests per second (RPS) and concurrent requests?
-15. How would you prevent a sudden traffic spike from crashing your application?
-
-**My recommendation:** For a 6-year Node.js developer interview, prepare questions 3, 5, 6, 7, 9, and 10 in depth. These demonstrate practical backend and system-design knowledge.
+**Then I would load-test the application using tools like `k6 or Apache JMeter`.**
 
 <br>
 <br>
@@ -2054,77 +1807,9 @@ My preferred architecture would be direct browser-to-S3 uploads using pre-signed
 **S3 Event / Background Worker** - File verification, metadata processing, thumbnails, etc.
 
 The file data bypasses Node.js. The backend only handles small API requests and upload metadata.
-
 <br>
 
-#### 3. Step-by-step implementation - Doubtful
-
-**Step 1: Frontend requests an upload URL**
-
-Frontend sends a POST request to Node.js:
-
-```
-POST /api/upload/presigned-url
-```
-
-Request body:
-
-```js
-{
-  "fileName": "profile.png",
-  "fileSize": 10485760, 
-  "contentType": "image/png"
-}
-```
-
-**Step 2: Node.js validates the request**
-
-I would validate:
-
-- User authentication and authorization.
-- Maximum permitted file size. - This will be temp validation. Main validation is passing content-length-range to AWS S3
-- Allowed MIME types and file extensions.
-- User's upload quota.
-- Whether the requested upload is permitted.
-
-Then generate a unique S3 object key.
-
-For example:
-
-```
-const key = `uploads/${userId}/${uuid()}-${fileName}`;
-```
-
-**Step 3: Generate a pre-signed URL**
-
-Node.js generates a pre-signed S3 URL and returns it to the frontend.
-
-```js
-{
-  "uploadUrl": "https://bucket.s3.amazonaws.com/...",
-  "key": "uploads/123/abc-profile.png"
-}
-```
-
-**Step 4: Frontend uploads directly to S3**
-
-The frontend uses the URL:
-
-```js
-await axios.put(uploadUrl, file, {
-  headers: {
-    "Content-Type": file.type
-  }
-});
-```
-
-This also allows retrying only failed parts instead of uploading the entire file again.
-
-![Tracking File Upload Progress on AWS S3 | by Fares Galal | Jan, 2026 | Medium](https://images.openai.com/static-rsc-4/5-5Kc8A_7w2Jq0BzdTkbeLBmuMq_0ATla93-VLPZDQDOAmA98fhVuRbBoqTSgTbNA95T1_6e4rDf1Tawm1qvb8E6eJi--nlu7tDeJTxxHbn9vGC3wCWcjxEwanevd54OKfYwoU7HsSZrH6eYEAF65n0Y722T3DuCDXDO6V7IqTE?purpose=inline)
-
-<br>
-
-#### C. What if Node.js itself receives all 1,000 file uploads?
+> ### What if Node.js itself receives all 1,000 file uploads?
 
 Sometimes the business requirement might force files to pass through your backend.
 
@@ -2324,7 +2009,11 @@ next();
 
 It is quite much same, after authenticate here session generated by express-session is stored in redis
 
+<details>
+
 #### 1. Session-based login flow
+
+<br>
 
 **STEP 1 — User submits login credentials**
 
@@ -2341,6 +2030,8 @@ Content-Type: application/json
 ```
 
 The frontend sends these credentials to the Node.js backend.
+
+<br>
 
 **STEP 2 — Backend validates credentials**
 
@@ -2367,6 +2058,8 @@ if (!isValid) {
   });
 }
 ```
+
+<br>
 
 **STEP 3 — Backend creates a session**
 
@@ -2399,6 +2092,8 @@ Example session data stored on the backend:
 
 The session ID is illustrative; the actual session store may use a different internal representation.
 
+<br>
+
 **STEP 4 — Backend sends session ID in a cookie**
 
 The response contains a `Set-Cookie` header.
@@ -2416,6 +2111,8 @@ Secure
 SameSite=Lax
 ```
 
+<br>
+
 **STEP 5 — User accesses a protected API**
 
 Suppose the user calls:
@@ -2426,6 +2123,8 @@ Cookie: connect.sid=s%3Aabc123xyz...
 ```
 
 The browser automatically attaches the session cookie to the request, subject to cookie rules.
+
+<br>
 
 **STEP 6 — Backend validates the session**
 
@@ -2454,6 +2153,8 @@ app.get("/profile", (req, res) => {
 
 If the session exists and is valid, the user gets access.
 
+<br>
+
 **STEP 7 — User logs out**
 
 When the user clicks logout:
@@ -2477,8 +2178,8 @@ app.post("/logout", (req, res) => {
 ```
 
 The backend destroys the session, and the browser's session cookie is cleared.
+</details>
 
-<br>
 <br>
 
 > ### Various status code
@@ -2590,7 +2291,10 @@ Indicates that the server failed to fulfill a valid request.
 - **502 vs 504:** 502 means an invalid upstream response; 504 means the upstream server timed out.
 - **503 vs 500:** 503 generally indicates temporary unavailability, while 500 indicates an unexpected server-side failure.
 
-## **Most important status codes to remember**
+<br>
+<br>
+
+> ### Most important status codes to remember
 
 Must know for interviews
 
@@ -2682,7 +2386,7 @@ I would follow these steps to troubleshoot:
 
 <br>
 
-#### How would you handle it in Node.js, means you are facing the timeout in node js?
+> ### How would you handle it in Node.js, means you are facing the timeout in node js?
 
 For external API calls, configure a timeout and handle the error properly.
 
@@ -3098,7 +2802,9 @@ This keeps memory consumption under control.
 
 Successful deployment
 
-## **3. Important concepts you should know**
+<br>
+
+> ### Important concepts you should know
 
 | Concept               | Meaning                                                     |
 | --------------------- | ----------------------------------------------------------- |
@@ -3111,25 +2817,13 @@ Successful deployment
 | Environment variables | Managing environment-specific configurations                |
 | Monitoring            | Checking application health after deployment                |
 
+<br>
+
 **CI vs CD:**
 
 - Continuous Integration: Every code change is automatically integrated and tested.
 - Continuous Delivery: Code is automatically prepared for release, but production deployment may require manual approval.
 - Continuous Deployment: Every change that passes the pipeline is automatically deployed to production.
-
-## **4. Example using your Node.js project**
-
-Let's assume your application has:
-
-- Node.js + Express backend
-- MySQL database
-- React frontend
-- AWS EC2 for hosting
-- GitHub Actions for CI/CD
-
-Your deployment might look like this:
-
-[GitHub - khu-open-source/movie-server: KHU Open Source Movie Server 🎬 · GitHub](https://images.openai.com/static-rsc-4/I_PTM9VSW1cGdwpwO1PAhOuicWQzfJ04CCab-ZDKUWy_Z5BLKEIAxy-g5Yb7AE3Q6vB7lnAm3YmtdOzvc4R4jv-Zl7EyVdk00GrsDzaStb0Qcs2NlyN4qToc0CPZ7aU19I6gn3p-3QK-78hgQ7eI9ML62HCySXxwYRI44rB-JK0?purpose=inline)
 
 <br>
 <br>
@@ -3140,7 +2834,9 @@ Your deployment might look like this:
 
 In simple terms, KMS helps you protect your application's sensitive data by managing the encryption keys securely.
 
-## **1. Why do we need KMS?**
+<br>
+
+#### 1. Why do we need KMS?
 
 Imagine you have a Node.js backend application that stores user information, payment details, documents, and other sensitive data.
 
@@ -3150,7 +2846,9 @@ This is where KMS comes into the picture.
 
 KMS manages the encryption keys so that you don't have to manually create, store, rotate, and secure encryption keys.
 
-#### **2. Where is KMS used?**
+<br>
+
+#### 2. Where is KMS used?
 
 Some common AWS services that integrate with KMS:
 

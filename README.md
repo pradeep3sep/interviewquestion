@@ -124,7 +124,7 @@ Based on the technologies we've discussed and the code you've shared:
 
 <br>
 
-- Testing - ek test karo jisme api call and component test
+- Testing - ek test karo jisme api call and component test, BE ka bhi dekhna h
 - write based
 
 <br>

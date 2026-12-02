@@ -13,7 +13,7 @@ In React Fiber, the work is divided into **two phases: Render Phase and Commit P
 | No actual DOM changes happen here.                                          | Actual DOM changes happen here.                           |
 
 
-**Simple example**
+### Simple example
 
 Suppose you update a counter from `0` to `1`.
 
@@ -24,7 +24,7 @@ Suppose you update a counter from `0` to `1`.
 
 <br>
 
-#### What is a Passive Effect in React?
+> ### What is a Passive Effect in React?
 
 A **passive effect** is an effect that runs **after React has committed the DOM changes and the browser has had a chance to paint the UI**.
 
@@ -41,12 +41,12 @@ useEffect(() => {
 
 > ### React Element object vs Fiber node
 
-- React Element aur Fiber Node dono JavaScript objects hain, lekin dono ka purpose alag hai
-- React Element ek lightweight object hota hai jo describe karta hai ki UI mein kya render karna hai—jaise 
+- React Element aur Fiber Node `dono JavaScript objects hain`, lekin dono ka purpose alag hai
+- `React Element` ek `lightweight object` hota hai jo `describe karta hai ki UI` mein kya render karna hai—jaise 
   ```js
   { type: "div", props: { className: "app" } }`; 
   ```
-- Jabki Fiber Node React ka internal object hota hai jo us component ya DOM element ko rendering system mein represent karta hai aur uska work track karta hai, jaise parent (`return`), child (`child`), sibling (`sibling`), props, state, update aur rendering-related information.
+- Jabki `Fiber` Node `React ka internal object` hota hai jo us component ya DOM element ko rendering system mein represent karta hai aur uska `work track karta hai`, jaise parent (`return`), child (`child`), sibling (`sibling`), props, state, update aur rendering-related information.
 - Simple words mein, **React Element UI ka blueprint/description hai, aur Fiber Node React ka internal working record hai jiske through React us blueprint ko process, update aur DOM mein commit karta hai**
 
 <br>

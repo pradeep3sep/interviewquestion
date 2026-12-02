@@ -2,7 +2,24 @@ Good Question - 1581
 
 <br>
 
-### How do you connect a MySQL database with Node.js?
+### What is a Database?
+A database is a container that stores related data in an organized way. In MySQL, a database holds one or more tables.
+
+Think of it like:
+
+#### Folder analogy:
+- A database is like a folder.
+- Each table is a file inside that folder.
+- The rows in the table are like the content inside each file.
+
+#### Excel analogy:
+- A database is like an Excel workbook.
+- Each table is a separate sheet inside that workbook.
+- Each row in the table is like a row in Excel.
+
+<br>
+
+> ### How do you connect a MySQL database with Node.js?
 
 Use the **`mysql2` package**, which supports promises, connection pools, and prepared statements. [MySQL2 documentation](https://sidorares.github.io/node-mysql2/docs)
 
@@ -64,13 +81,13 @@ Use the **`mysql2` package**, which supports promises, connection pools, and pre
    node --env-file=.env database.cjs
    ```
 
-The pool opens connections as needed and reuses them. Calling `pool.execute()` automatically acquires and releases a connection. Use `?` placeholders for data values instead of inserting user input into SQL strings. [Queries and pools](https://sidorares.github.io/node-mysql2/docs)
+The pool opens connections as needed and reuses them. Calling `pool.execute()` automatically acquires and releases a connection. Use `?` placeholders for data values instead of inserting user input into SQL strings.
 
 For a web server, keep one shared pool and call `pool.end()` during shutdown, rather than after each request.
 
 <br>
 
-### What’s the role of ORM in Node.js?
+> ### What’s the role of ORM in Node.js?
 
 An **ORM (Object-Relational Mapper)** connects your Node.js application’s objects and models to relational database tables. It translates operations such as creating, finding, and updating records into SQL.
 
@@ -104,17 +121,22 @@ ORMs can help parameterize queries, but unsafe raw SQL can still introduce SQL i
 
 <br>
 
-### To get value of id having value NULL
+> ### To get value of id having value NULL
 
 ```sql
 SELECT name FROM Customer WHERE referee_id != 2 OR referee_id IS NULL
 ```
 
-### When we get the two table, first thing definately be JOIN of table
+<br>
 
-### Jab bhi data filter ki need ho to, then we use the WHERE
+**Notes**
+- When we get the two table, first thing definately be JOIN of table
+- Jab bhi data filter ki need ho to, then we use the WHERE
+- To add string like 'he's' we add like 'he\'s'. Use the singla and double quote combination 
 
-### We can do the self join
+<br>
+
+> ### We can do the self join
 
 ```sql
 SELECT *
@@ -123,6 +145,9 @@ JOIN Weather w2
 ON DATEDIFF(w1.recordDate, w2.recordDate) = 1
 ```
 
+<br>
+
+> ### It is demo data
 
 ```sql
 CREATE TABLE users (
@@ -200,13 +225,7 @@ VALUES
 
 <br>
 
-### Some Notes
-
-1. To add string like 'he's' we add like 'he\'s'. Use the singla and double quote combination 
-
-<br>
-
-### For the database
+> ### For the database
 ```sql
 SHOW DATABASES;  -- to show all the databases
 CREATE DATABASE <database-name>; -- create the particluar database
@@ -217,7 +236,7 @@ SELECT DATABASE(); -- To check which database you are working or which you have 
 
 <br>
 
-### Data Types
+> ### Data Types
 ```sql
 -- for Date and Time
 DATE  -- for date, format is yyyy-mm-dd
@@ -238,7 +257,7 @@ SELECT birthdt, DATE_FORMAT(birthdt, 'BORN ON: %r') FROM people;
 
 <br>
 
-### Cover code example
+> ### Cover code example
 
 ```sql
 -- Create a database
@@ -266,24 +285,7 @@ WHERE id > 0;
 
 <br>
 
-### What is a Database?
-A database is a container that stores related data in an organized way. In MySQL, a database holds one or more tables.
-
-Think of it like:
-
-#### Folder analogy:
-- A database is like a folder.
-- Each table is a file inside that folder.
-- The rows in the table are like the content inside each file.
-
-#### Excel analogy:
-- A database is like an Excel workbook.
-- Each table is a separate sheet inside that workbook.
-- Each row in the table is like a row in Excel.
-
-<br>
-
-### Step 2: Create a Table
+> ### Step 2: Create a Table
 
 ```sql
 CREATE TABLE users (
@@ -298,7 +300,7 @@ CREATE TABLE users (
 
 <br>
 
-### Step 3: Drop the Database
+> ### Step 3: Drop the Database
 You can delete the entire database (and all its tables) using:
 
 ```sql
@@ -307,7 +309,7 @@ DROP DATABASE startersql;
 
 <br>
 
-### Data Types Explained
+> ### Data Types Explained
 
 - **INT** : Integer type, used for whole numbers.
 - **VARCHAR(100)** : Variable-length string, up to 100 characters.
@@ -320,7 +322,7 @@ DROP DATABASE startersql;
 
 <br>
 
-### Constraints Explained
+> ### Constraints Explained
 
 - **AUTO\_INCREMENT** : Automatically generates a unique number for each row.
 - **PRIMARY KEY** : Uniquely identifies each row in the table. PRIMARY KEY means that column should be unique (we don't require NOT NULL in primary key)
@@ -346,7 +348,7 @@ DROP DATABASE startersql;
 
 <br>
 
-### Selecting Data from a Table
+> ### Selecting Data from a Table
 
 ```sql
 SELECT * FROM users;
@@ -356,7 +358,7 @@ This fetches every column and every row from the users table.
 
 <br>
 
-### Select Specific Columns
+> ### Select Specific Columns
 
 ```sql
 SELECT name, email FROM users;
@@ -366,7 +368,7 @@ This only fetches the name and email columns from all rows.
 
 <br>
 
-### Renaming a Table
+> ### Renaming a Table
 
 ```sql
 RENAME TABLE users TO customers;
@@ -379,9 +381,11 @@ RENAME TABLE customers TO users;
 ```
 <br>
 
-### Altering a Table
+> ### Altering a Table
 
 ALTER TABLE - is used to add, delete, or modify columns in an existing table, also used to add and drop various constraints on an existing table.
+
+<br>
 
 #### Add a Column
 
@@ -392,12 +396,15 @@ ADD COLUMN is_active BOOLEAN DEFAULT TRUE;
 
 `Keep in mind here true will be shown as 1 in is_active column`
 
+<br>
+
 #### Drop a Column
 
 ```sql
 ALTER TABLE users
 DROP COLUMN is_active;
 ```
+<br>
 
 #### Modify a Column Type
 
@@ -405,6 +412,7 @@ DROP COLUMN is_active;
 ALTER TABLE users
 MODIFY COLUMN name VARCHAR(150);
 ```
+<br>
 
 #### Move a Column to the First Position
 
@@ -414,6 +422,7 @@ To move a column (e.g., email) to the first position:
 ALTER TABLE users
 MODIFY COLUMN email VARCHAR(100) FIRST;
 ```
+<br>
 
 #### Move a Column After Another Column
 
@@ -424,6 +433,7 @@ ALTER TABLE users
 MODIFY COLUMN gender ENUM('Male', 'Female', 'Other')
 AFTER name;
 ```
+<br>
 
 #### Add Multiple Columns
 
@@ -432,6 +442,7 @@ ALTER TABLE users
 ADD COLUMN phone VARCHAR(15),
 ADD COLUMN city VARCHAR(100);
 ```
+<br>
 
 #### Rename a Column
 
@@ -442,7 +453,7 @@ RENAME COLUMN phone TO mobile_number;
 
 <br>
 
-### What is the difference between RANK(), DENSE_RANK(), and ROW_NUMBER()
+> ### What is the difference between RANK(), DENSE_RANK(), and ROW_NUMBER()
 
 | Function       | Description                                                         | Handles duplicates              |
 | -------------- | ------------------------------------------------------------------- | ------------------------------- |
@@ -459,6 +470,7 @@ RENAME COLUMN phone TO mobile_number;
 | 9000   | 3            | 2      | 2            |
 | 8000   | 4            | 4      | 3            |
 
+<br>
 
 #### **SQL Query**
 
@@ -471,6 +483,7 @@ SELECT
     DENSE_RANK() OVER (ORDER BY salary DESC) AS dense_rank_num
 FROM employees;
 ```
+<br>
 
 #### **Sample Output**
 
@@ -489,9 +502,9 @@ FROM employees;
 
 <br>
 
-### ALTER vs UPDATE
+> ### ALTER vs UPDATE
 
-`ALTER` is a DDL (Data Definition Language) command.
+1. `ALTER` is a DDL (Data Definition Language) command.
 
 It is used when you want to modify the table structure, such as:
 
@@ -503,7 +516,7 @@ It is used when you want to modify the table structure, such as:
 
 <br>
 
-`UPDATE` is a DML (Data Manipulation Language) command.
+2. `UPDATE` is a DML (Data Manipulation Language) command.
 
 It is used to modify existing records in a table without changing its structure.
 
@@ -511,7 +524,7 @@ Examples:
 
 Update multiple columns:
 
-```
+```sql
 UPDATE users
 SET name = 'Amit Kumar',
     email = 'amit123@gmail.com'
@@ -534,7 +547,7 @@ WHERE id = 1;
 
 <br>
 
-### Insert Row Without Specifying Column Names (Full Row Insert)
+> ### Insert Row Without Specifying Column Names (Full Row Insert)
 
 This method requires you to provide values for all columns in order, except columns with default values or AUTO\_INCREMENT.
 
@@ -548,7 +561,7 @@ INSERT INTO users VALUES
 
 <br>
 
-### Insert by Specifying Column Names (Best Practice)
+> ### Insert by Specifying Column Names (Best Practice)
 
 **This method is safer and more readable. You only insert into specific columns.**
 
@@ -578,7 +591,7 @@ The remaining columns like id (which is AUTO\_INCREMENT) and created\_at (which 
 
 <br>
 
-### Querying Data in MySQL using SELECT
+> ### Querying Data in MySQL using SELECT
 
 ```sql
 SELECT column1, column2 FROM table_name;
@@ -588,7 +601,7 @@ SELECT * FROM users;
 
 <br>
 
-### Filtering Rows with WHERE and Equal
+> ### Filtering Rows with WHERE and Equal
 
 ```sql
 SELECT * FROM users
@@ -680,14 +693,14 @@ SELECT <column1_name>,<column2_name> FROM <table_name> ORDER BY <column1_name>,<
 
 <br>
 
-### To select unique value from column
+> ### To select unique value from column
 
 ```sql
 SELECT DISTINCT <column_name> FROM <table_name>
 SELECT DISTINCT <column1_name>,<column2_name> FROM <table_name>  -- for distinct combination if column1 and column2
 ```
 
-**NOTE:**Keep in mind unique is used while creating the table while distinct by getting value from the table ie using the select
+**NOTE:** Keep in mind unique is used while creating the table while distinct by getting value from the table ie using the select
 
 <br>
 
@@ -788,7 +801,7 @@ DROP TABLE users;
 
 <br>
 
-### MySQL Constraints
+> ### MySQL Constraints
 
 <br>
 
@@ -938,9 +951,7 @@ CREATE TABLE users (
 
 <br>
 
-### SQL Functions (MySQL)
-
-<br>
+> ### SQL Functions (MySQL)
 
 ### COUNT()
 
@@ -954,7 +965,7 @@ Count users who are Female:
 SELECT COUNT(*) FROM users WHERE gender = 'Female';
 ```
 
-**Important SQL concept**
+#### Important SQL concept
 
 Remember this difference:
 
@@ -1007,7 +1018,7 @@ SELECT AVG(salary) AS avg_salary FROM users;
 
 <br>
 
-### Grouping with GROUP BY
+> ### Grouping with GROUP BY
 
 ```sql
 SELECT gender,
@@ -1198,7 +1209,7 @@ FROM users;
 
 <br>
 
-### MySQL Transactions and AutoCommit
+> ### MySQL Transactions and AutoCommit
 
 By default, MySQL operates in AutoCommit mode. This means that every SQL statement is treated as a transaction and is committed automatically. However, for more control over when changes are saved, you can turn AutoCommit off and manage transactions manually.
 
@@ -1303,21 +1314,15 @@ SET autocommit = 1;
 
 <br>
 
-### Understanding PRIMARY KEY in MySQL
+> ### Understanding PRIMARY KEY in MySQL
 
 A PRIMARY KEY is a constraint in SQL that uniquely identifies each row in a table. It is one of the most important concepts in database design.
 
 - Must be unique
-
 - Cannot be NULL
-
 - Is used to identify rows in a table
-
 - Can be a single column or a combination of columns
-
 - Each table can have only one primary key
-
-### Example:
 
 ```sql
 CREATE TABLE users (
@@ -1325,9 +1330,9 @@ CREATE TABLE users (
     name VARCHAR(100)
 );
 ```
+<br>
 
-
-### How Is PRIMARY KEY Different from UNIQUE?
+> ### How Is PRIMARY KEY Different from UNIQUE?
 
 At first glance, PRIMARY KEY and UNIQUE might seem similar since both prevent duplicate values. But there are important differences:
 

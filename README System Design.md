@@ -3610,133 +3610,6 @@ origin servers.
 | Nginx      | High-performance web server, easy to configure, great for static content caching |
 | HAProxy    | Best for enterprise-grade load balancing, health checks, and high availability |
 
-
-<br>
-<br>
-
-# API Gateway – Interview Questions & Detailed Answers
-
-## 1. What is an API Gateway, and why is it used?
-
-An API Gateway is a server that acts as an intermediary between clients and backend services. It handles request routing, authentication, rate limiting, caching, and response transformation. It is used to manage API traffic efficiently, improve security, reduce backend load, and ensure scalability.
-
-
-## 2. How does an API Gateway differ from a Load Balancer?
-
-An API Gateway provides additional features beyond load balancing, such as authentication, rate limiting, caching, and API composition. A Load Balancer simply distributes network traffic among multiple backend servers to improve availability and scalability.
-
-While Load Balancers operate at the network or transport layer (Layer 4/7), API Gateways operate at the application layer (Layer 7), enabling more advanced request handling.
-
-
-## 3. What are the key benefits of using an API Gateway?
-
-* **Security**: Protects backend services by enforcing authentication and authorization.
-* **Rate Limiting & Throttling**: Controls traffic to prevent abuse and maintain system stability.
-* **Load Balancing**: Distributes requests across multiple services to improve scalability.
-* **Caching**: Reduces backend load and speeds up response times.
-* **Request Transformation**: Converts API requests between different formats (e.g., JSON to XML).
-* **Monitoring & Logging**: Tracks API performance, usage, and security threats.
-
-
-## 4. How does an API Gateway handle authentication and authorization?
-
-API Gateways enforce security through authentication (verifying user identity) and authorization (checking user permissions). Common methods include:
-
-* **API Keys**: Unique identifiers required for API access.
-* **OAuth 2.0 & JWT (JSON Web Tokens)**: Used for secure access management.
-* **mTLS (Mutual TLS)**: Ensures encrypted communication between clients and APIs.
-* **LDAP & SAML**: Used for enterprise authentication.
-
-When a request reaches the API Gateway, it verifies the credentials/token before forwarding the request to backend services. If authentication fails, the request is denied.
-
-
-## 5. Explain rate limiting and throttling in API Gateways.
-
-Rate limiting and throttling control how many requests a client can make within a specified time to prevent API abuse.
-
-* **Rate Limiting**: Restricts the number of API calls per user/IP per second, minute, or hour.
-  *Example*: A user can make only 100 requests per minute.
-* **Throttling**: Allows excess requests but slows down response times instead of rejecting them immediately. Useful for handling high-traffic scenarios.
-* **Burst Limits**: Temporary high limits that adjust dynamically based on usage patterns.
-
-### Common rate-limiting algorithms include:
-
-* **Token Bucket Algorithm**: Requests consume tokens from a fixed bucket; new tokens are added periodically.
-* **Leaky Bucket Algorithm**: Requests are processed at a fixed rate, preventing traffic spikes.
-* **Fixed Window & Sliding Window Counters**: Limit requests per time window.
-
-
-## 6. What caching strategies can be implemented in an API Gateway?
-
-Caching improves performance by storing frequently accessed responses to reduce redundant backend calls. Common caching strategies include:
-
-* **In-memory Caching**: Stores responses in memory (e.g., Redis, Memcached).
-* **Response Caching**: Stores API responses and serves cached results for repeated requests.
-* **Edge Caching (CDN)**: Uses Content Delivery Networks to cache API responses globally.
-* **Per-Route Caching**: Different endpoints have different caching rules (e.g., caching GET but not POST requests).
-* **Time-to-Live (TTL)**: Sets expiration times for cached responses to ensure freshness.
-
-**Example**: A product details API can cache responses for 5 minutes to reduce database queries.
-
-
-## 7. How does an API Gateway improve security against DDoS attacks?
-
-An API Gateway protects against Distributed Denial of Service (DDoS) attacks by:
-
-* **Rate Limiting & Throttling**: Prevents excessive requests from overwhelming backend services.
-* **IP Whitelisting & Blacklisting**: Blocks requests from suspicious or unauthorized IP addresses.
-* **Web Application Firewall (WAF) Integration**: Filters malicious traffic based on predefined security rules.
-* **Bot Detection & CAPTCHA**: Identifies automated bots and requires human verification.
-* **TLS Termination**: Encrypts and decrypts traffic to prevent man-in-the-middle attacks.
-
-**Example**: If an attacker floods an API with millions of requests per second, the API Gateway enforces rate limiting to block excess traffic.
-
-
-## 8. When should you use an API Gateway in a microservices architecture?
-
-An API Gateway is useful in microservices architectures when:
-
-* Multiple services need a unified entry point. Instead of clients calling each service directly, an API Gateway routes requests efficiently.
-* Security and authentication are required. API Gateways enforce access controls to protect microservices.
-* Rate limiting and caching are necessary. This ensures performance and system stability.
-* Request transformation is needed. API Gateways can convert between formats like REST, GraphQL, and gRPC.
-* API monitoring and analytics are important. It enables logging, tracing, and monitoring API usage.
-
-**Example**: In an e-commerce system, an API Gateway can route requests to separate microservices for authentication, product catalog, and payments.
-
-
-## 9. How would you design an API Gateway for a large-scale system with millions of users?
-
-### Security:
-
-For a high-traffic system, an API Gateway must be designed for scalability, reliability, and security.
-
-* Deploy in a Distributed Architecture: Use multiple API Gateway instances behind a Load Balancer to handle traffic spikes.
-* Enable Auto-Scaling: Dynamically adjust resources based on demand (e.g., Kubernetes-based deployment).
-* Use Rate Limiting & Throttling: Prevent excessive API calls from overloading the system.
-* Implement Caching: Reduce backend workload by caching frequently requested responses.
-* Ensure High Availability: Use multi-region deployment with failover mechanisms.
-* Monitor & Log API Traffic: Track errors, response times, and security threats with observability tools.
-
-**Example**: A global video streaming service (like Netflix) would use a CDN-enabled API Gateway to route requests to the nearest data center, improving latency.
-
-
-## 10. What challenges might arise when implementing an API Gateway, and how would you address them?
-
-* **Single Point of Failure**: API Gateway failure can disrupt all API traffic.
-  **Solution**: Deploy multiple API Gateway instances with failover support.
-* **Increased Latency**: Extra processing (authentication, transformation, logging) can slow down requests.
-  **Solution**: Optimize configurations, enable caching, and minimize request overhead.
-* **Complexity in Microservices**: Managing API routes, security policies, and monitoring can be challenging.
-  **Solution**: Use an API Gateway management platform (e.g., Kong, Apigee).
-* **Scalability Issues**: A poorly designed API Gateway can become a performance bottleneck.
-  **Solution**: Use horizontal scaling with distributed API Gateway nodes.
-* **Versioning & Backward Compatibility**: Managing API versions can be complex.
-  **Solution**: Implement versioning strategies (e.g., `/v1/resource`, `/v2/resource`).
-
-**Example**: If an API Gateway becomes a bottleneck in an IoT system, scaling it with a Kubernetes-based deployment ensures high availability.
-
-
 <br>
 
 ## Communication Protocols
@@ -3823,35 +3696,17 @@ FTP is used to transfer computer files between client and server. It has separat
 
 TCP (Transmission Control Protocol)
 
-
-
-
-
-
-
-
 <br>
 
-## Rest API
+> ### Rest API
 
-**1 Tier architecture** - frontend and backend are on same\
-**2 Tier architecture** - frontend and backend are manage separately\
-**3 Tier architecture** - frontend, backend and database, we managing separately
-
-For communicationg between the frontend, backend and database, we need api,
-
-A `REST (Representational State Transfer) API` is a widely-used web service architecture that allows clients and servers to `communicate over HTTP protocol` using standard HTTP methods like GET, POST, PUT, DELETE, and PATCH. RESTful APIs are stateless, meaning each request from the client to the server must contain all the information needed to understand and process the request.
-
-Here’s a quick overview of REST API principles and best practices:
-
-### Key Principles
 1. **Statelessness**: Each request is independent and does not rely on previous requests. This makes the API more scalable.
 2. **Client-Server Separation**: The client and server interact only through requests and responses, keeping the client interface separate from server data management.
 3. **Uniform Interface**: REST defines a standard set of methods (HTTP verbs) for interaction.
 4. **Cacheability**: Responses should define whether they are cacheable, improving performance on the client side.
 5. **Layered System**: An API can have multiple layers, improving scalability, load balancing, and security.
 
-### Common HTTP Methods
+#### Common HTTP Methods
 - **GET**: Retrieve information from the server (e.g., a list of users or a specific user).
 - **POST**: Send data to the server, often to create a new resource.
 - **PUT**: Update an existing resource or create one if it doesn’t exist.
@@ -4023,16 +3878,6 @@ Content-Type: application/json
 In this way, `ETag` helps maintain up-to-date data while optimizing server-client communication.
 
 </details>
-
-<br>
-
-> ### Status code and category
-
-1XX - Information\
-2XX - Success\
-3XX - Redirection\
-4XX - Client Error\
-5XX - Server Error
 
 <br>
 
@@ -6028,25 +5873,6 @@ Common fixes I’ve seen:
 
 <br>
 
-### Goal of system design
-1. Scalability and Reliablity
-2. Architectural Thinking - like SQL vs NoSQL
-3. Career Growth
-4. Real world problem solving
-5. Trade-offs& Decision making
-6. Future Proofing
-
-<br>
-
-### Common Architectural styles
-1. Monolithic
-2. Layered (N-tier)
-3. Client-Server
-4. Microservices
-5. Event-Driven
-
-<br>
-
 ### What are the key differences between JSON, XML, Protocol Buffers, and Avro?
 
 | Feature          | JSON     | XML                 | Protocol Buffers    | Avro                     |
@@ -6060,7 +5886,7 @@ Common fixes I’ve seen:
 
 <br>
 
-### When would you choose Protocol Buffers over JSON?
+> ### When would you choose Protocol Buffers over JSON?
 
 * **Performance:**
   Protobuf is more efficient in size and speed compared to JSON.
@@ -6078,7 +5904,7 @@ However, if human readability is a priority or schema flexibility is needed, JSO
 
 <br>
 
-### How does serialization impact API performance and efficiency?
+> ### How does serialization impact API performance and efficiency?
 
 * **Response time:**
   Lighter serialization formats (e.g., Protobuf) reduce payload size, improving API response times.
@@ -6091,7 +5917,7 @@ However, if human readability is a priority or schema flexibility is needed, JSO
 
 <br>
 
-### How does serialization affect caching strategies in systems like Redis?
+> ### How does serialization affect caching strategies in systems like Redis?
 
 * **Choice of format:**
   JSON is commonly used because it’s human-readable and flexible, but Protobuf/Avro can improve performance.
@@ -6107,7 +5933,7 @@ However, if human readability is a priority or schema flexibility is needed, JSO
 
 <br>
 
-### How does serialization impact CPU and memory usage?
+> ### How does serialization impact CPU and memory usage?
 
 * **Text-based formats (JSON, XML):**
   Higher CPU usage due to parsing overhead.
@@ -6120,7 +5946,7 @@ However, if human readability is a priority or schema flexibility is needed, JSO
 
 <br>
 
-### Why do some databases like MongoDB use BSON instead of JSON?
+> ### Why do some databases like MongoDB use BSON instead of JSON?
 
 * **Binary format:**
   BSON is optimized for storage and retrieval.
@@ -6132,52 +5958,9 @@ However, if human readability is a priority or schema flexibility is needed, JSO
   Improves query performance in databases like MongoDB.
 
 <br>
-
-### API Gateway Handling CORS
-
-* API Gateways (e.g., **AWS API Gateway**, **Kong**) can manage CORS policies centrally.
-* Ensures secure and consistent configurations across services.
-
 <br>
 
-### How do API Gateways and Reverse Proxies help with CORS?
-
-* API Gateways control CORS policies across multiple backend services.
-* Allow fine-grained control over which origins, methods, and headers are permitted.
-* Example in AWS API Gateway:
-
-  * Configure CORS settings to allow specific origins.
-
-#### ✅ Benefits:
-
-✔ Reduces security risks from misconfigured CORS headers\
-✔ Centralized control over access policies\
-✔ Improves performance & request handling
-
-<br>
-<br>
-
-### Web Sessions: Managing State in Web Applications
-
-### Session-Based Authentication
-
-* Server-side session storage
-* Cookies for session IDs
-* User logs in → Server creates a session & assigns a session ID
-* Session data is stored server-side
-* Session ID is sent to the client
-* The client stores the session ID in a cookie
-
-### Token-Based Authentication
-
-* Encodes session data in a self-contained token
-* No need for server-side session storage
-* Used in modern stateless authentication (e.g., OAuth, API tokens)
-
-<br>
-
-### Security Concerns in Session Management
-
+> ### Security Concerns in Session Management
 * Session Hijacking: Stolen session IDs
 * Cross-Site Request Forgery (CSRF): Unauthorized actions
 * Secure Cookie Handling:
@@ -6188,13 +5971,7 @@ However, if human readability is a priority or schema flexibility is needed, JSO
 
 <br>
 
-### Serialization: Data Exchange & Storage Formats
-
-* Applications need to exchange & store structured data efficiently
-* Serialization converts complex objects into transferable formats
-* Used in APIs, databases, caching, and distributed systems
-
-### What is Serialization?
+> ### What is Serialization?
 
 * **Serialization:** Converting objects into a format for transmission/storage
 * **Deserialization:** Converting the format back into objects
@@ -6202,11 +5979,11 @@ However, if human readability is a priority or schema flexibility is needed, JSO
 
 <br>
 
-### Common Serialization Formats are JSON, XML, Protocol Buffers (Protobuf)
+> ### Common Serialization Formats are JSON, XML, Protocol Buffers (Protobuf)
 
 <br>
 
-### Serialization in APIs
+> ### Serialization in APIs
 
 * REST APIs → JSON
 * gRPC APIs → Protobuf
@@ -6214,15 +5991,7 @@ However, if human readability is a priority or schema flexibility is needed, JSO
 
 <br>
 
-### Performance Considerations
-
-* Serialization impacts bandwidth, CPU, and memory usage
-* JSON/XML → Larger payloads, slower parsing
-* Protobuf → Smaller payloads, faster parsing (requires schema)
-
-<br>
-
-### Interview Question 4: How would you identify a bottleneck in a scalable architecture?
+> ### Interview Question 4: How would you identify a bottleneck in a scalable architecture?
 
 1. Use observability tools such as:
 
@@ -6253,20 +6022,6 @@ However, if human readability is a priority or schema flexibility is needed, JSO
 
 <br>
 
-### Interview Question 6: How do you balance scalability with cost in cloud-based systems?
-
-Balancing scalability with cost involves:
-
-* Using **autoscaling** with upper and lower bounds to prevent overprovisioning
-* Choosing **serverless or FaaS** (e.g., **AWS Lambda**) for event-driven workloads
-* Implementing **tiered caching** to reduce load on primary databases
-* Leveraging **spot or reserved instances** where possible
-* Monitoring usage patterns and **right-sizing infrastructure** regularly
-
-A cost-effective system scales efficiently while **only consuming resources when needed**.
-
-<br>
-
 ### What is the difference between horizontal and vertical scaling?
 
 #### Horizontal Scaling (Scaling Out)
@@ -6277,6 +6032,7 @@ A cost-effective system scales efficiently while **only consuming resources when
 ✅ Scales well for web apps and microservices
 ⚠ Adds complexity in state management, coordination, and deployment
 
+<br>
 
 #### Vertical Scaling (Scaling Up)
 
@@ -6286,26 +6042,18 @@ A cost-effective system scales efficiently while **only consuming resources when
 ✅ Simpler and faster to implement
 ⚠ Has physical / OS limits and can be a single point of failure
 
+<br>
 
-### What is diagonal scaling and when is it a good idea?
+> ### What is diagonal scaling and when is it a good idea?
 
 Diagonal Scaling is a **hybrid approach**:
 
 * Start with **vertical scaling** (easier and cheaper at small scale)
 * Move to **horizontal scaling** once load exceeds a single machine’s limits
 
-#### Use cases:
+<br>
 
-* **Startups:**
-  Begin with minimal infrastructure and gradually scale horizontally as demand grows
-
-* **Systems with burst traffic:**
-  Use vertical scaling for fast reactions and horizontal scaling for long-term elasticity
-
-This approach balances **simplicity + future-proofing**, avoiding premature complexity.
-
-
-### What are the trade-offs between horizontal and vertical scaling in terms of performance and complexity?
+> ### What are the trade-offs between horizontal and vertical scaling in terms of performance and complexity?
 
 | Factor          | Horizontal Scaling                      | Vertical Scaling                     |
 | --------------- | --------------------------------------- | ------------------------------------ |
@@ -6315,8 +6063,9 @@ This approach balances **simplicity + future-proofing**, avoiding premature comp
 | Cost            | Higher operational cost & complexity    | High-capacity machines are expensive |
 | Deployment      | Requires orchestration & load balancing | Simple deploys, fewer moving parts   |
 
+<br>
 
-### Can you describe a scenario where horizontal scaling wouldn’t help?
+> ### Can you describe a scenario where horizontal scaling wouldn’t help?
 
 * The workload **isn’t parallelizable**
 
@@ -6339,7 +6088,7 @@ This approach balances **simplicity + future-proofing**, avoiding premature comp
 
 <br>
 
-### When would you choose vertical scaling over horizontal?
+> ### When would you choose vertical scaling over horizontal?
 
 Choose vertical scaling when:
 
@@ -6351,8 +6100,9 @@ Choose vertical scaling when:
 
 Vertical scaling is ideal when high elasticity isn’t required or when distributed architecture cost/complexity can’t be justified.
 
+<br>
 
-### What challenges arise in horizontal scaling and how would you solve them?
+> ### What challenges arise in horizontal scaling and how would you solve them?
 
 #### 1️⃣ State Management
 
@@ -6397,345 +6147,12 @@ Vertical scaling is ideal when high elasticity isn’t required or when distribu
 <br>
 <br>
 
-### What is autoscaling, and why is it important in distributed systems?
-
-Autoscaling is the automatic adjustment of compute resources based on current demand. It’s critical in distributed systems because it ensures:
-
-* **High availability** by scaling out during peak traffic.
-* **Cost-efficiency** by scaling in during idle times.
-* **Better user experience** by minimizing latency and avoiding overload.
-
-<br>
-
-### How does autoscaling work in AWS / Azure / GCP?
-
-* **AWS:**
-  Uses Auto Scaling Groups (ASGs) tied to CloudWatch metrics. Works with EC2, ECS, EKS, and Lambda.
-  (Provider: **Amazon Web Services**)
-
-* **Azure:**
-  Uses Virtual Machine Scale Sets (VMSS), App Service Plans, and AKS with rules from Azure Monitor.
-  (Provider: **Microsoft Azure**)
-
-* **GCP:**
-  Uses Managed Instance Groups (MIGs), Cloud Functions, and Cloud Run with GCP Monitoring.
-  GKE uses Horizontal Pod Autoscaler (HPA).
-  (Provider: **Google Cloud Platform**)
-
-<br>
-
-### How would you set up autoscaling for a containerized application?
-
-* Use an orchestrator like **Kubernetes** or ECS / EKS / AKS.
-* Set up Horizontal Pod Autoscaler based on CPU usage or custom metrics.
-* Use a load balancer to distribute traffic across scaled pods.
-* Configure monitoring and alerting to validate scaling behavior.
-
-<br>
-
-### What metrics would you monitor for effective autoscaling?
-
-* CPU and memory usage
-* Request rate per instance
-* Queue depth (e.g., SQS, Kafka)
-* Latency and error rates
-* Custom business metrics (e.g., active users, transactions/sec)
-
-<br>
-
-### What are some challenges with autoscaling in real-time systems?
+> ### What are some challenges with autoscaling in real-time systems?
 
 * **Scaling latency:** Time taken to spin up new instances may cause temporary lag.
 * **Cold starts:** Especially in serverless platforms like Lambda or Cloud Functions.
 * **Over-provisioning:** Can lead to higher costs.
 * **Under-provisioning:** If thresholds are too high or scaling is delayed, it can cause outages.
-
-<br>
-
-### 🔁 Load Balancing Strategies
-
-#### Static
-
-* Round Robin
-* Least Connections
-* IP Hashing
-
-#### Dynamic
-
-* Least Response Time
-* Adaptive Load Balancing
-* Weighted Load Balancing
-
-<br>
-
-
-### **Structured vs. Unstructured Data**
-
-* **Structured Data**
-
-  * Rows & columns
-  * Predefined schema
-  * Example: SQL tables
-
-* **Unstructured Data**
-
-  * No fixed schema
-  * Flexible formats
-  * Example: Images, videos, logs
-
-<br>
-
-### **Categories of Storage**
-
-* Database storage (SQL / NoSQL)
-* Object storage (e.g., S3)
-* File storage (e.g., NFS)
-* Block storage (e.g., EBS)
-
-<br>
-
-### **Trade-offs in Storage Design**
-
-* No perfect solution
-* Always a trade-off between:
-
-  * Scale
-  * Reliability
-  * Performance
-
-<br>
-
-### **CAP Theorem**
-
-In any distributed system, you can only guarantee **2 of 3**:
-
-* **Consistency** – Latest data on every read
-* **Availability** – Every request gets a response
-* **Partition Tolerance** – System survives network failures
-
-> Since network partitions are unavoidable, systems must choose between **Consistency** and **Availability** during a partition.
-
-<br>
-
-### **CAP-Based System Types**
-
-#### **CP (Consistency + Partition Tolerance)**
-
-* Prioritizes correctness over availability
-* May reject requests during partition
-* Example:
-
-  * HBase – Strong consistency
-* Use cases:
-
-  * Financial systems
-  * Banking
-  * Critical data integrity systems
-
-#### **AP (Availability + Partition Tolerance)**
-
-* Prioritizes uptime
-* Can return stale data
-* Example:
-
-  * DynamoDB (eventual consistency)
-* Use cases:
-
-  * Social media feeds
-  * Product catalogs
-  * Content delivery
-
-#### **CA (Consistency + Availability) – Rare**
-
-* Only possible without partitions
-* Typically single-node systems
-* Example:
-
-  * Standalone PostgreSQL
-* Not practical in distributed systems
-
-<br>
-
-### What are the different types of storage systems and their use cases?**
-
-* **Databases (SQL / NoSQL)**
-
-  * Used for structured data
-  * Support queries and transactions
-
-* **Object Storage**
-
-  * Used for unstructured data like media and backups
-  * Example: Amazon S3
-
-* **File Storage**
-
-  * Hierarchical structure
-  * Used for shared directories
-  * Examples: NFS, SMB
-
-* **Block Storage**
-
-  * Raw storage volumes
-  * Used for high-performance workloads
-  * Examples: Database disks, VM disks
-
-<br>
-
-### What is atomicity, and where is it relevant?**
-
-Atomicity guarantees that operations are **all-or-nothing**:
-
-* Either the entire operation succeeds
-* Or no change is applied at all
-
-This is critical in **transactional systems**, such as databases, where partial updates can corrupt data.
-
-**Example:**
-Money transfer between accounts — debit and credit must both succeed or both fail.
-
-<br>
-
-### Why is CA considered rare or impractical in distributed systems?
-
-Because **network partitions are inevitable** in real-world distributed systems.
-
-Without partition tolerance:
-
-* The system cannot remain fault-tolerant
-* Any network issue can cause total failure
-
-As a result, **CA systems** only work in:
-
-* Single-node setups
-* Tightly coupled environments
-
-**Example:**
-Standalone PostgreSQL instance
-
-<br>
-
-### How would you decide between consistency and availability in a real-world system?
-
-The decision depends entirely on **business requirements**:
-
-* **Choose Consistency when:**
-
-  * Financial correctness is critical
-  * Examples: Banking, payments, ledgers
-
-* **Choose Availability when:**
-
-  * User experience and uptime matter more
-  * Examples: Social apps, content feeds, media streaming
-
-<br>
-
-### What are the key differences between SQL and NoSQL databases?
-
-| Feature        | SQL (Relational)                 | NoSQL (Non-Relational)            |
-| -------------- | -------------------------------- | --------------------------------- |
-| Schema         | Fixed, predefined                | Flexible, dynamic                 |
-| Structure      | Tables with rows and columns     | Documents, key-value pairs, etc.  |
-| Query Language | SQL                              | Varies (e.g., JSON queries, APIs) |
-| Data Integrity | Strong ACID compliance           | Often BASE, eventual consistency  |
-| Scalability    | Vertical scaling (hard to shard) | Horizontal scaling (built-in)     |
-| Best Use Cases | Banking, ERP, inventory          | IoT, analytics, real-time apps    |
-
-<br>
-
-### Explain ACID vs. BASE.
-
-#### ACID (SQL Databases):
-
-* **Atomicity** – All operations in a transaction complete, or none do.
-* **Consistency** – Data stays valid and follows rules.
-* **Isolation** – Simultaneous transactions don't interfere.
-* **Durability** – Committed data survives crashes.
-
-#### BASE (NoSQL Databases):
-
-* **Basically Available** – System always responds.
-* **Soft state** – Data may not be immediately consistent.
-* **Eventually consistent** – Data consistency achieved over time.
-
-<br>
-
-### What are the different types of NoSQL databases, and when would you use each?
-
-* **Document (e.g., MongoDB):**
-
-  * JSON-like documents
-  * Use for content management, user profiles
-
-* **Key-Value (e.g., Redis, DynamoDB):**
-
-  * Keyed access, extremely fast
-  * Use for caching, session storage, config stores
-
-* **Columnar (e.g., Cassandra, HBase):**
-
-  * Stores by columns
-  * Use for time-series data, analytics, logs
-
-* **Graph (e.g., Neo4j):**
-
-  * Nodes and relationships
-  * Use for social graphs, fraud detection, recommendation systems
-
-<br>
-
-### When would you prefer MongoDB over PostgreSQL?
-
-You’d prefer MongoDB when:
-
-* The data structure is flexible or evolving (e.g., user profiles).
-* You’re storing nested JSON documents.
-* You need fast development cycles and dynamic schemas.
-* You're okay with eventual consistency or tuning consistency per use case.
-
-<br>
-
-### Where do SQL and NoSQL databases fit within the CAP theorem categories?
-
-* **SQL (e.g., PostgreSQL, MySQL):**
-  Typically CP — prioritize consistency and partition tolerance (if distributed).
-
-* **NoSQL:**
-
-  * DynamoDB, Couchbase: AP – prioritize availability and partition tolerance.
-  * MongoDB: Tunable between CP and AP based on settings.
-  * Cassandra: Often leans AP, but tunable consistency.
-  * Neo4j: CP (graph integrity is vital).
-
-<br>
-
-### What database model would you choose for:
-
-#### a. A financial ledger system:
-
-* SQL (e.g., PostgreSQL, MySQL)
-* **Why:** Requires strong consistency, transactional integrity (ACID compliance).
-
-#### b. A product catalog:
-
-* NoSQL Document DB (e.g., MongoDB)
-* **Why:** Schema flexibility, frequent updates, nested product attributes.
-
-#### c. A real-time chat app:
-
-* NoSQL Key-Value or Document DB (e.g., Redis or DynamoDB)
-* **Why:** Low latency, high throughput, can handle eventual consistency.
-
-<br>
-
-### What are the limitations of relational databases in modern distributed systems?
-
-* Poor horizontal scalability (harder to shard).
-* Rigid schemas – not ideal for evolving data structures.
-* Joins across distributed nodes can be expensive.
-* Less performant for high-velocity, high-volume workloads.
-* Can become a single point of failure if not clustered.
 
 <br>
 
@@ -6754,61 +6171,6 @@ You’d prefer MongoDB when:
 * A key-value store (e.g., Redis) for fast session caching.
 
 * Improves performance, scalability, and developer productivity by leveraging strengths of specialized databases.
-
-<br>
-
-### How do systems like Netflix or Uber use a mix of database technologies in production?
-
-**Netflix:**
-
-* Uses Cassandra for write-heavy workloads and geo-distribution.
-* MySQL for billing and transactional data.
-* Elasticsearch for real-time search.
-* DynamoDB for metadata storage and resilience.
-
-**Uber:**
-
-* PostgreSQL and MySQL for core business data.
-
-* Redis for geolocation and session caching.
-
-* BigQuery and Apache Hadoop for analytics.
-
-* These systems use polyglot persistence to handle diverse data needs across scale, structure, and speed.
-
-<br>
-
-## 🧩 System Design Scenarios
-
-<br>
-
-### Why do traditional databases struggle with Big Data workloads?
-
-Traditional RDBMSs are built for structured data and vertical scaling. They struggle with:
-
-* **Scalability:** Can’t easily scale horizontally across commodity hardware.
-* **Flexibility:** Rigid schemas don’t support semi/unstructured data well.
-* **Performance:** Bottlenecks occur under high write/read loads and complex joins.
-* **Cost:** Scaling with proprietary solutions can be expensive.
-
-Big Data systems (like **Apache Hadoop**, NoSQL, **Apache Spark**) are designed to overcome these limitations using distributed architectures and flexible data models.
-
-<br>
-
-### How would you design a system to process terabytes of log data daily?
-
-A scalable, fault-tolerant pipeline could look like:
-
-* **Ingestion:** Kafka or AWS Kinesis to ingest logs in real time
-* **Storage:** Store raw logs in S3 or Delta Lake for cost-effective, scalable storage
-* **Processing:**
-
-  * Use Spark (batch) for ETL and aggregation
-  * Use Flink (stream) for real-time alerting or filtering
-* **Querying:** Presto, Athena, or Redshift Spectrum for ad-hoc analytics
-* **Visualization:** Tools like Grafana, Superset, or Tableau for insights
-
-Design should ensure horizontal scalability, data durability, and support both real-time and batch workflows.
 
 <br>
 
@@ -6913,22 +6275,6 @@ In simple words:
 
 <br>
 
-### Explain different types of caching and where they are used.
-
-- **Client-side cache**
-Browser cache, service workers — used for static assets and localStorage
-
-- **Server-side cache**
-In-memory caching (e.g., Redis, Memcached) — used for API responses or session storage
-
-- **CDN cache**
-Distributed edge servers cache static content like images, JavaScript, and CSS
-
-- **Database cache**
-Materialized views or query result caching — reduces repeated complex database queries
-
-<br>
-
 ### What are write-through vs. write-back caching strategies?
 
 - **Write-through caching**
@@ -6940,22 +6286,6 @@ Data is written to both the cache and the database simultaneously
 Data is written to the cache first; database updates happen asynchronously
 - Faster writes
 - Risk of data loss if the cache fails before persistence
-
-<br>
-
-### What is lazy loading (cache-aside) and when would you use it?
-- On a cache miss: Fetch from DB → populate cache → return data
-- Useful when not all data is frequently accessed
-- Ideal when cache storage is limited
-- Provides fine-grained control but requires explicit cache invalidation handling
-
-<br>
-
-### How would you use caching to optimize a product details page?
-- Cache frequently viewed product data in Redis with a TTL
-- Use lazy loading so only requested products are cached
-- Use CDN caching for product images
-- Invalidate or refresh cache when product data is updated
 
 <br>
 
