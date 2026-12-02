@@ -1,3 +1,15 @@
+> ### JavaScript itself is synchronous, but with the power of Node.js, it can handle asynchronous operations. what does async operation here means
+
+When we say asynchronous operations in JavaScript, it means operations that take some time to complete, but JavaScript doesn't have to wait for them to finish before executing the next line of code.
+
+In simple words:
+
+JavaScript can start a time-consuming task, continue executing other code, and come back to the result when that task is completed.
+
+**Fire and forget thing**
+
+<br>
+
 ### How objects are stored in memoery 
 
 Let say we have the object which is below

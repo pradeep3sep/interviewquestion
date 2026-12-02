@@ -93,37 +93,42 @@ Based on the technologies we've discussed and the code you've shared:
 <br>
 
 - Guess output - Star
-- Docker
-- Html, css
-
-<br>
-
 - JS
+- TS
 - System design
 - Polyfill - pratice map,filter,reduce
 
 <br>
-- Node js
-- mongodb
-- SQL
 
-<br>
-
-- Vue 
-- Nuxt
-
-<br>
+- Html, css
 - React 
 - Next
 
 <br>
 
-- Testing - ek test karo jisme api call and component test
-- TS
-- write based
+- Node js
+- mongodb
+- SQL
+- mongodb
+- Redis
 
 
 <br>
+- System Design BE
+- Docker
+
+
+<br>
+- Vue 
+- Nuxt
+
+<br>
+
+- Testing - ek test karo jisme api call and component test
+- write based
+
+<br>
+
 --------------Next js------------
 
 - SSR issue
@@ -289,12 +294,13 @@ mapActions
 - fallthrough attribute
 - provide/inject used in parent/child respectively
 
-————— Nuxt —————-
+————— Nuxt —————
+
 watchQuery
 `_` prefix for dynamic pages
 
 ————JS———
-
+- Async defination (JS md file top)
 - Promise.race, Promise.any
 - When we talk about the variable like let or var, then it is based on position where the function is written, while for the "this", it refers to where is called.
 - Infinite Currying

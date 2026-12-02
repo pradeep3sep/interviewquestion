@@ -2817,6 +2817,54 @@ Load Balancer
 ```
 
 <br>
+
+#### Centralized authentication and authorization
+
+Without a gateway, each service may independently perform the same token-validation work.
+
+With a gateway, we can validate authentication centrally and reject invalid requests before they reach the backend.
+
+```
+Client
+  |
+  | JWT Access Token
+  v
+API Gateway
+  |
+  | Validate token
+  |
+  +-- Invalid → 401 Unauthorized
+  |
+  +-- Valid → Forward request
+                  |
+                  v
+              User Service
+```
+
+Important: The gateway can validate authentication, but individual services must still enforce their own resource-level authorization.
+
+For example, the gateway may verify that a user is logged in, while the Order Service checks whether that user actually owns order `101`.
+
+#### Are there disadvantages?
+
+Yes. As a senior developer, I would also explain the trade-offs.
+
+- Single point of failure: An unavailable gateway can make multiple services inaccessible. Use multiple instances or managed high-availability infrastructure.
+- Additional latency: Every request passes through another network component.
+- Potential bottleneck: If gateway capacity is insufficient, it can limit overall system throughput.
+- Operational complexity: Adds routing rules, security configurations, deployments, and monitoring responsibilities.
+- Overcentralization: Too much business logic in the gateway creates tight coupling and makes independent service deployments harder.
+
+#### Advanced interview follow-up
+
+Interviewer: If your API Gateway is responsible for authentication, rate limiting, and routing, what happens when the API Gateway itself goes down?
+
+Answer: I would deploy multiple gateway instances across availability zones, put them behind a highly available traffic entry point, and configure health checks, autoscaling, monitoring, and failover. I would also avoid depending on a single unreplicated configuration store or authentication dependency.
+
+Key senior-level principle: An API Gateway simplifies distributed-system communication, but its own architecture must be resilient enough to avoid becoming the weakest part of the system.
+
+
+<br>
 <br>
 
 > ### Api gateway timeout is 30 seconds

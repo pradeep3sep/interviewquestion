@@ -1,5 +1,109 @@
 Good Question - 1581
 
+<br>
+
+### How do you connect a MySQL database with Node.js?
+
+Use the **`mysql2` package**, which supports promises, connection pools, and prepared statements. [MySQL2 documentation](https://sidorares.github.io/node-mysql2/docs)
+
+1. **Install the driver:**
+
+   ```bash
+   npm install mysql2
+   ```
+
+2. **Create a `.env` file** with credentials for an existing MySQL database and user:
+
+   ```dotenv
+   DB_HOST=localhost
+   DB_PORT=3306
+   DB_USER=app_user
+   DB_PASSWORD=your_password
+   DB_NAME=my_database
+   ```
+
+   Keep this file out of version control.
+
+3. **Create `database.cjs`:**
+
+   ```js
+   const mysql = require('mysql2/promise');
+
+   const pool = mysql.createPool({
+     host: process.env.DB_HOST,
+     port: Number(process.env.DB_PORT || 3306),
+     user: process.env.DB_USER,
+     password: process.env.DB_PASSWORD,
+     database: process.env.DB_NAME,
+     connectionLimit: 10
+   });
+
+   async function main() {
+     try {
+       // Executes a query to verify the connection.
+       const [rows] = await pool.execute(
+         'SELECT ? AS message',
+         ['Connected to MySQL!']
+       );
+
+       console.log(rows[0].message);
+     } catch (error) {
+       console.error('Database operation failed:', error.message);
+       process.exitCode = 1;
+     } finally {
+       await pool.end();
+     }
+   }
+
+   main().catch(console.error);
+   ```
+
+4. **Run with a current Node.js version:**
+
+   ```bash
+   node --env-file=.env database.cjs
+   ```
+
+The pool opens connections as needed and reuses them. Calling `pool.execute()` automatically acquires and releases a connection. Use `?` placeholders for data values instead of inserting user input into SQL strings. [Queries and pools](https://sidorares.github.io/node-mysql2/docs)
+
+For a web server, keep one shared pool and call `pool.end()` during shutdown, rather than after each request.
+
+<br>
+
+### What’s the role of ORM in Node.js?
+
+An **ORM (Object-Relational Mapper)** connects your Node.js application’s objects and models to relational database tables. It translates operations such as creating, finding, and updating records into SQL.
+
+For example, with a `Sequelize` model named `User`:
+
+```js
+const users = await User.findAll({
+  where: { active: true }
+});
+```
+
+This produces a query conceptually like:
+
+```sql
+SELECT * FROM users WHERE active = true;
+```
+
+An ORM commonly helps with:
+
+- **Models:** Define how application data maps to tables and columns.
+- **CRUD operations:** Create, read, update, and delete records.
+- **Relationships:** Represent associations, such as users having many posts.
+- **Migrations:** Manage database schema changes.
+- **Transactions:** Group operations so they succeed or fail together.
+
+Examples used with Node.js include **Sequelize, TypeORM, and Prisma**.
+
+Compared with using a driver such as `mysql2` directly, an ORM adds a higher-level interface and reduces repetitive database code. You still need to understand SQL, indexes, and query performance; complex operations may benefit from raw SQL.
+
+ORMs can help parameterize queries, but unsafe raw SQL can still introduce SQL injection vulnerabilities.
+
+<br>
+
 ### To get value of id having value NULL
 
 ```sql
