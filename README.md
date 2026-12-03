@@ -129,6 +129,22 @@ Based on the technologies we've discussed and the code you've shared:
 
 <br>
 
+--------------Node js------------
+
+- Difference Between NoSQL & RDBMS - 6
+- When will you choose SQL - 4
+- When will you choose NoSQL - 3
+- SOLID Principle
+- Starting server
+
+
+
+
+
+
+
+
+
 --------------Next js------------
 
 - SSR issue

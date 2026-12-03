@@ -29,9 +29,10 @@ Visit above url for details of Event loop
 | Relationships    | Foreign keys, JOINs                                      | Embedding, references, etc.            |
 | Transactions     | Strong ACID support                                      | Depends on database; many support ACID |
 | Scaling          | Traditionally vertical; also supports horizontal scaling | Often designed for horizontal scaling  |
+| Examples         | MySQL, PostgreSQL                                        | MongoDB, DynamoDB, Cassandra           |
 | Data consistency | Strong consistency commonly used                         | Depends on database and configuration  |
 | Query language   | SQL                                                      | Database-specific query mechanisms     |
-| Examples         | MySQL, PostgreSQL                                        | MongoDB, DynamoDB, Cassandra           |
+
 
 <br>
 
@@ -102,44 +103,129 @@ We can store user information and their orders as embedded documents.
 
 <br>
 
-#### When will you choose SQL?
+> ### When will you choose SQL?
 
-I would choose RDBMS when:
+**1. Strong data consistency is required**
 
-**1. Data has strong relationships**
+<details>
 
-For example:
-
-- Banking applications
-- Employee management systems
-- E-commerce orders and payments
-
-**2. Data consistency is critical**
-
-For example, consider a banking application.
-
-Suppose a user transfers ₹5,000 from Account A to Account B.
+Suppose a user transfers ₹10,000 from Account A to Account B.
 
 Two operations must happen:
 
-1. Deduct ₹5,000 from Account A.
-2. Add ₹5,000 to Account B.
+1. Deduct ₹10,000 from Account A.
+2. Add ₹10,000 to Account B.
 
-Both operations should succeed, or neither should happen.
+Both operations should succeed or fail together.
 
-This is where ACID transactions are important.
+We can achieve this using SQL transactions (ACID properties).
 
-**3. Complex queries are required**
+```sql
+START TRANSACTION;
 
-If we need multiple JOINs, aggregations, filtering, and reporting across related tables, RDBMS is often a good choice.
+UPDATE accounts
+SET balance = balance - 10000
+WHERE id = 1;
 
-**4. Data structure is relatively predictable**
+UPDATE accounts
+SET balance = balance + 10000
+WHERE id = 2;
 
-For example, employee records where every employee has defined fields such as name, email, salary, department, etc.
+COMMIT;
+```
+
+If something fails, we perform `ROLLBACK`.
+
+</details>
 
 <br>
 
-#### When will you choose NoSQL?
+**2. When data has relationships**
+
+<details>
+
+Consider these entities:
+
+- Users
+- Orders
+- Products
+- Order Items
+- Payments
+
+An order belongs to a user, and an order can contain multiple products.
+
+We can establish relationships using foreign keys.
+
+```sql
+CREATE TABLE orders (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT NOT NULL,
+    total_amount DECIMAL(10,2),
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+```
+
+**Why SQL?** Because relational databases provide foreign keys, joins, constraints, and referential integrity.
+</details>
+
+<br>
+
+**3. When complex queries are required**
+
+When an application requires complex reporting, aggregations, filtering, and joining multiple tables, SQL is generally a good choice.
+
+<details>
+
+**Example: E-commerce analytics**
+
+Suppose the business wants:
+
+- Total revenue per month.
+- Top 10 selling products.
+- Total orders per customer.
+- Monthly sales growth.
+- Customers who haven't purchased in the last 3 months.
+
+SQL provides powerful querying capabilities using:
+
+- JOIN
+- GROUP BY
+- HAVING
+- Subqueries
+- CTEs
+- Window functions
+
+</details>
+
+<br>
+
+**4. When schema and data integrity are important**
+
+<details>
+
+When your application has a well-defined data structure and strict validation requirements at the database level, SQL is useful.
+
+For example:
+
+- Email should be unique.
+- Order amount cannot be negative.
+- User ID must reference an existing user.
+- Required fields should not be NULL.
+
+SQL supports constraints such as:
+
+- PRIMARY KEY
+- FOREIGN KEY
+- UNIQUE
+- NOT NULL
+- CHECK
+
+These constraints protect data integrity even if application-level validation is bypassed.
+</details>
+
+<br>
+
+> ### When will you choose NoSQL?
 
 I would choose NoSQL when:
 
@@ -179,29 +265,35 @@ A clothing product might have:
 Both products have different attributes. MongoDB can handle this naturally.
 </details>
 
-**2. We need to handle large-scale distributed workloads**
+**2. When you need high read/write throughput**
+
+When your application performs a huge number of read and write operations, certain NoSQL databases can provide high throughput.
 
 <details>
 
 For example:
 
-- IoT applications
-- Real-time analytics
-- High-volume event ingestion
-- Large-scale logging systems
+Examples:
+- Gaming applications.
+- Real-time analytics.
+- IoT applications.
+- User activity tracking.
+- Clickstream data.
 
 </details>
 
-**3. Data is naturally document-oriented**
+**3. When you need horizontal scalability**
 
 <details>
 
-For example:
+Suppose your application is growing rapidly.
 
-- User profiles
-- Product catalogs
-- CMS content
-- Configurations
+Initially:
+- 10,000 users
+- 1 lakh records
+After some time:
+- 10 million users
+- Billions of records
 
 </details>
 
@@ -225,8 +317,8 @@ For example:
 
 **Concurrency and Parallelism are two ways of executing multiple tasks, but the key difference is how those tasks are executed.**
 
-- **Concurrency:** Multiple tasks make progress during overlapping periods, but they don't necessarily execute at the exact same time.
-- **Parallelism:** Multiple tasks execute at the exact same time, typically using multiple CPU cores.
+- **Concurrency:** Multiple tasks make progress during `overlapping periods`, but they don't necessarily execute at the exact same time.
+- **Parallelism:** Multiple tasks `execute at the exact same time`, typically using multiple CPU cores.
 
 Let's understand this with examples, especially from a Node.js perspective.
 
@@ -763,684 +855,7 @@ res.status(200).json(user)
 Response sent back to frontend
 ```
 
-```mermaid
-flowchart TD
-    A[Client - Browser / Frontend] -->|HTTP Request| B[Node.js HTTP Server]
-    B --> C[Express Middleware Pipeline]
-    C --> D[Router / Route Matching]
-    D --> E[Controller / Handler]
-    E --> F[Business Logic / Database]
-    F --> G[Response Sent Back to Client]
-```
-
 <br>
-<br>
-
-> ### What is the difference between Node.js Cluster and Worker Threads?
-
-The most important difference is:
-
-- **Cluster:** Creates multiple Node.js processes, each having its own memory and event loop.
-- **Worker Threads:** Creates multiple threads within a single Node.js process, allowing CPU-intensive tasks to execute in parallel.
-
-
-#### 1. Node.js Cluster
-
-By default, Node.js runs JavaScript on a single main thread. If your application runs on an 8-core machine, a single Node.js process won't automatically utilize all 8 cores for JavaScript execution.
-
-This is where the Cluster module comes in.
-
-Cluster allows you to create multiple child processes (workers), and each process runs its own instance of the Node.js event loop.
-
-![Utilizing Node.js Cluster for Maximum CPU Efficiency | Hupp Technologies Pvt. Ltd. | Top Mobile and Web Development Company](https://images.openai.com/static-rsc-4/8YMnbwHQC95JtpmvvOId00SeQ3zkOHOMKiEHKQs1OILzz1m3EGv9dGy1IbGiDZLknaXpKXvRXO3EDrbDNnmIGMpq6cy-1j2JiWFp6rvT1FXk7IGCEm3N3KagUeX4HFmcG153aUaOwx6UiK1U4lnB6cHrWbHh0AYYH03m4HoDoto?purpose=inline)
-
-
-**Example:**
-
-Suppose you have an 8-core machine. You can create 8 worker processes, where each worker runs an independent instance of your Express application.
-
-```js
-const cluster = require("cluster");
-const os = require("os");
-const express = require("express");
-
-if (cluster.isPrimary) {
-    const numCPUs = os.cpus().length;
-
-    console.log(`Primary process: ${process.pid}`);
-
-    for (let i = 0; i < numCPUs; i++) {
-        cluster.fork();
-    }
-
-    cluster.on("exit", (worker) => {
-        console.log(`Worker ${worker.process.pid} died`);
-
-        // Restart worker
-        cluster.fork();
-    });
-
-} else {
-    const app = express();
-
-    app.get("/", (req, res) => {
-        res.send(`Handled by process ${process.pid}`);
-    });
-
-    app.listen(3000);
-}
-```
-
-**What happens here?**
-
-1. The primary process creates multiple worker processes.
-2. Each worker starts its own Express application.
-3. Incoming HTTP requests are distributed among the workers.
-4. If one worker crashes, the primary process can create a replacement.
-5. Each worker has its own memory, event loop, and V8 instance.
-
-**One important thing**: Since each process has separate memory, a variable modified in one worker won't automatically be available in another worker.
-
-For example, if you maintain an in-memory session in one worker, another worker won't automatically have access to it. You would typically use Redis or another shared data store.
-
-<br>
-
-#### 2. Worker Threads
-
-Worker Threads are different because they create multiple threads inside the same Node.js process.
-
-They are particularly useful when you have CPU-intensive operations that would otherwise block the main event loop.
-
-![How Worker Threads Bring Multithreading to Node.js](https://images.openai.com/static-rsc-4/8vRrlp-iiIdouEh5rJ8giKFFC2zWccQTDlJhyPnAtO88O5g5BSg58_QbnOCDpY8UedRq7goQ25tU7iO3deuN6Yw0QNONOEuZ2AP42OeQ-2sxHwb4DCqpK9iD2ALJawBQTrcT0sUsAJEPXAQqj3YXWStHAsdybUBIA-I_mcWOeAA?purpose=inline)
-
-
-**Example:**
-
-Imagine your Express application needs to generate a large PDF, process an image, or perform complex mathematical calculations.
-
-If you execute these operations directly on the main thread, they can block the event loop and prevent other requests from being processed efficiently.
-
-Instead, you can delegate that work to a Worker Thread.
-
-**Main file: index.js**
-
-```js
-const { Worker } = require("worker_threads");
-const express = require("express");
-
-const app = express();
-
-app.get("/calculate", (req, res) => {
-
-    const worker = new Worker("./worker.js");
-
-    worker.on("message", (result) => {
-        res.json({ result });
-    });
-
-    worker.on("error", (error) => {
-        res.status(500).json({ error: error.message });
-    });
-
-});
-
-app.listen(3000);
-```
-
-**Worker file: worker.js**
-
-```js
-const { parentPort } = require("worker_threads");
-
-let result = 0;
-
-// CPU-intensive calculation
-for (let i = 0; i < 1000000000; i++) {
-    result += i;
-}
-
-parentPort.postMessage(result);
-```
-
-**What happens here?**
-
-1. The main thread receives an HTTP request.
-2. It creates a Worker Thread.
-3. The CPU-intensive calculation runs inside the worker thread.
-4. The main event loop remains free to handle other requests.
-5. Once the calculation finishes, the worker sends the result back using `parentPort.postMessage()`.
-
-Unlike Cluster, Worker Threads can also share memory using `SharedArrayBuffer` and coordinate access using `Atomics`.
-
-In production, you would generally use a worker pool instead of creating a new thread for every request.
-
-#### 3. Cluster vs Worker Threads: Key Differences
-
-This is the comparison you should remember for interviews.
-
-| Feature             | Cluster                           | Worker Threads                                   |
-| ------------------- | --------------------------------- | ------------------------------------------------ |
-| Architecture        | Multiple processes                | Multiple threads                                 |
-| Memory              | Separate memory per process       | Separate JS execution contexts; can share memory |
-| Event loop          | Each process has its own          | Each worker has its own                          |
-| V8 instance         | Separate per process              | Separate per worker                              |
-| Communication       | IPC (inter-process communication) | Message passing                                  |
-| Shared memory       | Not directly shared               | Supported via SharedArrayBuffer                  |
-| Resource overhead   | Generally higher                  | Generally lower                                  |
-| Primary use case    | Scaling HTTP servers              | CPU-intensive tasks                              |
-| Failure isolation   | Stronger process isolation        | Threads share the same process                   |
-| Express application | Multiple instances                | Usually one main server with background workers  |
-
-<br>
-
-#### 4. When Should You Use Which?
-
-Consider these real-world scenarios.
-
-**Scenario 1: Scaling an Express application** - Use Cluster
-
-Suppose your Express application receives 10,000 requests per second, and you want to distribute requests across multiple CPU cores.
-
-Cluster allows you to run multiple Express processes and distribute incoming connections among them.
-
-<br>
-
-**Scenario 2: Generating a large PDF** - Use Worker Threads
-
-Suppose a user requests a report containing millions of records, and generating the PDF involves heavy CPU computation.
-
-Instead of blocking the main event loop, delegate the PDF generation to a worker thread.
-
-<br>
-
-**Scenario 3: Image processing** - Use Worker Threads
-
-If your application performs image resizing, compression, or complex transformations using CPU-intensive JavaScript, worker threads can help.
-
-<br>
-
-**Scenario 4: High-traffic API with CPU-heavy operations** - Use Both
-
-You can use Cluster to run multiple Express processes and Worker Threads inside each process to handle CPU-intensive tasks.
-
-#### 5. My Recommendation for Your Node.js Projects**
-
-For your Node.js + Express applications, think about it this way:
-
-- If your goal is to **utilize multiple CPU cores for handling HTTP traffic**, consider Cluster or a process manager such as PM2 in cluster mode.
-- If your goal is to **execute CPU-intensive JavaScript without blocking the event loop**, use Worker Threads.
-- If your goal is to **handle asynchronous I/O operations** such as MySQL queries, MongoDB queries, or API calls, you generally don't need either. Node.js already handles these efficiently through its event loop and underlying asynchronous I/O mechanisms.
-
-Remember: Worker Threads are not a replacement for asynchronous I/O. Their biggest benefit is parallel CPU execution.
-
-<br>
-
-**One particularly important interview question:**
-
-*If Node.js already uses libuv's thread pool for certain operations, why do we need Worker Threads?*
-
-Answer: The libuv thread pool handles certain native asynchronous operations, such as filesystem operations, DNS lookups, and some cryptographic operations. However, CPU-intensive JavaScript code still executes on the JavaScript thread. Worker Threads allow us to execute JavaScript code in parallel on separate threads.
-
-```
-
-                  NODE.JS APPLICATION
-                          |
-                    CLUSTER MODULE
-                          |
-                   Primary Process
-                          |
-                Fork multiple processes
-              /           |           \
-             /            |            \
-       Worker 1        Worker 2       Worker 3
-       Process         Process        Process
-          |               |              |
-     +----+----+     +----+----+    +----+----+
-     |         |     |         |    |         |
-    V8       libuv  V8       libuv  V8       libuv
-  Engine   Event Loop Engine Event Loop ...
-     |         |     |         |
-     |      Thread   |      Thread
-     |       Pool    |       Pool
-     |
-  Worker Threads
-  (inside each process)
-     |
-  +--+----------------+
-  |                   |
-Worker Thread 1   Worker Thread 2
-  |                   |
-V8 Isolate        V8 Isolate
-Event Loop        Event Loop
-```
-
-<br>
-<br>
-
-> ### How does Node.js handle multiple concurrent requests despite being single-threaded?
-
-Node.js handles multiple concurrent requests using **Event Loop, non-blocking I/O, and the libuv thread pool**, even though JavaScript execution happens on a single main thread.
-
-The important thing to understand is that **Node.js does not process every request one by one until completion. Instead, it delegates time-consuming operations and continues handling other requests.**
-
-Let's understand this with a real-world example.
-
-<br>
-
-#### 1. How Node.js handles multiple requests
-
-Suppose three requests arrive at your Node.js Express server:
-
-- Request A: Fetch user data from MySQL.
-- Request B: Read a file from the filesystem.
-- Request C: Perform some JavaScript calculations.
-
-<br>
-
-#### 2. Event Loop
-
-The Event Loop is responsible for coordinating asynchronous operations and executing their callbacks on the main JavaScript thread.
-
-For example:
-
-```js
-app.get('/users', async (req, res) => {
-    console.log('Request started');
-
-    const users = await db.query('SELECT * FROM users');
-
-    console.log('Query completed');
-
-    res.json(users);
-});
-```
-
-When the database query starts:
-
-1. Node.js initiates the database operation.
-2. The database driver handles the network communication asynchronously.
-3. Node.js does not block the main JavaScript thread while waiting for the database.
-4. The Event Loop can execute other callbacks and process other requests.
-5. Once the database operation completes, its Promise is settled.
-6. The continuation after `await` executes on the main JavaScript thread.
-
-**Important:** `await` does not block the entire Node.js application. It suspends the current async function until the Promise settles.
-
-<br>
-
-#### 3. What is libuv?
-
-libuv is a C library used internally by Node.js to provide asynchronous I/O capabilities.
-
-It provides:
-
-- Event Loop implementation.
-- Thread pool for certain blocking operations.
-- Asynchronous networking support.
-- File system operations.
-- Timers and other event handling mechanisms.
-
-One important distinction:
-
-| Operation                 | How it's handled                      |
-| ------------------------- | ------------------------------------- |
-| HTTP networking           | OS-level non-blocking I/O             |
-| MySQL query               | Network I/O through database driver   |
-| MongoDB query             | Network I/O through MongoDB driver    |
-| File system operations    | Generally libuv thread pool           |
-| DNS lookup (`dns.lookup`) | libuv thread pool                     |
-| Crypto operations         | Some operations use libuv thread pool |
-| JavaScript execution      | Main thread                           |
-
-By default, the libuv thread pool has **4 threads**. You can configure it using `UV_THREADPOOL_SIZE`.
-
-<br>
-
-#### 4. What happens if one request performs a CPU-intensive operation?
-
-This is where Node.js's single-threaded nature becomes important.
-
-Consider:
-
-```js
-app.get('/heavy', (req, res) => {
-    let count = 0;
-
-    for (let i = 0; i < 10_000_000_000; i++) {
-        count++;
-    }
-
-    res.json({ count });
-});
-```
-
-This loop executes on the main JavaScript thread.
-
-Until this loop completes:
-
-- Other incoming request callbacks cannot execute.
-- Other JavaScript callbacks are delayed.
-- The Event Loop becomes blocked.
-- Overall application responsiveness decreases.
-
-**How can we solve this?**
-
-1. Use Worker Threads for CPU-intensive JavaScript operations.
-2. Use child processes for process-level isolation.
-3. Offload heavy processing to background workers using queues like BullMQ and Redis.
-4. Optimize expensive algorithms.
-
-<br>
-<br>
-
-> ### Configuration for uniform error and response, also async handler in node js
-
-<details>
-
-```js
-// src/utils/ApiError.js
-
-class ApiError extends Error {
-    constructor(
-        statusCode,
-        message= "Something went wrong",
-        errors = [],
-        stack = ""
-    ){
-        super(message)
-        this.statusCode = statusCode
-        this.data = null
-        this.message = message
-        this.success = false;
-        this.errors = errors
-
-        if (stack) {
-            this.stack = stack
-        } else{
-            Error.captureStackTrace(this, this.constructor)
-        }
-
-    }
-}
-
-export {ApiError}
-```
-
-```js
-// src/utils/ApiResponse.js
-class ApiResponse {
-    constructor(statusCode, data, message = "Success"){
-        this.statusCode = statusCode
-        this.data = data
-        this.message = message
-        this.success = statusCode < 400
-    }
-}
-
-export { ApiResponse }
-```
-
-```js
-// src/utils/asyncHandler.js
-const asyncHandler = (requestHandler) => {
-    return (req, res, next) => {
-        Promise.resolve(requestHandler(req, res, next)).catch((err) => next(err))
-    }
-}
-
-
-export { asyncHandler }
-
-
-// const asyncHandler = () => {}
-// const asyncHandler = (func) => () => {}
-// const asyncHandler = (func) => async () => {}
-
-
-// const asyncHandler = (fn) => async (req, res, next) => {
-//     try {
-//         await fn(req, res, next)
-//     } catch (error) {
-//         res.status(err.code || 500).json({
-//             success: false,
-//             message: err.message
-//         })
-//     }
-// }
-```
-
-usage
-
-```js
-// src/controllers/user.controller.js
-import { asyncHandler } from "../utils/asyncHandler.js";
-import {ApiError} from "../utils/ApiError.js"
-import { User} from "../models/user.model.js"
-import {uploadOnCloudinary} from "../utils/cloudinary.js"
-import { ApiResponse } from "../utils/ApiResponse.js";
-import jwt from "jsonwebtoken"
-import mongoose from "mongoose";
-
-
-const registerUser = asyncHandler( async (req, res) => {
-
-    const {fullName, email, username, password } = req.body
-    //console.log("email: ", email);
-
-    if (
-        [fullName, email, username, password].some((field) => field?.trim() === "")
-    ) {
-        throw new ApiError(400, "All fields are required")
-    }
-
-    const existedUser = await User.findOne({
-        $or: [{ username }, { email }]
-    })
-
-    if (existedUser) {
-        throw new ApiError(409, "User with email or username already exists")
-    }
-    //console.log(req.files);
-
-    const avatarLocalPath = req.files?.avatar[0]?.path;
-    //const coverImageLocalPath = req.files?.coverImage[0]?.path;
-
-    let coverImageLocalPath;
-    if (req.files && Array.isArray(req.files.coverImage) && req.files.coverImage.length > 0) {
-        coverImageLocalPath = req.files.coverImage[0].path
-    }
-    
-
-    if (!avatarLocalPath) {
-        throw new ApiError(400, "Avatar file is required")
-    }
-
-    const avatar = await uploadOnCloudinary(avatarLocalPath)
-    const coverImage = await uploadOnCloudinary(coverImageLocalPath)
-
-    if (!avatar) {
-        throw new ApiError(400, "Avatar file is required")
-    }
-   
-
-    const user = await User.create({
-        fullName,
-        avatar: avatar.url,
-        coverImage: coverImage?.url || "",
-        email, 
-        password,
-        username: username.toLowerCase()
-    })
-
-    const createdUser = await User.findById(user._id).select(
-        "-password -refreshToken"
-    )
-
-    if (!createdUser) {
-        throw new ApiError(500, "Something went wrong while registering the user")
-    }
-
-    return res.status(201).json(
-        new ApiResponse(200, createdUser, "User registered Successfully")
-    )
-
-} )
-
-const loginUser = asyncHandler(async (req, res) =>{
-    // req body -> data
-    // username or email
-    //find the user
-    //password check
-    //access and referesh token
-    //send cookie
-
-    const {email, username, password} = req.body
-    console.log(email);
-
-    if (!username && !email) {
-        throw new ApiError(400, "username or email is required")
-    }
-    
-    // Here is an alternative of above code based on logic discussed in video:
-    // if (!(username || email)) {
-    //     throw new ApiError(400, "username or email is required")
-        
-    // }
-
-    const user = await User.findOne({
-        $or: [{username}, {email}]
-    })
-
-    if (!user) {
-        throw new ApiError(404, "User does not exist")
-    }
-
-   const isPasswordValid = await user.isPasswordCorrect(password)
-
-   if (!isPasswordValid) {
-    throw new ApiError(401, "Invalid user credentials")
-    }
-
-   const {accessToken, refreshToken} = await generateAccessAndRefereshTokens(user._id)
-
-    const loggedInUser = await User.findById(user._id).select("-password -refreshToken")
-
-    const options = {
-        httpOnly: true,
-        secure: true
-    }
-
-    return res
-    .status(200)
-    .cookie("accessToken", accessToken, options)
-    .cookie("refreshToken", refreshToken, options)
-    .json(
-        new ApiResponse(
-            200, 
-            {
-                user: loggedInUser, accessToken, refreshToken
-            },
-            "User logged In Successfully"
-        )
-    )
-
-})
-
-const logoutUser = asyncHandler(async(req, res) => {
-    await User.findByIdAndUpdate(
-        req.user._id,
-        {
-            $unset: {
-                refreshToken: 1 // this removes the field from document
-            }
-        },
-        {
-            new: true
-        }
-    )
-
-    const options = {
-        httpOnly: true,
-        secure: true
-    }
-
-    return res
-    .status(200)
-    .clearCookie("accessToken", options)
-    .clearCookie("refreshToken", options)
-    .json(new ApiResponse(200, {}, "User logged Out"))
-})
-
-const updateUserAvatar = asyncHandler(async(req, res) => {
-    const avatarLocalPath = req.file?.path
-
-    if (!avatarLocalPath) {
-        throw new ApiError(400, "Avatar file is missing")
-    }
-
-    //TODO: delete old image - assignment
-
-    const avatar = await uploadOnCloudinary(avatarLocalPath)
-
-    if (!avatar.url) {
-        throw new ApiError(400, "Error while uploading on avatar")
-        
-    }
-
-    const user = await User.findByIdAndUpdate(
-        req.user?._id,
-        {
-            $set:{
-                avatar: avatar.url
-            }
-        },
-        {new: true}
-    ).select("-password")
-
-    return res
-    .status(200)
-    .json(
-        new ApiResponse(200, user, "Avatar image updated successfully")
-    )
-})
-
-export {
-    registerUser,
-    loginUser,
-    logoutUser,
-    refreshAccessToken,
-    changeCurrentPassword,
-    getCurrentUser,
-    updateAccountDetails,
-    updateUserAvatar,
-    updateUserCoverImage,
-    getUserChannelProfile,
-    getWatchHistory
-}
-```
-</details>
-
-<br>
-
-### Using middleware
-
-Middleware functions are functions that have access to:
-
-- The request object (req)
-- The response object (res)
-- The next middleware function in the application’s request-response cycle, commonly named next
-
-
-Middleware functions can perform the following tasks:
-
-- Execute any code.
-- Modify the request and response objects.
-- End the request-response cycle.
-- Pass control to the next middleware function.
-
-
-If a middleware function does not end the request-response cycle, it must call next() to pass control to the next middleware function. Otherwise, the request will be left hanging.
-
 <br>
 
 > ### What is node js
@@ -1931,6 +1346,248 @@ Common methods:
 Path operations manipulate strings; they don’t check whether files exist. Use `path.win32` or `path.posix` when you need a specific platform’s path rules.
 
 <br>
+<br>
+
+> ### What is the difference between Node.js Cluster and Worker Threads?
+
+The most important difference is:
+
+- **Cluster:** Creates multiple Node.js processes, each having its own memory and event loop.
+- **Worker Threads:** Creates multiple threads within a single Node.js process, allowing CPU-intensive tasks to execute in parallel.
+
+
+#### 1. Node.js Cluster
+
+By default, Node.js runs JavaScript on a single main thread. If your application runs on an 8-core machine, a single Node.js process won't automatically utilize all 8 cores for JavaScript execution.
+
+This is where the Cluster module comes in.
+
+Cluster allows you to create multiple child processes (workers), and each process runs its own instance of the Node.js event loop.
+
+![Utilizing Node.js Cluster for Maximum CPU Efficiency | Hupp Technologies Pvt. Ltd. | Top Mobile and Web Development Company](https://images.openai.com/static-rsc-4/8YMnbwHQC95JtpmvvOId00SeQ3zkOHOMKiEHKQs1OILzz1m3EGv9dGy1IbGiDZLknaXpKXvRXO3EDrbDNnmIGMpq6cy-1j2JiWFp6rvT1FXk7IGCEm3N3KagUeX4HFmcG153aUaOwx6UiK1U4lnB6cHrWbHh0AYYH03m4HoDoto?purpose=inline)
+
+
+**Example:**
+
+Suppose you have an 8-core machine. You can create 8 worker processes, where each worker runs an independent instance of your Express application.
+
+```js
+const cluster = require("cluster");
+const os = require("os");
+const express = require("express");
+
+if (cluster.isPrimary) {
+    const numCPUs = os.cpus().length;
+
+    console.log(`Primary process: ${process.pid}`);
+
+    for (let i = 0; i < numCPUs; i++) {
+        cluster.fork();
+    }
+
+    cluster.on("exit", (worker) => {
+        console.log(`Worker ${worker.process.pid} died`);
+
+        // Restart worker
+        cluster.fork();
+    });
+
+} else {
+    const app = express();
+
+    app.get("/", (req, res) => {
+        res.send(`Handled by process ${process.pid}`);
+    });
+
+    app.listen(3000);
+}
+```
+
+**What happens here?**
+
+1. The primary process creates multiple worker processes.
+2. Each worker starts its own Express application.
+3. Incoming HTTP requests are distributed among the workers.
+4. If one worker crashes, the primary process can create a replacement.
+5. Each worker has its own memory, event loop, and V8 instance.
+
+**One important thing**: Since each process has separate memory, a variable modified in one worker won't automatically be available in another worker.
+
+For example, if you maintain an in-memory session in one worker, another worker won't automatically have access to it. You would typically use Redis or another shared data store.
+
+<br>
+
+#### 2. Worker Threads
+
+Worker Threads are different because they create multiple threads inside the same Node.js process.
+
+They are particularly useful when you have CPU-intensive operations that would otherwise block the main event loop.
+
+![How Worker Threads Bring Multithreading to Node.js](https://images.openai.com/static-rsc-4/8vRrlp-iiIdouEh5rJ8giKFFC2zWccQTDlJhyPnAtO88O5g5BSg58_QbnOCDpY8UedRq7goQ25tU7iO3deuN6Yw0QNONOEuZ2AP42OeQ-2sxHwb4DCqpK9iD2ALJawBQTrcT0sUsAJEPXAQqj3YXWStHAsdybUBIA-I_mcWOeAA?purpose=inline)
+
+
+**Example:**
+
+Imagine your Express application needs to generate a large PDF, process an image, or perform complex mathematical calculations.
+
+If you execute these operations directly on the main thread, they can block the event loop and prevent other requests from being processed efficiently.
+
+Instead, you can delegate that work to a Worker Thread.
+
+**Main file: index.js**
+
+```js
+const { Worker } = require("worker_threads");
+const express = require("express");
+
+const app = express();
+
+app.get("/calculate", (req, res) => {
+
+    const worker = new Worker("./worker.js");
+
+    worker.on("message", (result) => {
+        res.json({ result });
+    });
+
+    worker.on("error", (error) => {
+        res.status(500).json({ error: error.message });
+    });
+
+});
+
+app.listen(3000);
+```
+
+**Worker file: worker.js**
+
+```js
+const { parentPort } = require("worker_threads");
+
+let result = 0;
+
+// CPU-intensive calculation
+for (let i = 0; i < 1000000000; i++) {
+    result += i;
+}
+
+parentPort.postMessage(result);
+```
+
+**What happens here?**
+
+1. The main thread receives an HTTP request.
+2. It creates a Worker Thread.
+3. The CPU-intensive calculation runs inside the worker thread.
+4. The main event loop remains free to handle other requests.
+5. Once the calculation finishes, the worker sends the result back using `parentPort.postMessage()`.
+
+Unlike Cluster, Worker Threads can also share memory using `SharedArrayBuffer` and coordinate access using `Atomics`.
+
+In production, you would generally use a worker pool instead of creating a new thread for every request.
+
+#### 3. Cluster vs Worker Threads: Key Differences
+
+This is the comparison you should remember for interviews.
+
+| Feature             | Cluster                           | Worker Threads                                   |
+| ------------------- | --------------------------------- | ------------------------------------------------ |
+| Architecture        | Multiple processes                | Multiple threads                                 |
+| Memory              | Separate memory per process       | Separate JS execution contexts; can share memory |
+| Event loop          | Each process has its own          | Each worker has its own                          |
+| V8 instance         | Separate per process              | Separate per worker                              |
+| Communication       | IPC (inter-process communication) | Message passing                                  |
+| Shared memory       | Not directly shared               | Supported via SharedArrayBuffer                  |
+| Resource overhead   | Generally higher                  | Generally lower                                  |
+| Primary use case    | Scaling HTTP servers              | CPU-intensive tasks                              |
+| Failure isolation   | Stronger process isolation        | Threads share the same process                   |
+| Express application | Multiple instances                | Usually one main server with background workers  |
+
+<br>
+
+#### 4. When Should You Use Which?
+
+Consider these real-world scenarios.
+
+**Scenario 1: Scaling an Express application** - Use Cluster
+
+Suppose your Express application receives 10,000 requests per second, and you want to distribute requests across multiple CPU cores.
+
+Cluster allows you to run multiple Express processes and distribute incoming connections among them.
+
+<br>
+
+**Scenario 2: Generating a large PDF** - Use Worker Threads
+
+Suppose a user requests a report containing millions of records, and generating the PDF involves heavy CPU computation.
+
+Instead of blocking the main event loop, delegate the PDF generation to a worker thread.
+
+<br>
+
+**Scenario 3: Image processing** - Use Worker Threads
+
+If your application performs image resizing, compression, or complex transformations using CPU-intensive JavaScript, worker threads can help.
+
+<br>
+
+**Scenario 4: High-traffic API with CPU-heavy operations** - Use Both
+
+You can use Cluster to run multiple Express processes and Worker Threads inside each process to handle CPU-intensive tasks.
+
+#### 5. My Recommendation for Your Node.js Projects**
+
+For your Node.js + Express applications, think about it this way:
+
+- If your goal is to **utilize multiple CPU cores for handling HTTP traffic**, consider Cluster or a process manager such as PM2 in cluster mode.
+- If your goal is to **execute CPU-intensive JavaScript without blocking the event loop**, use Worker Threads.
+- If your goal is to **handle asynchronous I/O operations** such as MySQL queries, MongoDB queries, or API calls, you generally don't need either. Node.js already handles these efficiently through its event loop and underlying asynchronous I/O mechanisms.
+
+Remember: Worker Threads are not a replacement for asynchronous I/O. Their biggest benefit is parallel CPU execution.
+
+<br>
+
+**One particularly important interview question:**
+
+*If Node.js already uses libuv's thread pool for certain operations, why do we need Worker Threads?*
+
+Answer: The libuv thread pool handles certain native asynchronous operations, such as filesystem operations, DNS lookups, and some cryptographic operations. However, CPU-intensive JavaScript code still executes on the JavaScript thread. Worker Threads allow us to execute JavaScript code in parallel on separate threads.
+
+```
+
+                  NODE.JS APPLICATION
+                          |
+                    CLUSTER MODULE
+                          |
+                   Primary Process
+                          |
+                Fork multiple processes
+              /           |           \
+             /            |            \
+       Worker 1        Worker 2       Worker 3
+       Process         Process        Process
+          |               |              |
+     +----+----+     +----+----+    +----+----+
+     |         |     |         |    |         |
+    V8       libuv  V8       libuv  V8       libuv
+  Engine   Event Loop Engine Event Loop ...
+     |         |     |         |
+     |      Thread   |      Thread
+     |       Pool    |       Pool
+     |
+  Worker Threads
+  (inside each process)
+     |
+  +--+----------------+
+  |                   |
+Worker Thread 1   Worker Thread 2
+  |                   |
+V8 Isolate        V8 Isolate
+Event Loop        Event Loop
+```
+
+<br>
+<br>
 
 
 > ### Module Export & Requirements in nodejs.
@@ -2120,6 +1777,435 @@ Since JS is sync in nature, if any long or blocking task comes which can cause t
 
 
 **Node is async I/O due to libuv**
+
+<br>
+
+
+> ### How does Node.js handle multiple concurrent requests despite being single-threaded?
+
+Node.js handles multiple concurrent requests using **Event Loop, non-blocking I/O, and the libuv thread pool**, even though JavaScript execution happens on a single main thread.
+
+The important thing to understand is that **Node.js does not process every request one by one until completion. Instead, it delegates time-consuming operations and continues handling other requests.**
+
+Let's understand this with a real-world example.
+
+<br>
+
+#### 1. How Node.js handles multiple requests
+
+Suppose three requests arrive at your Node.js Express server:
+
+- Request A: Fetch user data from MySQL.
+- Request B: Read a file from the filesystem.
+- Request C: Perform some JavaScript calculations.
+
+<br>
+
+#### 2. Event Loop
+
+The Event Loop is responsible for coordinating asynchronous operations and executing their callbacks on the main JavaScript thread.
+
+For example:
+
+```js
+app.get('/users', async (req, res) => {
+    console.log('Request started');
+
+    const users = await db.query('SELECT * FROM users');
+
+    console.log('Query completed');
+
+    res.json(users);
+});
+```
+
+When the database query starts:
+
+1. Node.js initiates the database operation.
+2. The database driver handles the network communication asynchronously.
+3. Node.js does not block the main JavaScript thread while waiting for the database.
+4. The Event Loop can execute other callbacks and process other requests.
+5. Once the database operation completes, its Promise is settled.
+6. The continuation after `await` executes on the main JavaScript thread.
+
+**Important:** `await` does not block the entire Node.js application. It suspends the current async function until the Promise settles.
+
+<br>
+
+#### 3. What is libuv?
+
+libuv is a C library used internally by Node.js to provide asynchronous I/O capabilities.
+
+It provides:
+
+- Event Loop implementation.
+- Thread pool for certain blocking operations.
+- Asynchronous networking support.
+- File system operations.
+- Timers and other event handling mechanisms.
+
+One important distinction:
+
+| Operation                 | How it's handled                      |
+| ------------------------- | ------------------------------------- |
+| HTTP networking           | OS-level non-blocking I/O             |
+| MySQL query               | Network I/O through database driver   |
+| MongoDB query             | Network I/O through MongoDB driver    |
+| File system operations    | Generally libuv thread pool           |
+| DNS lookup (`dns.lookup`) | libuv thread pool                     |
+| Crypto operations         | Some operations use libuv thread pool |
+| JavaScript execution      | Main thread                           |
+
+By default, the libuv thread pool has **4 threads**. You can configure it using `UV_THREADPOOL_SIZE`.
+
+<br>
+
+#### 4. What happens if one request performs a CPU-intensive operation?
+
+This is where Node.js's single-threaded nature becomes important.
+
+Consider:
+
+```js
+app.get('/heavy', (req, res) => {
+    let count = 0;
+
+    for (let i = 0; i < 10_000_000_000; i++) {
+        count++;
+    }
+
+    res.json({ count });
+});
+```
+
+This loop executes on the main JavaScript thread.
+
+Until this loop completes:
+
+- Other incoming request callbacks cannot execute.
+- Other JavaScript callbacks are delayed.
+- The Event Loop becomes blocked.
+- Overall application responsiveness decreases.
+
+**How can we solve this?**
+
+1. Use Worker Threads for CPU-intensive JavaScript operations.
+2. Use child processes for process-level isolation.
+3. Offload heavy processing to background workers using queues like BullMQ and Redis.
+4. Optimize expensive algorithms.
+
+<br>
+<br>
+
+> ### Configuration for uniform error and response, also async handler in node js
+
+<details>
+
+```js
+// src/utils/ApiError.js
+
+class ApiError extends Error {
+    constructor(
+        statusCode,
+        message= "Something went wrong",
+        errors = [],
+        stack = ""
+    ){
+        super(message)
+        this.statusCode = statusCode
+        this.data = null
+        this.message = message
+        this.success = false;
+        this.errors = errors
+
+        if (stack) {
+            this.stack = stack
+        } else{
+            Error.captureStackTrace(this, this.constructor)
+        }
+
+    }
+}
+
+export {ApiError}
+```
+
+```js
+// src/utils/ApiResponse.js
+class ApiResponse {
+    constructor(statusCode, data, message = "Success"){
+        this.statusCode = statusCode
+        this.data = data
+        this.message = message
+        this.success = statusCode < 400
+    }
+}
+
+export { ApiResponse }
+```
+
+```js
+// src/utils/asyncHandler.js
+const asyncHandler = (requestHandler) => {
+    return (req, res, next) => {
+        Promise.resolve(requestHandler(req, res, next)).catch((err) => next(err))
+    }
+}
+
+
+export { asyncHandler }
+
+
+// const asyncHandler = () => {}
+// const asyncHandler = (func) => () => {}
+// const asyncHandler = (func) => async () => {}
+
+
+// const asyncHandler = (fn) => async (req, res, next) => {
+//     try {
+//         await fn(req, res, next)
+//     } catch (error) {
+//         res.status(err.code || 500).json({
+//             success: false,
+//             message: err.message
+//         })
+//     }
+// }
+```
+
+usage
+
+```js
+// src/controllers/user.controller.js
+import { asyncHandler } from "../utils/asyncHandler.js";
+import {ApiError} from "../utils/ApiError.js"
+import { User} from "../models/user.model.js"
+import {uploadOnCloudinary} from "../utils/cloudinary.js"
+import { ApiResponse } from "../utils/ApiResponse.js";
+import jwt from "jsonwebtoken"
+import mongoose from "mongoose";
+
+
+const registerUser = asyncHandler( async (req, res) => {
+
+    const {fullName, email, username, password } = req.body
+    //console.log("email: ", email);
+
+    if (
+        [fullName, email, username, password].some((field) => field?.trim() === "")
+    ) {
+        throw new ApiError(400, "All fields are required")
+    }
+
+    const existedUser = await User.findOne({
+        $or: [{ username }, { email }]
+    })
+
+    if (existedUser) {
+        throw new ApiError(409, "User with email or username already exists")
+    }
+    //console.log(req.files);
+
+    const avatarLocalPath = req.files?.avatar[0]?.path;
+    //const coverImageLocalPath = req.files?.coverImage[0]?.path;
+
+    let coverImageLocalPath;
+    if (req.files && Array.isArray(req.files.coverImage) && req.files.coverImage.length > 0) {
+        coverImageLocalPath = req.files.coverImage[0].path
+    }
+    
+
+    if (!avatarLocalPath) {
+        throw new ApiError(400, "Avatar file is required")
+    }
+
+    const avatar = await uploadOnCloudinary(avatarLocalPath)
+    const coverImage = await uploadOnCloudinary(coverImageLocalPath)
+
+    if (!avatar) {
+        throw new ApiError(400, "Avatar file is required")
+    }
+   
+
+    const user = await User.create({
+        fullName,
+        avatar: avatar.url,
+        coverImage: coverImage?.url || "",
+        email, 
+        password,
+        username: username.toLowerCase()
+    })
+
+    const createdUser = await User.findById(user._id).select(
+        "-password -refreshToken"
+    )
+
+    if (!createdUser) {
+        throw new ApiError(500, "Something went wrong while registering the user")
+    }
+
+    return res.status(201).json(
+        new ApiResponse(200, createdUser, "User registered Successfully")
+    )
+
+} )
+
+const loginUser = asyncHandler(async (req, res) =>{
+    // req body -> data
+    // username or email
+    //find the user
+    //password check
+    //access and referesh token
+    //send cookie
+
+    const {email, username, password} = req.body
+    console.log(email);
+
+    if (!username && !email) {
+        throw new ApiError(400, "username or email is required")
+    }
+    
+    // Here is an alternative of above code based on logic discussed in video:
+    // if (!(username || email)) {
+    //     throw new ApiError(400, "username or email is required")
+        
+    // }
+
+    const user = await User.findOne({
+        $or: [{username}, {email}]
+    })
+
+    if (!user) {
+        throw new ApiError(404, "User does not exist")
+    }
+
+   const isPasswordValid = await user.isPasswordCorrect(password)
+
+   if (!isPasswordValid) {
+    throw new ApiError(401, "Invalid user credentials")
+    }
+
+   const {accessToken, refreshToken} = await generateAccessAndRefereshTokens(user._id)
+
+    const loggedInUser = await User.findById(user._id).select("-password -refreshToken")
+
+    const options = {
+        httpOnly: true,
+        secure: true
+    }
+
+    return res
+    .status(200)
+    .cookie("accessToken", accessToken, options)
+    .cookie("refreshToken", refreshToken, options)
+    .json(
+        new ApiResponse(
+            200, 
+            {
+                user: loggedInUser, accessToken, refreshToken
+            },
+            "User logged In Successfully"
+        )
+    )
+
+})
+
+const logoutUser = asyncHandler(async(req, res) => {
+    await User.findByIdAndUpdate(
+        req.user._id,
+        {
+            $unset: {
+                refreshToken: 1 // this removes the field from document
+            }
+        },
+        {
+            new: true
+        }
+    )
+
+    const options = {
+        httpOnly: true,
+        secure: true
+    }
+
+    return res
+    .status(200)
+    .clearCookie("accessToken", options)
+    .clearCookie("refreshToken", options)
+    .json(new ApiResponse(200, {}, "User logged Out"))
+})
+
+const updateUserAvatar = asyncHandler(async(req, res) => {
+    const avatarLocalPath = req.file?.path
+
+    if (!avatarLocalPath) {
+        throw new ApiError(400, "Avatar file is missing")
+    }
+
+    //TODO: delete old image - assignment
+
+    const avatar = await uploadOnCloudinary(avatarLocalPath)
+
+    if (!avatar.url) {
+        throw new ApiError(400, "Error while uploading on avatar")
+        
+    }
+
+    const user = await User.findByIdAndUpdate(
+        req.user?._id,
+        {
+            $set:{
+                avatar: avatar.url
+            }
+        },
+        {new: true}
+    ).select("-password")
+
+    return res
+    .status(200)
+    .json(
+        new ApiResponse(200, user, "Avatar image updated successfully")
+    )
+})
+
+export {
+    registerUser,
+    loginUser,
+    logoutUser,
+    refreshAccessToken,
+    changeCurrentPassword,
+    getCurrentUser,
+    updateAccountDetails,
+    updateUserAvatar,
+    updateUserCoverImage,
+    getUserChannelProfile,
+    getWatchHistory
+}
+```
+</details>
+
+<br>
+
+### Using middleware
+
+Middleware functions are functions that have access to:
+
+- The request object (req)
+- The response object (res)
+- The next middleware function in the application’s request-response cycle, commonly named next
+
+
+Middleware functions can perform the following tasks:
+
+- Execute any code.
+- Modify the request and response objects.
+- End the request-response cycle.
+- Pass control to the next middleware function.
+
+
+If a middleware function does not end the request-response cycle, it must call next() to pass control to the next middleware function. Otherwise, the request will be left hanging.
+
+<br>
 
 <br>
 
