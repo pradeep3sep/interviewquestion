@@ -121,18 +121,18 @@ ORMs can help parameterize queries, but unsafe raw SQL can still introduce SQL i
 
 <br>
 
+**Notes**
+- When we get the two table, first thing definately be JOIN of table
+- Jab bhi data filter ki need ho to, then we use the WHERE
+- To add string like 'he's' we add like 'he\'s'. Use the singla and double quote combination 
+
+<br>
+
 > ### To get value of id having value NULL
 
 ```sql
 SELECT name FROM Customer WHERE referee_id != 2 OR referee_id IS NULL
 ```
-
-<br>
-
-**Notes**
-- When we get the two table, first thing definately be JOIN of table
-- Jab bhi data filter ki need ho to, then we use the WHERE
-- To add string like 'he's' we add like 'he\'s'. Use the singla and double quote combination 
 
 <br>
 
@@ -254,35 +254,6 @@ SELECT birthdt, MONTH(birthdt), DAY(birthdt), HOUR(birthdt), MINUTE(birthdt) FRO
 SELECT birthdate, DATE_FORMAT(birthdate, '%a %b %D') FROM people;
 SELECT birthdt, DATE_FORMAT(birthdt, 'BORN ON: %r') FROM people;
 ```
-
-<br>
-
-> ### Cover code example
-
-```sql
--- Create a database
-CREATE DATABASE codewithharry;
-USE codewithharry;
-
--- Create a table
-CREATE TABLE users (
- id INT PRIMARY KEY AUTO_INCREMENT,
- name VARCHAR(100) NOT NULL,
- email VARCHAR(100) UNIQUE,
- created_at TIMESTAMP DEFAULT
- CURRENT_TIMESTAMP
-);
-
--- Insert data
-INSERT INTO users (name, email)
-VALUES ('Harry', 'harry@cwh.dev');
-
--- Retrieve data
-SELECT id, name, email
-FROM users
-WHERE id > 0;
-```
-
 <br>
 
 > ### Step 2: Create a Table
@@ -296,15 +267,6 @@ CREATE TABLE users (
     date_of_birth DATE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
-```
-
-<br>
-
-> ### Step 3: Drop the Database
-You can delete the entire database (and all its tables) using:
-
-```sql
-DROP DATABASE startersql;
 ```
 
 <br>
@@ -352,20 +314,9 @@ DROP DATABASE startersql;
 
 ```sql
 SELECT * FROM users;
-```
 
-This fetches every column and every row from the users table.
-
-<br>
-
-> ### Select Specific Columns
-
-```sql
 SELECT name, email FROM users;
 ```
-
-This only fetches the name and email columns from all rows.
-
 <br>
 
 > ### Renaming a Table
@@ -387,7 +338,7 @@ ALTER TABLE - is used to add, delete, or modify columns in an existing table, al
 
 <br>
 
-#### Add a Column
+#### 1. Add a Column
 
 ```sql
 ALTER TABLE users
@@ -398,7 +349,7 @@ ADD COLUMN is_active BOOLEAN DEFAULT TRUE;
 
 <br>
 
-#### Drop a Column
+#### 2. Drop a Column
 
 ```sql
 ALTER TABLE users
@@ -406,7 +357,7 @@ DROP COLUMN is_active;
 ```
 <br>
 
-#### Modify a Column Type
+#### 3. Modify a Column Type
 
 ```sql
 ALTER TABLE users
@@ -414,7 +365,7 @@ MODIFY COLUMN name VARCHAR(150);
 ```
 <br>
 
-#### Move a Column to the First Position
+#### 4. Move a Column to the First Position
 
 To move a column (e.g., email) to the first position:
 
@@ -424,7 +375,7 @@ MODIFY COLUMN email VARCHAR(100) FIRST;
 ```
 <br>
 
-#### Move a Column After Another Column
+#### 5. Move a Column After Another Column
 
 To move a column after another column (e.g., move gender after name):
 
@@ -435,7 +386,7 @@ AFTER name;
 ```
 <br>
 
-#### Add Multiple Columns
+#### 6. Add Multiple Columns
 
 ```sql
 ALTER TABLE users
@@ -444,7 +395,7 @@ ADD COLUMN city VARCHAR(100);
 ```
 <br>
 
-#### Rename a Column
+#### 7. Rename a Column
 
 ```sql
 ALTER TABLE users
@@ -483,23 +434,6 @@ SELECT
     DENSE_RANK() OVER (ORDER BY salary DESC) AS dense_rank_num
 FROM employees;
 ```
-<br>
-
-#### **Sample Output**
-
-| Employee | Salary | ROW_NUMBER | RANK | DENSE_RANK |
-| -------- | ------ | ---------- | ---- | ---------- |
-| A        | 10000  | 1          | 1    | 1          |
-| B        | 9000   | 2          | 2    | 2          |
-| C        | 9000   | 3          | 2    | 2          |
-| D        | 8000   | 4          | 4    | 3          |
-
-#### **Key Interview Points**
-
-- **ROW_NUMBER():** Useful when you need unique row numbers, such as fetching the latest record.
-- **RANK():** Useful when you want ranking with gaps after ties, such as competition rankings.
-- **DENSE_RANK():** Useful when you want consecutive rankings without gaps, such as finding the top 3 distinct salaries.
-
 <br>
 
 > ### ALTER vs UPDATE
@@ -588,16 +522,6 @@ VALUES
 ```
 
 The remaining columns like id (which is AUTO\_INCREMENT) and created\_at (which has a default value) are automatically handled by MySQL.
-
-<br>
-
-> ### Querying Data in MySQL using SELECT
-
-```sql
-SELECT column1, column2 FROM table_name;
-
-SELECT * FROM users;
-```
 
 <br>
 
@@ -1211,106 +1135,138 @@ FROM users;
 
 > ### MySQL Transactions and AutoCommit
 
-By default, MySQL operates in AutoCommit mode. This means that every SQL statement is treated as a transaction and is committed automatically. However, for more control over when changes are saved, you can turn AutoCommit off and manage transactions manually.
+In MySQL, **Transactions** allow you to execute multiple SQL queries as a single logical unit of work. Either all queries succeed, or none of them are committed.
 
-<br>
+For example, consider a bank transfer:
 
-#### 1. Disabling AutoCommit
+- User A transfers ₹1,000 to User B.
+- We need to deduct ₹1,000 from User A's account.
+- We need to add ₹1,000 to User B's account.
 
-When AutoCommit is off, you can explicitly control when to commit or rollback changes.
+Both operations must succeed. Imagine the deduction succeeds but adding money to User B fails. This would create inconsistent data.
 
-<br>
-
-```sql
--- To disable AutoCommit:
-SET autocommit = 0;
-```
-
-This turns off AutoCommit, meaning that changes you make wonʼt be saved to the database unless you explicitly tell MySQL to commit them.
-
-Important: Until you execute a COMMIT, your changes are not permanent.
-
-<br>
-
-#### 2. COMMIT: Save Changes to the Database
-
-Once youʼve made changes and youʼre confident that everything is correct, you can use the COMMIT command to save those changes.
+We solve this using transactions.
 
 ```sql
--- To commit a transaction:
+START TRANSACTION;
+
+UPDATE accounts
+SET balance = balance - 1000
+WHERE user_id = 1;
+
+UPDATE accounts
+SET balance = balance + 1000
+WHERE user_id = 2;
+
 COMMIT;
 ```
 
-This saves all the changes made since the last COMMIT or ROLLBACK. After this point, the changes become permanent.
+Here:
 
-<br>
+- `START TRANSACTION`: Begins a transaction.
+- `COMMIT`: Permanently saves all changes.
+- `ROLLBACK`: Reverts all changes made in the current transaction.
 
-#### 3. ROLLBACK: Revert Changes to the Last Safe Point
-
-If you make an error or decide you donʼt want to save your changes, you can rollback the transaction to its previous state.
-
-<br>
-
-#### To rollback a transaction:
+If something goes wrong:
 
 ```sql
+START TRANSACTION;
+
+UPDATE accounts
+SET balance = balance - 1000
+WHERE user_id = 1;
+
+-- Something went wrong here
+
 ROLLBACK;
 ```
 
-This undoes all changes since the last COMMIT or ROLLBACK.
+The deduction will also be reverted.
 
-<br>
+> ### What is AutoCommit in MySQL?**
 
-### Example Workflow
+AutoCommit determines whether MySQL automatically commits each SQL statement after successful execution.
 
-1. Turn off AutoCommit:
+By default, MySQL has:
+
+```
+autocommit = 1;
+```
+
+This means AutoCommit is enabled.
+
+
+**What happens when AutoCommit is disabled?**
 
 ```sql
 SET autocommit = 0;
-```
 
-2. Make some changes (e.g., updating a salary):
-
-```sql
 UPDATE users
-SET salary = 80000
-WHERE id = 5;
+SET name = 'John'
+WHERE id = 1;
 ```
 
-3. Decide whether to commit or rollback:
+Now, the changes are not automatically committed.
 
-1. If you are happy with the changes, run:
+You need to explicitly execute:
 
 ```sql
 COMMIT;
 ```
 
-2. If you are not happy and want to revert the changes, run:
+Or discard the changes using:
 
 ```sql
 ROLLBACK;
 ```
 
-<br>
+> ### How to use Transactions in Node.js (MySQL)
 
-#### 4. Enabling AutoCommit Again
+Since you're working with Node.js and MySQL, let's understand how this works in a real backend.
 
-If you want to turn AutoCommit back on (so that every statement is automatically committed), you can do so with:
+Using the `mysql2` package:
 
-```sql
-SET autocommit = 1;
+```js
+const connection = await pool.getConnection();
+
+try {
+    await connection.beginTransaction();
+
+    await connection.execute(
+        `UPDATE accounts
+         SET balance = balance - ?
+         WHERE user_id = ?`,
+        [1000, 1]
+    );
+
+    await connection.execute(
+        `UPDATE accounts
+         SET balance = balance + ?
+         WHERE user_id = ?`,
+        [1000, 2]
+    );
+
+    await connection.commit();
+
+    console.log("Transaction successful");
+
+} catch (error) {
+    await connection.rollback();
+
+    console.error("Transaction failed:", error);
+
+} finally {
+    connection.release();
+}
 ```
 
-### Best Practices
+**Important interview point:** Always execute all queries belonging to a transaction using the same database connection.
 
-- Use COMMIT when you want to make changes permanent.
+Why?
 
-- Use ROLLBACK to discard changes if something goes wrong.
+Because transactions are connection-specific. If you execute the first query on connection A and the second query on connection B, they won't belong to the same transaction.
 
-- Consider disabling AutoCommit when performing complex updates to avoid saving partial or incorrect data.
-
-- Always test transaction queries carefully before applying them in production databases.
-
+Also, in production, you should ensure rollback errors are handled and that you validate affected rows (for example, checking whether User A actually had sufficient balance).
 
 <br>
 
@@ -1346,7 +1302,7 @@ At first glance, PRIMARY KEY and UNIQUE might seem similar since both prevent du
 
 <br>
 
-### Dropping Keys
+> ### Dropping Keys
 
 #### Can I Drop a PRIMARY KEY?
 
@@ -1367,7 +1323,7 @@ DROP INDEX email;
 ```
 <br>
 
-### Auto Increment and Takeaways
+> ### Auto Increment and Takeaways
 
 In MySQL, a PRIMARY KEY is often used with the AUTO\_INCREMENT attribute to automatically generate unique values for new rows.
 
@@ -1387,7 +1343,7 @@ AUTO_INCREMENT = 1000;
 
 <br>
 
-### Foreign Keys in MySQL
+> ### Foreign Keys in MySQL
 
 A foreign key is a column that creates a link between two tables. It ensures that the value in one table must match a value in another table.
 
@@ -1395,7 +1351,7 @@ A foreign key is a column that creates a link between two tables. It ensures tha
 
 <br>
 
-### Creating a Table with a Foreign Key
+> ### Creating a Table with a Foreign Key
 
 Letʼs create an addresses table where each address belongs to a user.
 
@@ -1414,14 +1370,14 @@ CREATE TABLE addresses (
 
 <br>
 
-### Managing Foreign Keys
+> ### Managing Foreign Keys
 - user\_id is a foreign key.
 - It references the id column in the users table.
 - This ensures that every address must be linked to a valid user.
 
 <br>
 
-### Dropping a Foreign Key
+> ### Dropping a Foreign Key
 
 To drop a foreign key, you need to know its constraint name. MySQL auto-generates it if you donʼt specify one, or you can name it yourself.
 
@@ -1444,7 +1400,7 @@ DROP FOREIGN KEY fk_user;
 
 <br>
 
-### Adding a Foreign Key Later (Using ALTER)
+> ### Adding a Foreign Key Later (Using ALTER)
 
 Suppose the foreign key was not defined during table creation. You can add it later using ALTER TABLE:
 
@@ -1457,7 +1413,7 @@ REFERENCES users(id);
 
 <br>
 
-### Adding ON DELETE Action
+> ### Adding ON DELETE Action
 
 By default, if you delete a user that has related addresses, MySQL will throw an error. You can control this behavior with ON DELETE.
 
@@ -1484,7 +1440,7 @@ CREATE TABLE addresses (
 
 <br>
 
-### Other ON DELETE Options
+> ### Other ON DELETE Options
 
 | ON DELETE Option | Behavior |
 | --- | --- |
@@ -1494,7 +1450,7 @@ CREATE TABLE addresses (
 
 <br>
 
-### SQL JOINs in MySQL
+> ### SQL JOINs in MySQL
 
 In SQL, JOINs are used to combine rows from two or more tables based on related columns. Usually a foreign key in one table references a primary key in another.
 
@@ -1520,7 +1476,7 @@ Note: user\_id is a foreign key that references users.id.
 
 <br>
 
-### INNER JOIN
+### 1. INNER JOIN
 
 Returns only the matching rows from both tables.
 
@@ -1552,7 +1508,7 @@ Raj is excluded because there is no matching address. Delhi is excluded because 
 
 <br>
 
-### LEFT JOIN
+### 2. LEFT JOIN
 
 Returns all rows from the left table (users), and matching rows from the right table (addresses). If no match is found, NULLs are returned.
 
@@ -1575,7 +1531,7 @@ Raj is shown even though he doesnʼt have an address.
 
 <br>
 
-### RIGHT JOIN
+### 3. RIGHT JOIN
 
 Returns all rows from the right table (addresses), and matching rows from the left table (users). If no match is found, NULLs are returned.
 
@@ -1586,7 +1542,7 @@ RIGHT JOIN addresses
 ON users.id = addresses.user_id;
 ```
 
-### Output:
+#### Output:
 
 | name | city |
 | --- | --- |
@@ -1598,7 +1554,7 @@ Delhi is shown even though it points to a user\_id that doesnʼt exist.
 
 <br>
 
-### SQL UNION and UNION ALL
+> ### SQL UNION and UNION ALL
 
 The UNION operator in SQL is used to combine the result sets of two or more SELECT statements. It removes duplicates by default.
 
@@ -1655,7 +1611,7 @@ This returns a single list of unique names from both tables.
 
 <br>
 
-### UNION ALL Example
+> ### UNION ALL Example
 
 If you want to keep duplicate names (if any), use UNION ALL.
 
@@ -1710,7 +1666,7 @@ ORDER BY name;
 
 <br>
 
-### Self JOIN in MySQL
+> ### Self JOIN in MySQL
 
 A Self JOIN is a regular join, but the table is joined with itself.
 
@@ -1767,7 +1723,7 @@ ON a.referred_by_id = b.id;
 
 <br>
 
-### MySQL Views
+> ### MySQL Views
 
 A view in MySQL is a virtual table based on the result of a SELECT query. It does not store data itself. It always reflects the current data in the base tables.
 
@@ -1851,7 +1807,7 @@ DROP VIEW high_salary_users;
 
 <br>
 
-### MySQL Indexes
+> ### MySQL Indexes
 
 Indexes in MySQL are used to speed up data retrieval. They work like the index of a book, helping the database engine find rows faster, especially for searches, filters, and joins.
 
@@ -1945,7 +1901,7 @@ DROP INDEX idx_email ON users;
 
 <br>
 
-### Subqueries in MySQL
+> ### Subqueries in MySQL
 
 A subquery is a query nested inside another query. Subqueries are useful for breaking down complex problems into smaller parts.
 

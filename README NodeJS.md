@@ -889,7 +889,7 @@ Response sent back to frontend
 │  │  └──────────┬───────────┘  └────────────────────────┘  │  │
 │  │             │                                          │  │
 │  │  ┌──────────▼───────────────────────────────────────┐  │  │
-│  │  │              Node.js Core APIs                   │  │  │
+│  │  │        Node.js Core APIs (Node Modules)          │  │  │
 │  │  └──────────────────────────┬───────────────────────┘  │  │
 │  │                             │                          │  │
 │  │  ┌──────────────────────────▼───────────────────────┐  │  │
@@ -913,14 +913,9 @@ Response sent back to frontend
 ```
 <br>
 
-### Below is more detailed structiure of node
-![alt text](nodeWithLib.jpeg)
-
-<br>
-
 ### How Node.js is a runtime environment on the server side, what is V8
 
-- Browsers execute the JS on the clinet and similarly node js executes on the server side
+- Browsers execute the JS on the client and similarly node js executes on the server side
 - V8 is the JS engine
 
 - **Runtime Environment:** Primarily focuses on providing the necessary infrastructure for **code execution**, including services like memory management and I/O operations. eg Node js
@@ -1090,7 +1085,7 @@ fs.renameSync('old.txt', 'new.txt');
 <br>
 
 
-### What is the purpose of the crypto module?
+> ### What is the purpose of the crypto module?
 
 <details>
 
@@ -1136,7 +1131,9 @@ console.log(randomBytes);
 
 <br>
 
-> ### Explain the Role of the `path` Module. Name Some of Its Functions.
+> ### Explain the Role of the `path` Module. 
+
+<details>
 
 The `path` module provides utilities for **joining, resolving, parsing, formatting, normalizing, and manipulating paths**.
 
@@ -1184,6 +1181,7 @@ const fileExtension = path.extname('/folder/file.txt');
 // Parsing a path into an object with its components
 const pathObject = path.parse('/folder/file.txt');
 ```
+</details>
 
 <br>
 
@@ -1305,71 +1303,31 @@ const { EventEmitter } = require('node:events');
 ```
 
 <br>
-
-> ### How do you manage path operations in Node.js?
-
-Use Node.js’s built-in **`path` module** to construct and inspect file paths.
-
-```js
-const path = require('node:path');
-
-// Join path segments using the operating system’s separator.
-const filePath = path.join('users', 'alice', 'notes.txt');
-
-// Resolve a path into an absolute path.
-console.log(path.resolve('notes.txt'));
-
-// Extract parts of a path.
-console.log(path.basename(filePath)); // 'notes.txt'
-console.log(path.dirname(filePath));  // 'users/alice' on macOS/Linux
-console.log(path.extname(filePath));  // '.txt'
-
-// Simplify redundant separators and "." or ".." segments.
-console.log(path.normalize('users/alice/../bob/notes.txt'));
-
-// Check whether a path is absolute.
-console.log(path.isAbsolute(filePath)); // false
-```
-
-Common methods:
-
-| Method | Purpose |
-|---|---|
-| `join()` | Combine path segments and normalize the result |
-| `resolve()` | Produce an absolute path, using the current working directory when needed |
-| `basename()` | Get the final filename or directory name |
-| `dirname()` | Get the parent directory |
-| `extname()` | Get the file extension |
-| `parse()` | Split a path into `root`, `dir`, `base`, `name`, and `ext` |
-| `relative()` | Calculate a relative path between two locations |
-
-Path operations manipulate strings; they don’t check whether files exist. Use `path.win32` or `path.posix` when you need a specific platform’s path rules.
-
-<br>
 <br>
 
-> ### What is the difference between Node.js Cluster and Worker Threads?
+> ### What is Node.js Cluster or Worker Processes?
 
-The most important difference is:
+video - https://www.youtube.com/watch?v=JoPZ9gEvpz8
 
-- **Cluster:** Creates multiple Node.js processes, each having its own memory and event loop.
-- **Worker Threads:** Creates multiple threads within a single Node.js process, allowing CPU-intensive tasks to execute in parallel.
-
-
-#### 1. Node.js Cluster
-
-By default, Node.js runs JavaScript on a single main thread. If your application runs on an 8-core machine, a single Node.js process won't automatically utilize all 8 cores for JavaScript execution.
+By default, Node.js runs JavaScript on a single main thread. If your application runs on an `8-core machine`, a `single Node.js process won't` automatically utilize all `8 cores` for JavaScript execution.
 
 This is where the Cluster module comes in.
 
 Cluster allows you to create multiple child processes (workers), and each process runs its own instance of the Node.js event loop.
 
-![Utilizing Node.js Cluster for Maximum CPU Efficiency | Hupp Technologies Pvt. Ltd. | Top Mobile and Web Development Company](https://images.openai.com/static-rsc-4/8YMnbwHQC95JtpmvvOId00SeQ3zkOHOMKiEHKQs1OILzz1m3EGv9dGy1IbGiDZLknaXpKXvRXO3EDrbDNnmIGMpq6cy-1j2JiWFp6rvT1FXk7IGCEm3N3KagUeX4HFmcG153aUaOwx6UiK1U4lnB6cHrWbHh0AYYH03m4HoDoto?purpose=inline)
+**Clustering lets a Node.js application use multiple CPU cores by running multiple worker processes that share a server port.** Each worker has its own JavaScript event loop, V8 instance, and memory.
+
+It works like this:
+
+1. A **primary process** creates workers using `cluster.fork()`.
+2. Each worker runs the application and calls `server.listen()` on the same port.
+3. Incoming **connections** are distributed among workers—round-robin by default on most platforms; Windows defaults to OS-managed distribution.
+4. Workers communicate with the primary through IPC. If a worker crashes, other workers continue serving, but replacement requires application or supervisor logic.
 
 
 **Example:**
 
-Suppose you have an 8-core machine. You can create 8 worker processes, where each worker runs an independent instance of your Express application.
+Suppose you have an 8-core machine. You can create 8 worker processes, where each worker runs an independent instance of your Express application or node js.
 
 ```js
 const cluster = require("cluster");
@@ -1409,149 +1367,11 @@ if (cluster.isPrimary) {
 2. Each worker starts its own Express application.
 3. Incoming HTTP requests are distributed among the workers.
 4. If one worker crashes, the primary process can create a replacement.
-5. Each worker has its own memory, event loop, and V8 instance.
+5. `Each worker` has its `own memory, event loop, and V8 instance`.
 
 **One important thing**: Since each process has separate memory, a variable modified in one worker won't automatically be available in another worker.
 
 For example, if you maintain an in-memory session in one worker, another worker won't automatically have access to it. You would typically use Redis or another shared data store.
-
-<br>
-
-#### 2. Worker Threads
-
-Worker Threads are different because they create multiple threads inside the same Node.js process.
-
-They are particularly useful when you have CPU-intensive operations that would otherwise block the main event loop.
-
-![How Worker Threads Bring Multithreading to Node.js](https://images.openai.com/static-rsc-4/8vRrlp-iiIdouEh5rJ8giKFFC2zWccQTDlJhyPnAtO88O5g5BSg58_QbnOCDpY8UedRq7goQ25tU7iO3deuN6Yw0QNONOEuZ2AP42OeQ-2sxHwb4DCqpK9iD2ALJawBQTrcT0sUsAJEPXAQqj3YXWStHAsdybUBIA-I_mcWOeAA?purpose=inline)
-
-
-**Example:**
-
-Imagine your Express application needs to generate a large PDF, process an image, or perform complex mathematical calculations.
-
-If you execute these operations directly on the main thread, they can block the event loop and prevent other requests from being processed efficiently.
-
-Instead, you can delegate that work to a Worker Thread.
-
-**Main file: index.js**
-
-```js
-const { Worker } = require("worker_threads");
-const express = require("express");
-
-const app = express();
-
-app.get("/calculate", (req, res) => {
-
-    const worker = new Worker("./worker.js");
-
-    worker.on("message", (result) => {
-        res.json({ result });
-    });
-
-    worker.on("error", (error) => {
-        res.status(500).json({ error: error.message });
-    });
-
-});
-
-app.listen(3000);
-```
-
-**Worker file: worker.js**
-
-```js
-const { parentPort } = require("worker_threads");
-
-let result = 0;
-
-// CPU-intensive calculation
-for (let i = 0; i < 1000000000; i++) {
-    result += i;
-}
-
-parentPort.postMessage(result);
-```
-
-**What happens here?**
-
-1. The main thread receives an HTTP request.
-2. It creates a Worker Thread.
-3. The CPU-intensive calculation runs inside the worker thread.
-4. The main event loop remains free to handle other requests.
-5. Once the calculation finishes, the worker sends the result back using `parentPort.postMessage()`.
-
-Unlike Cluster, Worker Threads can also share memory using `SharedArrayBuffer` and coordinate access using `Atomics`.
-
-In production, you would generally use a worker pool instead of creating a new thread for every request.
-
-#### 3. Cluster vs Worker Threads: Key Differences
-
-This is the comparison you should remember for interviews.
-
-| Feature             | Cluster                           | Worker Threads                                   |
-| ------------------- | --------------------------------- | ------------------------------------------------ |
-| Architecture        | Multiple processes                | Multiple threads                                 |
-| Memory              | Separate memory per process       | Separate JS execution contexts; can share memory |
-| Event loop          | Each process has its own          | Each worker has its own                          |
-| V8 instance         | Separate per process              | Separate per worker                              |
-| Communication       | IPC (inter-process communication) | Message passing                                  |
-| Shared memory       | Not directly shared               | Supported via SharedArrayBuffer                  |
-| Resource overhead   | Generally higher                  | Generally lower                                  |
-| Primary use case    | Scaling HTTP servers              | CPU-intensive tasks                              |
-| Failure isolation   | Stronger process isolation        | Threads share the same process                   |
-| Express application | Multiple instances                | Usually one main server with background workers  |
-
-<br>
-
-#### 4. When Should You Use Which?
-
-Consider these real-world scenarios.
-
-**Scenario 1: Scaling an Express application** - Use Cluster
-
-Suppose your Express application receives 10,000 requests per second, and you want to distribute requests across multiple CPU cores.
-
-Cluster allows you to run multiple Express processes and distribute incoming connections among them.
-
-<br>
-
-**Scenario 2: Generating a large PDF** - Use Worker Threads
-
-Suppose a user requests a report containing millions of records, and generating the PDF involves heavy CPU computation.
-
-Instead of blocking the main event loop, delegate the PDF generation to a worker thread.
-
-<br>
-
-**Scenario 3: Image processing** - Use Worker Threads
-
-If your application performs image resizing, compression, or complex transformations using CPU-intensive JavaScript, worker threads can help.
-
-<br>
-
-**Scenario 4: High-traffic API with CPU-heavy operations** - Use Both
-
-You can use Cluster to run multiple Express processes and Worker Threads inside each process to handle CPU-intensive tasks.
-
-#### 5. My Recommendation for Your Node.js Projects**
-
-For your Node.js + Express applications, think about it this way:
-
-- If your goal is to **utilize multiple CPU cores for handling HTTP traffic**, consider Cluster or a process manager such as PM2 in cluster mode.
-- If your goal is to **execute CPU-intensive JavaScript without blocking the event loop**, use Worker Threads.
-- If your goal is to **handle asynchronous I/O operations** such as MySQL queries, MongoDB queries, or API calls, you generally don't need either. Node.js already handles these efficiently through its event loop and underlying asynchronous I/O mechanisms.
-
-Remember: Worker Threads are not a replacement for asynchronous I/O. Their biggest benefit is parallel CPU execution.
-
-<br>
-
-**One particularly important interview question:**
-
-*If Node.js already uses libuv's thread pool for certain operations, why do we need Worker Threads?*
-
-Answer: The libuv thread pool handles certain native asynchronous operations, such as filesystem operations, DNS lookups, and some cryptographic operations. However, CPU-intensive JavaScript code still executes on the JavaScript thread. Worker Threads allow us to execute JavaScript code in parallel on separate threads.
 
 ```
 
@@ -1766,9 +1586,7 @@ console.log(first === second);
 
 > ### LIBUV
 
-Wikipedia page - Node.js has an event-driven architecture capable of asynchronous I/O.
-
-JavaScript itself is synchronous, but with the power of Node.js, it can handle asynchronous operations, allowing JavaScript to perform multiple tasks concurrently.
+JavaScript itself is synchronous, but with the power of Node.js, it can `handle asynchronous operations`, allowing JavaScript to perform multiple tasks concurrently.
 
 Since JS is sync in nature, if any long or blocking task comes which can cause the performance issue. So the longer time consuming task is operated in async mode. Below is the diagram, basically all the async task were handled by the LIBUV library which is written in c, then we can say node is async in nature.
 
@@ -1803,7 +1621,7 @@ Suppose three requests arrive at your Node.js Express server:
 
 #### 2. Event Loop
 
-The Event Loop is responsible for coordinating asynchronous operations and executing their callbacks on the main JavaScript thread.
+The `Event Loop` is `responsible` for `coordinating asynchronous operations` and `executing their callbacks` on the main JavaScript thread.
 
 For example:
 
@@ -1843,18 +1661,6 @@ It provides:
 - Asynchronous networking support.
 - File system operations.
 - Timers and other event handling mechanisms.
-
-One important distinction:
-
-| Operation                 | How it's handled                      |
-| ------------------------- | ------------------------------------- |
-| HTTP networking           | OS-level non-blocking I/O             |
-| MySQL query               | Network I/O through database driver   |
-| MongoDB query             | Network I/O through MongoDB driver    |
-| File system operations    | Generally libuv thread pool           |
-| DNS lookup (`dns.lookup`) | libuv thread pool                     |
-| Crypto operations         | Some operations use libuv thread pool |
-| JavaScript execution      | Main thread                           |
 
 By default, the libuv thread pool has **4 threads**. You can configure it using `UV_THREADPOOL_SIZE`.
 
@@ -2186,7 +1992,7 @@ export {
 
 <br>
 
-### Using middleware
+> ### Using middleware
 
 Middleware functions are functions that have access to:
 
@@ -2287,7 +2093,7 @@ process.nextTick(() => {
 });
 ```
 
-#### 3. nextTick() vs setTimeout() vs setImmediate()
+#### nextTick() vs setTimeout() vs setImmediate()
 
 This is particularly important for Node.js interviews.
 
@@ -2335,7 +2141,7 @@ The important ordering is:
 3. Event Loop phases, including timers and check (`setImmediate`).
 
 
-#### 4. What is the practical use of nextTick()?
+#### What is the practical use of nextTick()?
 
 One common use case is ensuring that an operation is asynchronous, even when some work can be completed immediately.
 
@@ -2373,7 +2179,18 @@ Here, `process.nextTick()` ensures that the callback doesn't execute synchronous
 
 > ### Thread pool in libuv
 
-Whenever there's an asynchronous task, V8 offloads it to libuv. For example, when reading a file, libuv uses one of the threads in its thread pool. The file system (fs) call is assigned to a thread in the pool, and that thread makes a request to the OS. While the file is being read, the thread in the pool is fully occupied and cannot perform any other tasks. Once the file reading is complete, the engaged thread is freed up and becomes available for other operations. For instance, if you're performing a cryptographic operation like hashing, it will be assigned to another thread. There are certain functions for which libuv uses the thread pool.
+How Libuv Thread Pool Works in Node.js
+1. Whenever Node.js encounters certain asynchronous operations, `Libuv handles` them using its `thread pool`.
+2. example, reading a file like `fs.readFile()`, Libuv `assigns` that task to one of the available `threads in its thread pool`.
+3. The assigned `thread` makes a `request` to the `operating system` to perform the `file-reading operation`.
+4. While the file is being read, that particular `thread remains occupied` and cannot execute another task.
+5. `Meanwhile`, the main `JavaScript thread` (Event Loop) `remains free` to handle other operations.
+6. Once the `file-reading operation` is `completed`:
+- The `thread` becomes `free`.
+- Libuv receives the completion notification.
+- The `callback is queued for execution` by the Event Loop.
+7. Now, the `same thread` can be `reused for another operation`, such as a cryptographic operation like password hashing.
+8. For example, if another operation like crypto.pbkdf2() needs the thread pool, Libuv can assign it to an available thread.
 
 In Node.js, the default size of the `thread pool is 4 threads:`
 
@@ -2476,7 +2293,7 @@ visit video - https://www.youtube.com/watch?v=JTl6tQ4bqYA
 
 site link - https://nodejs.org/api/worker_threads.html?utm_source=chatgpt.com
 
-A **Worker Thread in Node.js is a separate thread that allows us to execute JavaScript code in parallel without blocking the main thread (Event Loop).**
+A **Worker Thread in Node.js is a separate thread that allows us to execute JavaScript code in parallel without blocking the main thread.**
 
 Node.js is traditionally single-threaded when it comes to executing JavaScript on the main thread. This means if we execute a CPU-intensive operation, it can block the event loop and prevent Node.js from processing other incoming requests.
 
@@ -2515,8 +2332,6 @@ Instead, we can move this CPU-intensive calculation to a Worker Thread.
 
 #### 2. How Worker Threads work
 
-![Node.js Worker Threads: Unlocking Server-Side Parallel Processing | by Artem Khrienov | Medium](https://images.openai.com/static-rsc-4/xyuHCuL1JOF3WttNajFUsd8ySKJjbdToJm6gBOfxkt0GO8eUzk8pe29sjheaxi25U1WhNj1bKHlM2vyVkFKkxB279i5RiCZm4TMKaONVXPcnJ0Wk5I8SXED-_LDA0ZDvVowq-PvjNC7Ujmex_SkrQc9yDm2c_jWmmRI-cZdZzfQ?purpose=inline)
-
 Think of it like this:
 
 1. Main thread receives an API request.
@@ -2530,6 +2345,8 @@ Meanwhile, the main thread can continue handling other API requests.
 <br>
 
 #### 3. Practical implementation
+
+<details>
 
 Let's implement a simple example using Node.js.
 
@@ -2593,6 +2410,8 @@ Here are the important things:
 | `worker.on('error')`       | Handles worker errors                 |
 | `worker.on('exit')`        | Executes when worker terminates       |
 
+</details>
+
 <br>
 
 #### 4. When should we use Worker Threads?
@@ -2607,10 +2426,9 @@ Use Worker Threads for **CPU-intensive operations**, such as:
 - Data transformation involving heavy CPU processing.
 
 
-Avoid using Worker Threads just for normal database queries, API calls, or file I/O.
+**Note:**
 
-Why?
-
+`Avoid using Worker Threads just for normal database queries`, API calls, or file I/O.
 Because Node.js already handles asynchronous I/O efficiently using its event loop and underlying thread pool.
 
 <br>
@@ -2838,43 +2656,7 @@ When a threshold is crossed, CloudWatch can trigger an SNS notification.
 
 <br>
 
-> ### What is clustering in Node.js and how does it work?
-
-video - https://www.youtube.com/watch?v=JoPZ9gEvpz8
-
-**Clustering lets a Node.js application use multiple CPU cores by running multiple worker processes that share a server port.** Each worker has its own JavaScript event loop, V8 instance, and memory.
-
-It works like this:
-
-1. A **primary process** creates workers using `cluster.fork()`.
-2. Each worker runs the application and calls `server.listen()` on the same port.
-3. Incoming **connections** are distributed among workers—round-robin by default on most platforms; Windows defaults to OS-managed distribution.
-4. Workers communicate with the primary through IPC. If a worker crashes, other workers continue serving, but replacement requires application or supervisor logic. [Node.js cluster documentation](https://nodejs.org/api/cluster.html#how-it-works)
-
-For a production system, I’d pay attention to:
-
-- **Shared state:** Sessions and caches stored in one worker aren’t visible to others. Use an external store when consistency is required.
-- **Resource limits:** Every worker creates its own database pool. Four workers with ten connections each can consume forty database connections.
-- **Lifecycle:** Drain connections during shutdown and prevent uncontrolled restart loops.
-
-Clustering increases service capacity; it **doesn’t make an individual CPU-heavy request faster**. Worker threads suit parallel computation within a process. If deployment infrastructure already manages multiple application instances, I’d assess whether adding clustering provides a benefit.
-
-<br>
-
-### How can you prevent memory leaks in a Node.js application?
-
-- **Unbounded caches and collections:** Set size limits and eviction policies. Ensure expired entries are actually removed.
-- **Event listeners:** Remove listeners when their owner finishes. Use `.once()` where appropriate, but clean up if the event never occurs. Investigate `MaxListenersExceededWarning` before increasing the limit. [EventEmitter documentation](https://nodejs.org/api/events.html#eventsdefaultmaxlisteners)
-- **Timers and closures:** Clear timers during cleanup and avoid long-lived callbacks retaining entire request objects or large buffers.
-- **Unfinished operations:** Apply timeouts and cancellation, bound concurrency, and release resources in `finally`.
-- **Excessive buffering:** Stream large payloads and respect backpressure. Growing queues can exhaust memory even without a traditional leak. [Node.js backpressure guide](https://nodejs.org/learn/modules/backpressuring-in-streams)
-
-
-**To verify a fix**, I’d run a sustained, repeatable workload and check whether the heap baseline stabilizes across garbage collections. I’d compare heap snapshots and inspect retaining paths to identify what keeps growing. [Heap snapshot guide](https://nodejs.org/learn/diagnostics/memory/using-heap-snapshot)
-
-
-
-### How do you detect and prevent memory leaks?
+> ### How do you detect and prevent memory leaks?
 
 Memory leaks occur when memory that is no longer needed is not released. Node.js provides several tools to detect and prevent them.
 
@@ -3032,21 +2814,45 @@ process.on('warning', (warning) => {
 
 > ### What are some common security best practices for Node.js applications?
 
-1. **Validate input and prevent injection.** Validate request bodies, parameters, and headers against schemas. Use parameterized SQL, escape rendered output appropriately, and avoid passing user input into shell commands.
+1. **Input Validation and Sanitization** Joi, Zod, or express-validator
 
-2. **Enforce authorization on every operation.** Authentication identifies the caller; authorization determines which records and actions they can access. For `/orders/:id`, verify ownership or permissions—not just whether the user has a valid token. [OWASP Node.js guidance](https://cheatsheetseries.owasp.org/cheatsheets/Nodejs_Security_Cheat_Sheet.html)
+2. **Prevent SQL Injection and NoSQL Injection** 
 
-3. **Protect credentials and sessions.** Hash passwords with Argon2id using appropriate parameters. Use `Secure`, `HttpOnly`, and suitable `SameSite` cookie settings, plus CSRF protection where required. [Password storage guidance](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html), [session guidance](https://cheatsheetseries.owasp.org/cheatsheets/Nodejs_Security_Cheat_Sheet.html)
+    For MySQL
+    ```
+    // avoid
+    const query = `SELECT * FROM users WHERE email = '${email}'`;
 
-4. **Limit resource consumption.** Set request-body limits, header/request timeouts, rate limits, and concurrency bounds. Watch for expensive regexes, large JSON parsing, and synchronous work that can block the event loop. [Node.js security guidance](https://nodejs.org/learn/getting-started/security-best-practices)
+    // use
+    const [users] = await db.execute(
+      'SELECT * FROM users WHERE email = ?',
+      [email]
+    );
+    ```
+    For Mongodb
+    ```
+    // Avoid
+    const user = await User.findOne(req.body);
 
-5. **Manage dependencies deliberately.** Use a supported Node.js release, commit lockfiles, scan dependencies in CI, and review vulnerabilities for actual exposure before applying fixes.
+    // use
+    const user = await User.findOne({
+      email: req.body.email
+    });
+    ```
 
-6. **Protect secrets and minimize privileges.** Use a secrets manager, rotate credentials, restrict database permissions, and run the application without unnecessary OS privileges.
+3. **Secure Authentication and Password Storage** Hash passwords, Use strong password policies
+
+4. **Implement Rate Limiting** 
+
+5. **Authorization and authentication**
+
+6. **Secure Cookies and Sessions**
 
 7. **Secure HTTP and browser interactions.** Use HTTPS, configure security headers through Helmet, and restrict CORS to required origins. CORS does not replace authorization.
 
-8. **Log and test security failures.** Redact credentials and tokens, avoid exposing stack traces, audit sensitive actions, and test unauthorized access and abuse cases. [OWASP application security guidance](https://cheatsheetseries.owasp.org/cheatsheets/Nodejs_Security_Cheat_Sheet.html)
+8. **Prevent CSRF Attacks** 
+
+9. **Protect Environment Variables and Secrets**
 
 <br>
 
@@ -3253,6 +3059,8 @@ undefined
 
 > ### Explain the role of a reverse proxy with Node.js applications.
 
+<details>
+
 A **Reverse Proxy** is a server that sits between the client (browser) and the Node.js application server. It receives incoming client requests and forwards them to the appropriate backend server.
 
 In production, we generally use reverse proxies like **Nginx, Apache, or HAProxy** in front of Node.js applications.
@@ -3291,7 +3099,7 @@ Nginx can distribute incoming requests between these instances.
 
 Example Nginx configuration:
 
-```
+```js
 upstream node_backend {
     server localhost:3000;
     server localhost:3001;
@@ -3311,6 +3119,8 @@ server {
 
 Here, Nginx receives requests on port 80 and forwards them to one of the available Node.js instances.
 
+</details>
+
 <br>
 <br>
 
@@ -3328,8 +3138,6 @@ Suppose we need to read a 1 GB file.
 
 - **Without streams:** Node.js loads the entire 1 GB file into memory before processing it.
 - **With streams:** Node.js reads the file in small chunks, processes each chunk, and continues reading the next chunk.
-
-![“Streams & Buffers in Node.js: Handling Data the Smart Way” | by MD. JAOADUL ISLAM | Apr, 2026 | Medium](https://images.openai.com/static-rsc-4/ISAReTFQ53CpHMiB8QnO2hCAMAziZ0zIwoiJ95WTS1pMdOBbGOKVt-sRiv_-sbTxnW7outIL4zfxxn-YkLRJRafvOvhyqCPqy-HHbZZBEqAvkBjUuRH8Slkr62ZtlSdWS1SDW9Qnx5o08bNxZppaP0rUjYEALjRx-rFXW_1dLFk?purpose=inline)
 
 <br>
 
@@ -3457,6 +3265,10 @@ writable.on('drain', () => {
 
 Piping is a mechanism to connect the output of one stream to the input of another stream, enabling efficient data transfer without loading all data into memory.
 
+Below is the code
+
+<details>
+
 ```javascript
 const fs = require('fs');
 const zlib = require('zlib');
@@ -3510,6 +3322,8 @@ fs.createReadStream('input.txt')
   .pipe(fs.createWriteStream('output.txt'));
 ```
 
+</details>
+
 <br>
 
 > ### What is Buffer in Node.js?
@@ -3529,6 +3343,8 @@ Suppose we are reading an image or video file.
 #### 2. How to create a Buffer?
 
 **Using&#x20;**`Buffer.from()`
+
+<details>
 
 ```js
 const buffer = Buffer.from('Hello');
@@ -3569,6 +3385,8 @@ const buffer = Buffer.allocUnsafe(5);
 ```
 
 It allocates 5 bytes without initializing them. It is faster in some cases, but the buffer may contain old memory data. Always overwrite it before using or exposing its contents.
+
+</details>
 
 #### 3. Where do we use Buffer in Node.js?
 
@@ -3641,9 +3459,8 @@ Error handling in Node.js can be done using:
 1. **Try-Catch** (for synchronous code)
 2. **Callbacks** (error-first callbacks)
 3. **Promises** (.catch())
-4. **Async/Await** (try-catch)
+4. **Error Middleware** (Express.js)
 5. **Event Emitters** (error events)
-6. **Error Middleware** (Express.js)
 
 <br>
 
@@ -3726,6 +3543,9 @@ async function getUsersWithPostsOptimized() {
   return User.find().populate('posts');
 }
 ```
+
+SQL - use JOIN or IN clause
+Non-sql - populate() or $in
 
 </details>
 
@@ -4213,83 +4033,6 @@ But this setup has an important limitation: its default in-memory store isn't sh
 
 <br>
 
-#### How would I design it for a scalable production application?
-
-Imagine your backend runs across three Node.js servers behind a load balancer.
-
-#### Why Redis?
-
-Suppose we allow 100 requests per minute per user.
-
-Without a shared store:
-
-- Server 1 allows 100 requests.
-- Server 2 allows another 100.
-- Server 3 allows another 100.
-
-A user could potentially send 300 requests instead of 100.
-
-
-#### Production implementation using Redis and rate-limit-redis
-
-<details>
-
-```
-npm install express express-rate-limit rate-limit-redis redis
-```
-
-```js
-const express = require("express");
-const { rateLimit } = require("express-rate-limit");
-const { RedisStore } = require("rate-limit-redis");
-const { createClient } = require("redis");
-
-async function startServer() {
-  const app = express();
-
-  const redis = createClient({
-    url: process.env.REDIS_URL,
-  });
-
-  redis.on("error", (err) => {
-    console.error("Redis error:", err);
-  });
-
-  await redis.connect();
-
-  const limiter = rateLimit({
-    windowMs: 60 * 1000,
-    limit: 100,
-
-    standardHeaders: "draft-8",
-    legacyHeaders: false,
-
-    store: new RedisStore({
-      sendCommand: (...args) => redis.sendCommand(args),
-      prefix: "rate-limit:api:",
-    }),
-
-    message: {
-      error: "Rate limit exceeded",
-    },
-  });
-
-  app.use("/api", limiter);
-
-  app.get("/api/users", (req, res) => {
-    res.json({ message: "Success" });
-  });
-
-  app.listen(3000);
-}
-
-startServer().catch(console.error);
-```
-
-</details>
-
-<br>
-
 #### Different endpoints should have different limits
 
 I wouldn't apply one universal limit to every endpoint.
@@ -4322,6 +4065,8 @@ When designing rate limiting for production, I would also consider:
 > ### API Backward Compatibility
 
 API backward compatibility means ensuring that existing clients continue to work correctly even after the backend API is updated.
+
+<details>
 
 For example, suppose your React frontend or mobile application consumes this API:
 
@@ -4375,7 +4120,7 @@ Now:
 
 This is called an additive or non-breaking API change, assuming clients tolerate additional response fields.
 
-<br>
+</details>
 
 #### Strategies to ensure backward compatibility
 
@@ -4677,36 +4422,14 @@ Key senior-level principle: Supporting multiple formats is not about duplicating
 
 <br>
 
-> ### Transaction Management in API Endpoints
-
-Transaction management is the process of ensuring that multiple related database operations are executed as a single logical unit, maintaining data integrity and consistency even when failures occur.
-
-eg
-
-1. Deduct ₹5,000 from User A.
-2. Add ₹5,000 to User B.
-
-If the first operation succeeds but the second fails, the system becomes inconsistent.
-
-A database transaction ensures that either both operations succeed or neither operation is committed. This is called atomicity.
-
-#### ACID properties of database transactions
-
-Before discussing implementation, you should understand ACID.
-
-| Property    | Meaning                                                               | Example                                       |
-| ----------- | --------------------------------------------------------------------- | --------------------------------------------- |
-| Atomicity   | All operations succeed or all roll back                               | Debit and credit happen together              |
-| Consistency | Transactions preserve defined data rules                              | Balances obey constraints                     |
-| Isolation   | Concurrent transactions interact according to the isolation level     | Simultaneous transfers don't corrupt balances |
-| Durability  | Committed changes survive failures according to durability guarantees | Successful transfer remains recorded          |
-
-<br>
-
-### How can you manage multiple Node.js versions on the same machine?
+> ### How can you manage multiple Node.js versions on the same machine?
 We can use nvm
 
 <br>
+
+> ### Below is the details for akshay saini deployment of website
+
+<details>
 
 ### Deployment
 
@@ -4975,6 +4698,8 @@ try {
 - Project Ideas: Tic tac toe game
 - Project Idea 2 : Chess
 
+</details>
+
 <br>
 
 > ### What are the Disadvantages of Node.js? When to Use and When Not to Use Node.js?
@@ -5002,63 +4727,6 @@ try {
 | **4. Template Engine Integration** | Express.js supports various template engines, making it easy to generate dynamic HTML content on the server side. |
 
 **Template engine:** HTML + Data.
-
-<br>
-
-> ### What is Middleware in Express.js and When to Use It?
-
-A middleware in Express.js is a **function** that handles **HTTP requests**, performs **operations**, and passes control to the **next middleware**.
-
-#### Diagram
-
-```mermaid
-flowchart LR
-    A["Frontend"] -->|"HTTP Request"| B["Middleware 1<br/>Request Logging"]
-    subgraph P["Request Pipeline — REST API"]
-        B -->|"next()"| C["Middleware 2<br/>Authentication"]
-        C -->|"next()"| D["Middleware 3<br/>CORS"]
-        D --> E["Application Endpoints<br/>GET / POST / PUT / DELETE"]
-    end
-    E -->|"HTTP Response"| A
-
-    style B fill:#c4dfb0,color:#000
-    style C fill:#c4dfb0,color:#000
-    style D fill:#c4dfb0,color:#000
-    style E fill:#bdd7ee,color:#000
-```
-
-<br>
-
-> ### How Do You Implement Middleware in Express.js?
-
-#### 4 Steps to Use Middleware
-
-1. Initialize an Express application.
-2. Define a middleware function, `myMiddleware`.
-3. Use `app.use()` to mount `myMiddleware` globally, meaning it will be executed for every incoming request to the application.
-4. Start the server by listening on a specified port (defaulting to port `3000`) using `app.listen()`.
-
-```javascript
-// Create and execute middleware
-const express = require("express");
-const app = express();
-
-// Define middleware function
-const myMiddleware = (req, res, next) => {
-  // Middleware logic goes here
-  res.send("Interview Happy!");
-  next(); // Call the next middleware function
-};
-
-// Use middleware globally for all routes
-app.use(myMiddleware);
-
-// Start the server
-const PORT = 3000;
-app.listen(PORT, () => {
-  console.log(`Server is running ${PORT}`);
-});
-```
 
 <br>
 
@@ -5334,7 +5002,7 @@ flowchart TD
 
 <br>
 
-### How Can We Create Hashed Passwords in Node.js?
+> ### How Can We Create Hashed Passwords in Node.js?
 
 1. Generate a random salt.
 2. Create a hash object using SHA-256.
@@ -5369,7 +5037,7 @@ function hashAndSaltPassword(password) {
 
 <br>
 
-### What is Mongoose? What are the Advantages of Using It?
+> ### What is Mongoose? What are the Advantages of Using It?
 
 - **Mongoose** is an **Object Data Modeling (ODM)** library for MongoDB and Node.js.
 - Mongoose provides a **schema-based solution** to model application data.
@@ -5434,492 +5102,7 @@ const result = await pool.query(
 ```
 <br>
 
-### What are Query Operators in MongoDB?
-
-**Query operators in MongoDB define conditions used to select matching documents.** They usually start with `$` and appear in filters for operations such as `find()`, `findOne()`, `updateOne()`, and `deleteMany()`.
-
-For example:
-
-```js
-// Find users aged 18 or older.
-db.users.find({ age: { $gte: 18 } });
-```
-
-The main groups are:
-
-| Group | Common operators | Purpose |
-|---|---|---|
-| Comparison | `$eq`, `$ne`, `$gt`, `$gte`, `$lt`, `$lte`, `$in`, `$nin` | Compare field values |
-| Logical | `$and`, `$or`, `$not`, `$nor` | Combine or negate conditions |
-| Element / data type | `$exists`, `$type` | Check field presence or type |
-| Array | `$all`, `$elemMatch`, `$size` | Match array contents or length |
-| Evaluation / expressions | `$regex`, `$expr`, `$mod` | Match patterns or evaluate expressions |
-| Geospatial | `$near`, `$geoWithin`, `$geoIntersects` | Query geographic data |
-
-MongoDB also provides bitwise query operators. [Query operator reference](https://www.mongodb.com/docs/manual/reference/mql/query-predicates/)
-
-**1. Comparison operators**
-
-```js
-// Age between 18 and 30, inclusive.
-db.users.find({ age: { $gte: 18, $lte: 30 } });
-
-// Role matches either value.
-db.users.find({ role: { $in: ['admin', 'editor'] } });
-```
-
-`$gt` means greater than; `$gte` includes equality. `$in` matches any listed value, while `$nin` excludes listed values and can also match missing fields. [Comparison operators](https://www.mongodb.com/docs/manual/reference/mql/query-predicates/comparison/)
-
-**2. Logical operators**
-
-```js
-// Active users who are either admins or editors.
-db.users.find({
-  active: true,
-  $or: [
-    { role: 'admin' },
-    { role: 'editor' },
-  ],
-});
-```
-
-Conditions on different fields are implicitly combined with AND. `$not` negates a field condition; `$nor` matches documents satisfying none of its clauses.
-
-**3. Field existence**
-
-```js
-db.users.find({ phone: { $exists: true } });
-```
-
-This includes documents where `phone` exists but is `null`. `$exists` checks presence, not whether the value is meaningful. [Existence operator](https://www.mongodb.com/docs/manual/reference/operator/query/exists/)
-
-**4. Array operators**
-
-```js
-// Contains both skills.
-db.users.find({
-  skills: { $all: ['Node.js', 'MongoDB'] },
-});
-
-// Contains exactly three elements.
-db.users.find({ skills: { $size: 3 } });
-
-// One order must satisfy both conditions.
-db.users.find({
-  orders: {
-    $elemMatch: {
-      status: 'paid',
-      total: { $gt: 1000 },
-    },
-  },
-});
-```
-
-**`$elemMatch` ensures the same array element satisfies every condition.** Separate dotted-field conditions can be satisfied by different array elements. [Array matching documentation](https://www.mongodb.com/docs/manual/reference/operator/query/elemmatch/)
-
-**5. Expressions**
-
-```js
-// Compare two fields in the same document.
-db.products.find({
-  $expr: { $gt: ['$salePrice', '$costPrice'] },
-});
-```
-
-`$expr` allows aggregation expressions inside a query filter. [Expression documentation](https://www.mongodb.com/docs/manual/reference/operator/query/expr/)
-
-In the Node.js driver, the same filter is passed to the collection:
-
-```js
-const users = await db.collection('users')
-  .find({ active: true, age: { $gte: 18 } })
-  .toArray();
-```
-
-Query operators determine **which documents match**. Update operators such as `$set` and `$inc` determine **how matching documents change**.
-
-<br>
-
-> ### Compare Query Operators in SQL & MongoDB?
-
-**SQL uses expressions in a `WHERE` clause; MongoDB uses a filter document with operators such as `$gt`, `$in`, and `$or`.** Most common conditions have similar counterparts, but their handling of nulls, missing fields, and arrays differs.
-
-For scalar fields, the common mappings are:
-
-| Condition | SQL `WHERE` expression | MongoDB filter |
-|---|---|---|
-| Equal | `age = 25` | `{ age: { $eq: 25 } }` or `{ age: 25 }` |
-| Not equal | `age <> 25` | `{ age: { $ne: 25 } }` |
-| Greater than | `age > 25` | `{ age: { $gt: 25 } }` |
-| Greater than or equal | `age >= 25` | `{ age: { $gte: 25 } }` |
-| Less than | `age < 25` | `{ age: { $lt: 25 } }` |
-| Less than or equal | `age <= 25` | `{ age: { $lte: 25 } }` |
-| In a list | `age IN (20, 25, 30)` | `{ age: { $in: [20, 25, 30] } }` |
-| Not in a list | `age NOT IN (20, 25)` | `{ age: { $nin: [20, 25] } }` |
-| Inclusive range | `age BETWEEN 18 AND 30` | `{ age: { $gte: 18, $lte: 30 } }` |
-| AND | `age >= 18 AND active = TRUE` | `{ age: { $gte: 18 }, active: true }` |
-| OR | `age < 18 OR active = FALSE` | `{ $or: [{ age: { $lt: 18 } }, { active: false }] }` |
-| NOT | `NOT (age >= 18)` | `{ age: { $not: { $gte: 18 } } }` |
-| Starts with | `name LIKE 'A%'` | `{ name: { $regex: '^A' } }` |
-
-<br>
-
-**Note:** The pattern example assumes compatible case sensitivity; SQL `LIKE` and MongoDB regular expressions use different pattern syntax. [MongoDB SQL mapping](https://www.mongodb.com/docs/manual/reference/sql-comparison/), [comparison operators](https://www.mongodb.com/docs/manual/reference/mql/query-predicates/comparison/)
-
-<br>
-
-For example, these queries express the same condition when the fields have the expected scalar types:
-
-```sql
-SELECT *
-FROM users
-WHERE age >= 18
-  AND role IN ('admin', 'editor');
-```
-
-```js
-db.users.find({
-  age: { $gte: 18 },
-  role: { $in: ['admin', 'editor'] },
-});
-```
-
-**The important differences are:**
-
-- **NULL and missing fields:** SQL distinguishes null values using `IS NULL`. MongoDB distinguishes both null and absent fields:
-
-  ```js
-  { email: null }                  // Null OR missing
-  { email: { $type: 'null' } }     // Explicit null, assuming a scalar field
-  { email: { $exists: false } }    // Missing
-  { email: { $ne: null } }         // Present and non-null
-  ```
-
-  [MongoDB null handling](https://www.mongodb.com/docs/manual/tutorial/query-for-null-fields/)
-
-<br>
-
-> ### What is projection in MongoDB? How to implement it?
-
-**Projection in MongoDB controls which fields are returned by a query.** The filter selects **which documents** match; the projection selects **which fields** appear in those documents. It does not modify the stored data.
-
-It is similar to selecting specific columns in SQL:
-
-```sql
-SELECT name, email FROM users WHERE active = TRUE;
-```
-
-
-<br>
-
-### How do you perform sorting in ascending & descending order in MongoDB?
-
-Use MongoDB’s **`.sort()`** method with:
-
-- **`1`** for ascending order.
-- **`-1`** for descending order.
-
-**MongoDB shell:**
-
-```js
-// Sort by age: youngest first.
-db.users.find().sort({ age: 1 });
-
-// Sort by age: oldest first.
-db.users.find().sort({ age: -1 });
-```
-
-**Sorting by multiple fields:**
-
-```js
-// Age ascending, then name descending for users with the same age.
-db.users.find().sort({ age: 1, name: -1 });
-```
-
-Fields are prioritized in the order specified.
-
-**Node.js MongoDB driver:**
-
-```js
-const users = await db.collection('users')
-  .find({ active: true })
-  .sort({ age: -1, _id: 1 })
-  .limit(10)
-  .toArray();
-```
-
-<br>
-
-### Relationship in mongoose
-
-**In Mongoose, relationships between collections are usually defined using document IDs and the `ref` option.** You retrieve the referenced documents using **`populate()`**.
-
-The main relationship patterns are:
-
-| Relationship | Example | Typical implementation |
-|---|---|---|
-| One-to-one | User → Profile | A reference with a unique index |
-| One-to-many | User → Posts | Store the user reference in each post |
-| Many-to-many | Students ↔ Courses | Arrays of references or a separate enrollment collection |
-
-**1. Define a one-to-many relationship**
-
-One user can write many posts:
-
-```js
-const mongoose = require('mongoose');
-const { Schema } = mongoose;
-
-const userSchema = new Schema({
-  name: { type: String, required: true },
-});
-
-const postSchema = new Schema({
-  title: { type: String, required: true },
-  author: {
-    type: Schema.Types.ObjectId,
-    ref: 'User',
-    required: true,
-    index: true,
-  },
-});
-
-const User = mongoose.model('User', userSchema);
-const Post = mongoose.model('Post', postSchema);
-```
-
-`ref: 'User'` refers to the **registered model name**, not the collection name.
-
-After connecting to MongoDB, save the referenced user’s ID:
-
-```js
-const user = await User.create({ name: 'Asha' });
-
-await Post.create({
-  title: 'Understanding Node.js',
-  author: user._id,
-});
-```
-
-Retrieve posts with author details:
-
-```js
-const posts = await Post.find({ author: user._id })
-  .populate('author', 'name');
-```
-
-`populate()` replaces the returned `author` ID with the referenced user document. It generally performs additional queries; it does not rewrite the stored reference. [Mongoose population](https://mongoosejs.com/docs/populate.html)
-
-**2. Define a one-to-one relationship**
-
-Store a user reference in a profile, with a unique index:
-
-```js
-const profileSchema = new Schema({
-  user: {
-    type: Schema.Types.ObjectId,
-    ref: 'User',
-    required: true,
-    unique: true,
-  },
-  bio: String,
-});
-
-const Profile = mongoose.model('Profile', profileSchema);
-```
-
-Once the unique index exists, a user can have **at most one profile**. This does not require every user to have a profile. `unique` declares an index rather than a Mongoose validator. [Validation documentation](https://mongoosejs.com/docs/validation.html)
-
-**3. Define a many-to-many relationship**
-
-For students and courses, a separate enrollment collection supports growing relationships and extra information:
-
-```js
-const enrollmentSchema = new Schema({
-  student: { type: Schema.Types.ObjectId, ref: 'Student' },
-  course: { type: Schema.Types.ObjectId, ref: 'Course' },
-  enrolledAt: { type: Date, default: Date.now },
-});
-
-enrollmentSchema.index(
-  { student: 1, course: 1 },
-  { unique: true }
-);
-```
-
-Register the `Student`, `Course`, and enrollment models before using population.
-
-<br>
-
-### How to define relationships between collections using Mongoose?
-
-**In Mongoose, relationships between collections are usually defined using document IDs and the `ref` option.** You retrieve the referenced documents using **`populate()`**.
-
-The main relationship patterns are:
-
-| Relationship | Example | Typical implementation |
-|---|---|---|
-| One-to-one | User → Profile | A reference with a unique index |
-| One-to-many | User → Posts | Store the user reference in each post |
-| Many-to-many | Students ↔ Courses | Arrays of references or a separate enrollment collection |
-
-**1. Define a one-to-many relationship**
-
-One user can write many posts:
-
-```js
-const mongoose = require('mongoose');
-const { Schema } = mongoose;
-
-const userSchema = new Schema({
-  name: { type: String, required: true },
-});
-
-const postSchema = new Schema({
-  title: { type: String, required: true },
-  author: {
-    type: Schema.Types.ObjectId,
-    ref: 'User',
-    required: true,
-    index: true,
-  },
-});
-
-const User = mongoose.model('User', userSchema);
-const Post = mongoose.model('Post', postSchema);
-```
-
-`ref: 'User'` refers to the **registered model name**, not the collection name.
-
-After connecting to MongoDB, save the referenced user’s ID:
-
-```js
-const user = await User.create({ name: 'Asha' });
-
-await Post.create({
-  title: 'Understanding Node.js',
-  author: user._id,
-});
-```
-
-Retrieve posts with author details:
-
-```js
-const posts = await Post.find({ author: user._id })
-  .populate('author', 'name');
-```
-
-`populate()` replaces the returned `author` ID with the referenced user document. It generally performs additional queries; it does not rewrite the stored reference. [Mongoose population](https://mongoosejs.com/docs/populate.html)
-
-**2. Define a one-to-one relationship**
-
-Store a user reference in a profile, with a unique index:
-
-```js
-const profileSchema = new Schema({
-  user: {
-    type: Schema.Types.ObjectId,
-    ref: 'User',
-    required: true,
-    unique: true,
-  },
-  bio: String,
-});
-
-const Profile = mongoose.model('Profile', profileSchema);
-```
-
-Once the unique index exists, a user can have **at most one profile**. This does not require every user to have a profile. `unique` declares an index rather than a Mongoose validator. [Validation documentation](https://mongoosejs.com/docs/validation.html)
-
-**3. Define a many-to-many relationship**
-
-For students and courses, a separate enrollment collection supports growing relationships and extra information:
-
-```js
-const enrollmentSchema = new Schema({
-  student: { type: Schema.Types.ObjectId, ref: 'Student' },
-  course: { type: Schema.Types.ObjectId, ref: 'Course' },
-  enrolledAt: { type: Date, default: Date.now },
-});
-
-enrollmentSchema.index(
-  { student: 1, course: 1 },
-  { unique: true }
-);
-```
-
-Register the `Student`, `Course`, and enrollment models before using population.
-
-**When should you embed instead?**
-
-Embed small, bounded data that belongs to its parent and is commonly read together, such as a user’s address. Embedded subdocuments live inside the parent document; references point to separate documents. [Mongoose subdocuments](https://mongoosejs.com/docs/subdocs.html)
-
-**A crucial distinction:** `ref` does not enforce foreign-key integrity or cascade deletes. Your application must handle missing references, authorization, and deletion rules.
-
-
-<br>
-
-### How Mongoose provide middleware support? What are Pre & Post Hooks?
-
-**Mongoose provides middleware through schema-level functions called hooks.** They run before or after supported document, query, model, or aggregation operations.
-
-| Hook | When it runs | Common uses |
-|---|---|---|
-| **Pre hook** | Before the operation | Transform data, perform checks, prepare values |
-| **Post hook** | After successful completion | Logging, metrics, follow-up processing |
-
-Register them using `schema.pre()` and `schema.post()`:
-
-```js
-const mongoose = require('mongoose');
-
-const userSchema = new mongoose.Schema({
-  name: String,
-  lastSavedAt: Date,
-});
-
-// Document middleware: `this` is the document.
-userSchema.pre('save', function () {
-  this.lastSavedAt = new Date();
-});
-
-userSchema.post('save', function (doc) {
-  console.log('User saved:', doc._id);
-});
-
-// Register hooks before compiling the model.
-const User = mongoose.model('User', userSchema);
-
-// After connecting to MongoDB:
-await User.create({ name: 'Asha' });
-```
-
-The sequence is: **pre-save hook → database save → post-save hook**.
-
-Mongoose supports four middleware types:
-
-- **Document:** `this` is the document, such as in `save` hooks.
-- **Query:** `this` is the query, such as in `findOneAndUpdate` hooks.
-- **Model:** `this` is the model, such as in `insertMany` hooks.
-- **Aggregate:** `this` is the aggregation object.
-
-**Important details:**
-
-- Use regular functions when accessing `this`.
-- Hooks can be `async`; Mongoose awaits their promises.
-- Throwing in a pre hook prevents the operation.
-- `create()` triggers save hooks; `updateOne()` and `findOneAndUpdate()` do **not**.
-- Validation normally runs before custom pre-save hooks.
-- A post-hook failure does not automatically undo a completed database write.
-
-[Mongoose middleware documentation](https://mongoosejs.com/docs/middleware.html)
-
-<br>
-
-> ### Sharding, Connection Pooling & Query Optimization – Database Interview Preparation
-
-
-### 1. Database Sharding
+> ### Database Sharding
 
 Sharding is a database scaling technique in which we divide a large database into smaller databases (shards) and distribute them across multiple servers.
 
@@ -6067,53 +5250,6 @@ Disadvantages:
 - It needs high availability and caching.
 
 </details>
-
-<br>
-
-> ### Avoid N+1 query problems
-
-This is a very important backend interview question.
-
-Suppose you have an API that fetches 100 users and then fetches orders for each user.
-
-Bad implementation:
-
-```js
-const users = await getUsers();
-
-for (const user of users) {
-  user.orders = await getOrders(user.id);
-}
-```
-
-This executes:
-
-- 1 query to get users.
-- 100 queries to get orders.
-
-Total = 101 queries.
-
-Better approach:
-
-```js
-const users = await getUsers();
-
-const userIds = users.map(user => user.id);
-
-const orders = await getOrdersByUserIds(userIds);
-```
-
-SQL:
-
-```sql
-SELECT *
-FROM orders
-WHERE user_id IN (1, 2, 3, 4, 5);
-```
-
-Now you have significantly reduced the number of database round trips.
-
-For larger datasets, use batching and pagination rather than an enormous `IN` clause.
 
 <br>
 
@@ -6302,48 +5438,6 @@ A traditional single-node relational database is sometimes used as an approximat
 | DynamoDB         | Configurable consistency; availability and consistency behavior depends on operation and configuration |
 
 Important: These classifications are simplified. Actual behavior depends on configuration, replication, consistency levels, and failure conditions.
-
-<br>
-
-> ### CAP Theorem in a Node.js application
-
-Imagine you are building a food delivery application.
-
-Your architecture:
-
-```
-          Node.js API
-               |
-        Load Balancer
-          /       \
-      Server A   Server B
-          \       /
-         Database
-```
-
-Suppose Server A and Server B are in different regions.
-
-A network partition occurs between them.
-
-Now you have two choices:
-
-**Option 1: CP approach**
-
-- Stop processing certain operations.
-- Wait until consistency can be guaranteed.
-- Avoid accepting conflicting updates.
-
-**Option 2: AP approach**
-
-- Continue processing requests.
-- Allow temporary data differences.
-- Synchronize data after connectivity is restored.
-
-The right choice depends on business requirements.
-
-**For example:**
-- Payment processing: prioritize strong consistency.
-- Likes and social media feeds: temporary inconsistency may be acceptable.
 
 <br>
 

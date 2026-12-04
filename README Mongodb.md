@@ -4198,3 +4198,486 @@ Individual find and aggregate commands can override the allowDiskUseByDefault pa
 - Using { allowDiskUse: true } to allow writing temporary files out to disk when allowDiskUseByDefault is set to false
 
 - Using { allowDiskUse: false } to prohibit writing temporary files out to disk when allowDiskUseByDefault is set to true
+
+
+### What are Query Operators in MongoDB?
+
+**Query operators in MongoDB define conditions used to select matching documents.** They usually start with `$` and appear in filters for operations such as `find()`, `findOne()`, `updateOne()`, and `deleteMany()`.
+
+For example:
+
+```js
+// Find users aged 18 or older.
+db.users.find({ age: { $gte: 18 } });
+```
+
+The main groups are:
+
+| Group | Common operators | Purpose |
+|---|---|---|
+| Comparison | `$eq`, `$ne`, `$gt`, `$gte`, `$lt`, `$lte`, `$in`, `$nin` | Compare field values |
+| Logical | `$and`, `$or`, `$not`, `$nor` | Combine or negate conditions |
+| Element / data type | `$exists`, `$type` | Check field presence or type |
+| Array | `$all`, `$elemMatch`, `$size` | Match array contents or length |
+| Evaluation / expressions | `$regex`, `$expr`, `$mod` | Match patterns or evaluate expressions |
+| Geospatial | `$near`, `$geoWithin`, `$geoIntersects` | Query geographic data |
+
+MongoDB also provides bitwise query operators. [Query operator reference](https://www.mongodb.com/docs/manual/reference/mql/query-predicates/)
+
+**1. Comparison operators**
+
+```js
+// Age between 18 and 30, inclusive.
+db.users.find({ age: { $gte: 18, $lte: 30 } });
+
+// Role matches either value.
+db.users.find({ role: { $in: ['admin', 'editor'] } });
+```
+
+`$gt` means greater than; `$gte` includes equality. `$in` matches any listed value, while `$nin` excludes listed values and can also match missing fields. [Comparison operators](https://www.mongodb.com/docs/manual/reference/mql/query-predicates/comparison/)
+
+**2. Logical operators**
+
+```js
+// Active users who are either admins or editors.
+db.users.find({
+  active: true,
+  $or: [
+    { role: 'admin' },
+    { role: 'editor' },
+  ],
+});
+```
+
+Conditions on different fields are implicitly combined with AND. `$not` negates a field condition; `$nor` matches documents satisfying none of its clauses.
+
+**3. Field existence**
+
+```js
+db.users.find({ phone: { $exists: true } });
+```
+
+This includes documents where `phone` exists but is `null`. `$exists` checks presence, not whether the value is meaningful. [Existence operator](https://www.mongodb.com/docs/manual/reference/operator/query/exists/)
+
+**4. Array operators**
+
+```js
+// Contains both skills.
+db.users.find({
+  skills: { $all: ['Node.js', 'MongoDB'] },
+});
+
+// Contains exactly three elements.
+db.users.find({ skills: { $size: 3 } });
+
+// One order must satisfy both conditions.
+db.users.find({
+  orders: {
+    $elemMatch: {
+      status: 'paid',
+      total: { $gt: 1000 },
+    },
+  },
+});
+```
+
+**`$elemMatch` ensures the same array element satisfies every condition.** Separate dotted-field conditions can be satisfied by different array elements. [Array matching documentation](https://www.mongodb.com/docs/manual/reference/operator/query/elemmatch/)
+
+**5. Expressions**
+
+```js
+// Compare two fields in the same document.
+db.products.find({
+  $expr: { $gt: ['$salePrice', '$costPrice'] },
+});
+```
+
+`$expr` allows aggregation expressions inside a query filter. [Expression documentation](https://www.mongodb.com/docs/manual/reference/operator/query/expr/)
+
+In the Node.js driver, the same filter is passed to the collection:
+
+```js
+const users = await db.collection('users')
+  .find({ active: true, age: { $gte: 18 } })
+  .toArray();
+```
+
+Query operators determine **which documents match**. Update operators such as `$set` and `$inc` determine **how matching documents change**.
+
+<br>
+
+> ### Compare Query Operators in SQL & MongoDB?
+
+**SQL uses expressions in a `WHERE` clause; MongoDB uses a filter document with operators such as `$gt`, `$in`, and `$or`.** Most common conditions have similar counterparts, but their handling of nulls, missing fields, and arrays differs.
+
+For scalar fields, the common mappings are:
+
+| Condition | SQL `WHERE` expression | MongoDB filter |
+|---|---|---|
+| Equal | `age = 25` | `{ age: { $eq: 25 } }` or `{ age: 25 }` |
+| Not equal | `age <> 25` | `{ age: { $ne: 25 } }` |
+| Greater than | `age > 25` | `{ age: { $gt: 25 } }` |
+| Greater than or equal | `age >= 25` | `{ age: { $gte: 25 } }` |
+| Less than | `age < 25` | `{ age: { $lt: 25 } }` |
+| Less than or equal | `age <= 25` | `{ age: { $lte: 25 } }` |
+| In a list | `age IN (20, 25, 30)` | `{ age: { $in: [20, 25, 30] } }` |
+| Not in a list | `age NOT IN (20, 25)` | `{ age: { $nin: [20, 25] } }` |
+| Inclusive range | `age BETWEEN 18 AND 30` | `{ age: { $gte: 18, $lte: 30 } }` |
+| AND | `age >= 18 AND active = TRUE` | `{ age: { $gte: 18 }, active: true }` |
+| OR | `age < 18 OR active = FALSE` | `{ $or: [{ age: { $lt: 18 } }, { active: false }] }` |
+| NOT | `NOT (age >= 18)` | `{ age: { $not: { $gte: 18 } } }` |
+| Starts with | `name LIKE 'A%'` | `{ name: { $regex: '^A' } }` |
+
+<br>
+
+**Note:** The pattern example assumes compatible case sensitivity; SQL `LIKE` and MongoDB regular expressions use different pattern syntax. [MongoDB SQL mapping](https://www.mongodb.com/docs/manual/reference/sql-comparison/), [comparison operators](https://www.mongodb.com/docs/manual/reference/mql/query-predicates/comparison/)
+
+<br>
+
+For example, these queries express the same condition when the fields have the expected scalar types:
+
+```sql
+SELECT *
+FROM users
+WHERE age >= 18
+  AND role IN ('admin', 'editor');
+```
+
+```js
+db.users.find({
+  age: { $gte: 18 },
+  role: { $in: ['admin', 'editor'] },
+});
+```
+
+**The important differences are:**
+
+- **NULL and missing fields:** SQL distinguishes null values using `IS NULL`. MongoDB distinguishes both null and absent fields:
+
+  ```js
+  { email: null }                  // Null OR missing
+  { email: { $type: 'null' } }     // Explicit null, assuming a scalar field
+  { email: { $exists: false } }    // Missing
+  { email: { $ne: null } }         // Present and non-null
+  ```
+
+  [MongoDB null handling](https://www.mongodb.com/docs/manual/tutorial/query-for-null-fields/)
+
+<br>
+
+> ### What is projection in MongoDB? How to implement it?
+
+**Projection in MongoDB controls which fields are returned by a query.** The filter selects **which documents** match; the projection selects **which fields** appear in those documents. It does not modify the stored data.
+
+It is similar to selecting specific columns in SQL:
+
+```sql
+SELECT name, email FROM users WHERE active = TRUE;
+```
+
+
+<br>
+
+### How do you perform sorting in ascending & descending order in MongoDB?
+
+Use MongoDB’s **`.sort()`** method with:
+
+- **`1`** for ascending order.
+- **`-1`** for descending order.
+
+**MongoDB shell:**
+
+```js
+// Sort by age: youngest first.
+db.users.find().sort({ age: 1 });
+
+// Sort by age: oldest first.
+db.users.find().sort({ age: -1 });
+```
+
+**Sorting by multiple fields:**
+
+```js
+// Age ascending, then name descending for users with the same age.
+db.users.find().sort({ age: 1, name: -1 });
+```
+
+Fields are prioritized in the order specified.
+
+**Node.js MongoDB driver:**
+
+```js
+const users = await db.collection('users')
+  .find({ active: true })
+  .sort({ age: -1, _id: 1 })
+  .limit(10)
+  .toArray();
+```
+
+<br>
+
+### Relationship in mongoose
+
+**In Mongoose, relationships between collections are usually defined using document IDs and the `ref` option.** You retrieve the referenced documents using **`populate()`**.
+
+The main relationship patterns are:
+
+| Relationship | Example | Typical implementation |
+|---|---|---|
+| One-to-one | User → Profile | A reference with a unique index |
+| One-to-many | User → Posts | Store the user reference in each post |
+| Many-to-many | Students ↔ Courses | Arrays of references or a separate enrollment collection |
+
+**1. Define a one-to-many relationship**
+
+One user can write many posts:
+
+```js
+const mongoose = require('mongoose');
+const { Schema } = mongoose;
+
+const userSchema = new Schema({
+  name: { type: String, required: true },
+});
+
+const postSchema = new Schema({
+  title: { type: String, required: true },
+  author: {
+    type: Schema.Types.ObjectId,
+    ref: 'User',
+    required: true,
+    index: true,
+  },
+});
+
+const User = mongoose.model('User', userSchema);
+const Post = mongoose.model('Post', postSchema);
+```
+
+`ref: 'User'` refers to the **registered model name**, not the collection name.
+
+After connecting to MongoDB, save the referenced user’s ID:
+
+```js
+const user = await User.create({ name: 'Asha' });
+
+await Post.create({
+  title: 'Understanding Node.js',
+  author: user._id,
+});
+```
+
+Retrieve posts with author details:
+
+```js
+const posts = await Post.find({ author: user._id })
+  .populate('author', 'name');
+```
+
+`populate()` replaces the returned `author` ID with the referenced user document. It generally performs additional queries; it does not rewrite the stored reference. [Mongoose population](https://mongoosejs.com/docs/populate.html)
+
+**2. Define a one-to-one relationship**
+
+Store a user reference in a profile, with a unique index:
+
+```js
+const profileSchema = new Schema({
+  user: {
+    type: Schema.Types.ObjectId,
+    ref: 'User',
+    required: true,
+    unique: true,
+  },
+  bio: String,
+});
+
+const Profile = mongoose.model('Profile', profileSchema);
+```
+
+Once the unique index exists, a user can have **at most one profile**. This does not require every user to have a profile. `unique` declares an index rather than a Mongoose validator. [Validation documentation](https://mongoosejs.com/docs/validation.html)
+
+**3. Define a many-to-many relationship**
+
+For students and courses, a separate enrollment collection supports growing relationships and extra information:
+
+```js
+const enrollmentSchema = new Schema({
+  student: { type: Schema.Types.ObjectId, ref: 'Student' },
+  course: { type: Schema.Types.ObjectId, ref: 'Course' },
+  enrolledAt: { type: Date, default: Date.now },
+});
+
+enrollmentSchema.index(
+  { student: 1, course: 1 },
+  { unique: true }
+);
+```
+
+Register the `Student`, `Course`, and enrollment models before using population.
+
+<br>
+
+### How to define relationships between collections using Mongoose?
+
+**In Mongoose, relationships between collections are usually defined using document IDs and the `ref` option.** You retrieve the referenced documents using **`populate()`**.
+
+The main relationship patterns are:
+
+| Relationship | Example | Typical implementation |
+|---|---|---|
+| One-to-one | User → Profile | A reference with a unique index |
+| One-to-many | User → Posts | Store the user reference in each post |
+| Many-to-many | Students ↔ Courses | Arrays of references or a separate enrollment collection |
+
+**1. Define a one-to-many relationship**
+
+One user can write many posts:
+
+```js
+const mongoose = require('mongoose');
+const { Schema } = mongoose;
+
+const userSchema = new Schema({
+  name: { type: String, required: true },
+});
+
+const postSchema = new Schema({
+  title: { type: String, required: true },
+  author: {
+    type: Schema.Types.ObjectId,
+    ref: 'User',
+    required: true,
+    index: true,
+  },
+});
+
+const User = mongoose.model('User', userSchema);
+const Post = mongoose.model('Post', postSchema);
+```
+
+`ref: 'User'` refers to the **registered model name**, not the collection name.
+
+After connecting to MongoDB, save the referenced user’s ID:
+
+```js
+const user = await User.create({ name: 'Asha' });
+
+await Post.create({
+  title: 'Understanding Node.js',
+  author: user._id,
+});
+```
+
+Retrieve posts with author details:
+
+```js
+const posts = await Post.find({ author: user._id })
+  .populate('author', 'name');
+```
+
+`populate()` replaces the returned `author` ID with the referenced user document. It generally performs additional queries; it does not rewrite the stored reference. [Mongoose population](https://mongoosejs.com/docs/populate.html)
+
+**2. Define a one-to-one relationship**
+
+Store a user reference in a profile, with a unique index:
+
+```js
+const profileSchema = new Schema({
+  user: {
+    type: Schema.Types.ObjectId,
+    ref: 'User',
+    required: true,
+    unique: true,
+  },
+  bio: String,
+});
+
+const Profile = mongoose.model('Profile', profileSchema);
+```
+
+Once the unique index exists, a user can have **at most one profile**. This does not require every user to have a profile. `unique` declares an index rather than a Mongoose validator. [Validation documentation](https://mongoosejs.com/docs/validation.html)
+
+**3. Define a many-to-many relationship**
+
+For students and courses, a separate enrollment collection supports growing relationships and extra information:
+
+```js
+const enrollmentSchema = new Schema({
+  student: { type: Schema.Types.ObjectId, ref: 'Student' },
+  course: { type: Schema.Types.ObjectId, ref: 'Course' },
+  enrolledAt: { type: Date, default: Date.now },
+});
+
+enrollmentSchema.index(
+  { student: 1, course: 1 },
+  { unique: true }
+);
+```
+
+Register the `Student`, `Course`, and enrollment models before using population.
+
+**When should you embed instead?**
+
+Embed small, bounded data that belongs to its parent and is commonly read together, such as a user’s address. Embedded subdocuments live inside the parent document; references point to separate documents. [Mongoose subdocuments](https://mongoosejs.com/docs/subdocs.html)
+
+**A crucial distinction:** `ref` does not enforce foreign-key integrity or cascade deletes. Your application must handle missing references, authorization, and deletion rules.
+
+
+<br>
+
+### How Mongoose provide middleware support? What are Pre & Post Hooks?
+
+**Mongoose provides middleware through schema-level functions called hooks.** They run before or after supported document, query, model, or aggregation operations.
+
+| Hook | When it runs | Common uses |
+|---|---|---|
+| **Pre hook** | Before the operation | Transform data, perform checks, prepare values |
+| **Post hook** | After successful completion | Logging, metrics, follow-up processing |
+
+Register them using `schema.pre()` and `schema.post()`:
+
+```js
+const mongoose = require('mongoose');
+
+const userSchema = new mongoose.Schema({
+  name: String,
+  lastSavedAt: Date,
+});
+
+// Document middleware: `this` is the document.
+userSchema.pre('save', function () {
+  this.lastSavedAt = new Date();
+});
+
+userSchema.post('save', function (doc) {
+  console.log('User saved:', doc._id);
+});
+
+// Register hooks before compiling the model.
+const User = mongoose.model('User', userSchema);
+
+// After connecting to MongoDB:
+await User.create({ name: 'Asha' });
+```
+
+The sequence is: **pre-save hook → database save → post-save hook**.
+
+Mongoose supports four middleware types:
+
+- **Document:** `this` is the document, such as in `save` hooks.
+- **Query:** `this` is the query, such as in `findOneAndUpdate` hooks.
+- **Model:** `this` is the model, such as in `insertMany` hooks.
+- **Aggregate:** `this` is the aggregation object.
+
+**Important details:**
+
+- Use regular functions when accessing `this`.
+- Hooks can be `async`; Mongoose awaits their promises.
+- Throwing in a pre hook prevents the operation.
+- `create()` triggers save hooks; `updateOne()` and `findOneAndUpdate()` do **not**.
+- Validation normally runs before custom pre-save hooks.
+- A post-hook failure does not automatically undo a completed database write.
+
+[Mongoose middleware documentation](https://mongoosejs.com/docs/middleware.html)
+
+<br>

@@ -8,6 +8,8 @@ JavaScript can start a time-consuming task, continue executing other code, and c
 
 **Fire and forget thing**
 
+The `Event Loop` is `responsible` for `coordinating asynchronous operations` and `executing their callbacks` on the main JavaScript thread.
+
 <br>
 
 ### How objects are stored in memoery 

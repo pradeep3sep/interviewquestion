@@ -107,16 +107,13 @@ Based on the technologies we've discussed and the code you've shared:
 <br>
 
 - Node js
-- mongodb
 - SQL
 - mongodb
 - Redis
 
-
 <br>
 - System Design BE
 - Docker
-
 
 <br>
 - Vue 
@@ -136,14 +133,119 @@ Based on the technologies we've discussed and the code you've shared:
 - When will you choose NoSQL - 3
 - SOLID Principle
 - Starting server
+- Main Features of Node.js- 5
+- Core Modules - 7 and its few function
+- EventEmitter in Node.js
+- Node.js Cluster or Worker Processes
+- Event loop, its diagram
+    - Timer - Callback of setTimeout, setInterval added to callback queue
+    - Poll - I/O callbacks
+    - Check - callbacks scheduled by the setImmediate
+    - Close - callbacks associated with closing operations, such as socket closures
 
+    each process.nextTick() and Promises
+- Thread pool working
+- Is node js single thread or multi thread
+- How to handle CPU-intensive tasks
+- what is Worker Thread or child thread
+- Fields we see in monitering node js
+- Prevent memory leaks in node - 4
+- security best practices for Node.js - OWSAP - 7
+- what is node js streams, and backpressure
+- handle errors in Node.js - 4
+- How do you optimize Node.js performance
+    - Cluster
+    - Caching
+    - Compression
+    - Database query - (n+1)
+    - Streams
+    - Connection pooling
+    - promise.all
+    - modify the regex
+    - worker thread
+    - rate limiting
+- Api versioning
+- use of app.use(), app.get(), router.get()
+- Error-Handling Middleware structure
+- Top 5 REST Guideline
+- Folder Structure of a REST API Project in Node.js
+- Mongoose -ODM
+- CAP theorem
 
+--------------SQL------------
+- create table and add data in it
+- difference between RANK(), DENSE_RANK(), and ROW_NUMBER() and its query
+- Filtering data (WHERE) - =><=, !=, AND, OR, IN
+- Sorting
+- Diff UNIQUE & DISTINCT 
+- while updating what to keep in mind
+- for adding string
+- INT, VARCHAR(), PRIMARY KEY, AUTO_INCREMENT
+- function - COUNT, SUM, AVG, MIN(), MAX() - Remeber GROUP BY use kra ya nhi ishme to
+- WHERE and HAVING in GROUP BY 
+- Transactions and AutoCommit
+- Foreign Keys
+    - in which table we add the it
+    - syntex (2 thing)
+- JOIN - Diff btw INNER JOIN, LEFT JOIN, RIGHT JOIN and syntex
 
+```sql
+SELECT users.name, addresses.city
+FROM users
+INNER JOIN addresses
+ON users.id = addresses.user_id;
+```
 
+- MySQL Indexes
+    - key whose index is created automaically - 3
+    - cost of indexing - 2
+    - concept of single and multi column index, tricky working in multi column index
+- Subqueries in MySQL
+    - can be used  - 3 places
+    ```sql
+    SELECT id, name, salary
+    FROM users
+    WHERE salary > (
+        SELECT AVG(salary) FROM users
+    );
+    ```
 
+--------------MOngoDB------------
+-  insertOne, insertMany (data,options) along with ordered: false 
+- updateMany, updateOne(filter, data, options) - set , unset functionality, upsert
+- find, projection
 
-
-
+--------------System Design BE------------
+- S3 upload - from node, pre-signed url with key
+- EC2 Auto Scaling Group (ASG)
+- configure auto scaling
+    - Launch Template
+    - Auto Scaling Group
+    - Scaling Policy
+- difference between Target Tracking and Step Scaling
+- Application Load Balancer (ALB)
+    - Target Group
+    - Health Checks api call
+- Real-world architecture of ASG and ALB
+-  load balancing algorithms
+    - Round robin
+    - Least connection
+- Public subnet and private subnet
+- SQS, before and after SQS, diagram part name, visibility, DLQ
+- SNS, pub-sub,
+- Combined diagram using the SNS, SQS
+- 10,000 request
+    - Load Balancer
+    - Horizontal scaling
+    - Redis caching
+    - Database optimization
+    - Rate limiting
+    - SNS, SQS
+-Strucure of JWT and inside each
+- Various http response code
+- api is start giving the timeout - 5
+- 20 lakh (2 million) records in your database - 4
+- 10,000 concurrent database connections - 5
 
 --------------Next js------------
 
@@ -237,6 +339,9 @@ onKeyDown	KeyboardEvent
 ChangeEvent<HTMLInputElement>
 
 ———react———
+- Micorfroentend code
+- useForward
+- redux persisst, localstorage and external package
 - limitations of useRef - (4)
 - Custom hook for debounce, api calling pratice, some data, custom fetch
 - Other than useeffect, is there any other lifecycle method

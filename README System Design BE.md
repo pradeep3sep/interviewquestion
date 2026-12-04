@@ -189,7 +189,7 @@ This allows the user to access the file temporarily without making the entire bu
 
 <br>
 
-> ### How to upload file on S#
+> ### How to upload file on S3
 
 There are two common ways to upload files to S3:
 
@@ -625,7 +625,9 @@ Now the browser loads the image directly from S3.
 
 </details>
 
-> ### Why do we need two backend APIs?**
+<br>
+
+> ### Why do we need two backend APIs?
 
 You might wonder why we need:
 
@@ -1033,7 +1035,7 @@ This is particularly useful when working with microservices.
 
 <br>
 
-> ### How to configure ALB in AWS practically**
+> ### How to configure ALB in AWS practically
 
 **Step 1: Launch EC2 instances**
 
@@ -1636,6 +1638,45 @@ Use SNS when:
 <br>
 <br>
 
+
+```
+                    ┌──────────────────────┐
+                    │     Order Service    │
+                    │   (Node.js Backend)  │
+                    └──────────┬───────────┘
+                               │
+                               │ Publish ORDER_PLACED
+                               ▼
+                    ┌──────────────────────┐
+                    │       AWS SNS        │
+                    │   Order Events Topic │
+                    └──────────┬───────────┘
+                               │
+                  ┌────────────┼────────────┐
+                  │            │            │
+                  ▼            ▼            ▼
+          ┌────────────┐ ┌────────────┐ ┌────────────┐
+          │  Email SQS │ │ Invoice SQS│ │Warehouse SQS│
+          │   Queue    │ │   Queue    │ │    Queue    │
+          └─────┬──────┘ └─────┬──────┘ └─────┬──────┘
+                │              │              │
+                │              │              │
+                ▼              ▼              ▼
+          ┌────────────┐ ┌────────────┐ ┌────────────┐
+          │   Email    │ │  Invoice   │ │  Warehouse │
+          │  Service   │ │  Service   │ │  Service   │
+          └─────┬──────┘ └─────┬──────┘ └─────┬──────┘
+                │              │              │
+                ▼              ▼              ▼
+  (multiple instance)  (multiple instance) (multiple instance)
+          Send Email     Generate Invoice  Update Inventory
+```
+
+
+
+<br>
+<br>
+
 > ### Suppose your application suddenly receives 10,000 requests at the same time. How would you handle that
 
 <br>
@@ -1807,6 +1848,7 @@ My preferred architecture would be direct browser-to-S3 uploads using pre-signed
 **S3 Event / Background Worker** - File verification, metadata processing, thumbnails, etc.
 
 The file data bypasses Node.js. The backend only handles small API requests and upload metadata.
+
 <br>
 
 > ### What if Node.js itself receives all 1,000 file uploads?
