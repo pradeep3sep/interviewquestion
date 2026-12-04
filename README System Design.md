@@ -359,10 +359,116 @@ function App() {
 
 export default App;
 ```
+<br>
+
+> ### How would Module Federation handle these dependencies at runtime? What problems could occur if multiple versions of React are loaded?
+
+Your application has:
+- Shell application (Host)
+- Dashboard (Remote A)
+- Profile (Remote B)
+- Payments (Remote C)
+
+Now, Remote A and Remote B both use React, but with different versions.
+
+In Webpack Module Federation, dependencies like React are shared between the Host (Shell) application and Remote applications at runtime. The main goal is to avoid loading duplicate copies of large libraries such as React and React DOM.
+
+Suppose:
+- Host uses React 18.
+- Remote A uses React 18.
+- Remote B uses React 17.
+
+If multiple React instances are loaded, several problems can occur.
+
+**1. Invalid Hook Call**
+
+This is one of the most common problems.
+
+<details>
+
+```js
+function Product() {
+  const [count, setCount] = useState(0);
+
+  return <button onClick={() => setCount(count + 1)}>
+    {count}
+  </button>;
+}
+```
+
+React hooks depend on the React dispatcher associated with the rendering React instance.
+
+If a component calls hooks through a different React instance than the one rendering it, React can throw:
+
+```
+Invalid hook call.
+Hooks can only be called inside the body of a function component.
+```
+</details>
+
+**2. Context API problems**
+
+<details>
+
+Suppose the Host provides a context:
+
+```
+const ThemeContext = createContext("light");
+```
+
+The Remote consumes it.
+
+If the Host and Remote use different React instances, context interoperability can break because their internal context and rendering relationships may not match.
+
+</details>
+
+**3. Duplicate React bundle**
+
+<details>
+
+Each application may download its own React copy.
+
+Consequences:
+
+- Increased JavaScript bundle size.
+- Increased network transfer.
+- Increased memory consumption.
+- Potentially slower application startup.
+
+</details>
+
+#### How do we prevent these problems
+
+**1. If Host and Remote use the same React version (18)**
+
+Both should configure React as shared:
+
+```js
+"shared": {
+  "react": {
+    singleton: true,
+    requiredVersion: "^18.0.0",
+    strictVersion: true
+  },
+  "react-dom": {
+    singleton: true,
+    requiredVersion: "^18.0.0",
+    strictVersion: true
+  }
+}
+```
+
+**2. If Host uses React 18 and Remote uses React 19**
+
+You have two choices:
+
+- **Option A:** Align both applications to React 18 or React 19 and share React as a singleton. Recommended.
+- **Option B:** Keep separate React instances by not sharing React as a singleton. This requires careful isolation of rendering roots and components.
 
 <br>
 
-- How did we manage **shared components**? - We created separate shared packages.
+> ### How did we manage **shared components**? - We created separate shared packages.
+
 ```js
 packages/
 ├── ui-components/
@@ -438,6 +544,248 @@ useEffect(() => {
   };
 }, []);
 ```
+
+<br>
+
+> ### How would you design routing so that the shell handles top-level navigation while each micro-frontend manages its internal routes independently?
+
+I would design this using a **Shell-level routing + Micro-frontend-level routing architecture**, where the shell owns the application's global navigation, and each micro-frontend owns its own route configuration.
+
+
+#### Architecture
+
+For example, suppose we have three micro-frontends:
+
+- Dashboard MFE
+- Products MFE
+- Payments MFE
+
+The shell application handles the top-level routes.
+
+<br>
+
+#### Shell application implementation
+
+The `shell` defines only `top-level routes`.
+
+Using React Router v6:
+
+```js
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+
+import DashboardApp from "./microfrontends/DashboardApp";
+import ProductsApp from "./microfrontends/ProductsApp";
+import PaymentsApp from "./microfrontends/PaymentsApp";
+
+function App() {
+  return (
+    <BrowserRouter>
+      <MainLayout>
+        <Routes>
+          <Route path="/dashboard/*" element={<DashboardApp />} />
+
+          <Route path="/products/*" element={<ProductsApp />} />
+
+          <Route path="/payments/*" element={<PaymentsApp />} />
+
+          <Route path="/" element={<Navigate to="/dashboard" />} />
+
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </MainLayout>
+    </BrowserRouter>
+  );
+}
+
+export default App;
+```
+
+**Important:** Notice the `/*` wildcard.
+
+It tells React Router that the micro-frontend is responsible for handling the remaining nested paths.
+
+For example:
+
+`/products/details/101`
+
+The shell matches `/products/*` and loads Products MFE. It doesn't need to understand what `details/101` means.
+
+<br>
+
+#### Products micro-frontend implementation
+
+Now the Products MFE maintains its own independent routing configuration.
+
+```js
+import { Routes, Route } from "react-router-dom";
+
+import ProductList from "./pages/ProductList";
+import ProductDetails from "./pages/ProductDetails";
+import EditProduct from "./pages/EditProduct";
+
+function ProductsApp() {
+  return (
+    <Routes>
+      <Route path="/" element={<ProductList />} />
+
+      <Route path="details/:id" element={<ProductDetails />} />
+
+      <Route path="edit/:id" element={<EditProduct />} />
+    </Routes>
+  );
+}
+
+export default ProductsApp;
+```
+
+Now the Products team can independently add, remove, or modify internal routes without changing the shell application.
+
+For example:
+
+| URL                     | Responsibility                  |
+| ----------------------- | ------------------------------- |
+| `/products`             | Shell loads Products MFE        |
+| `/products/details/101` | Products MFE renders details    |
+| `/products/edit/101`    | Products MFE renders edit page  |
+| `/dashboard/analytics`  | Dashboard MFE handles analytics |
+
+<br>
+
+#### How does navigation work between micro-frontends?
+
+Suppose a user is `inside Products MFE` and `clicks on Payments`.
+
+I would use the shared browser history through React Router navigation.
+
+```js
+import { useNavigate } from "react-router-dom";
+
+function ProductDetails() {
+  const navigate = useNavigate();
+
+  return (
+    <button onClick={() => navigate("/payments/history")}>
+      View Payments
+    </button>
+  );
+}
+```
+
+The `shell detects` the `new URL` and `loads` the `Payments MFE`.
+
+For cross-MFE navigation, I would establish a shared navigation contract rather than allowing every micro-frontend to implement its own routing mechanism.
+
+<br>
+
+#### One important consideration: Shared React Router
+
+I would avoid creating independent `BrowserRouter` instances inside every micro-frontend.
+
+Why?
+
+Because each `BrowserRouter` manages browser history independently, which can cause synchronization problems with navigation, back/forward buttons, and URL changes.
+
+Instead, I would:
+
+- Keep one `BrowserRouter` in the shell.
+- Let micro-frontends define their own nested `<Routes>`.
+- Share the React Router context between the shell and MFEs.
+- Ensure compatible React Router versions.
+
+If micro-frontends are independently deployed and independently mounted, another option is to use a routing adapter or a framework such as single-spa, depending on the architecture.
+
+<br>
+
+> ### How you manage the store at shell and share it to the mfe
+
+In a Micro-Frontend architecture, we can manage a **global Redux store at the Shell (Host) application** and share it with multiple MFEs (Remote applications) using **Webpack Module Federation**.
+
+#### Configure Module Federation
+
+This is where we expose the store to remote applications.
+
+**Shell – webpack.config.js**
+
+```js
+new ModuleFederationPlugin({
+  name: "shell",
+
+  remotes: {
+    product: "product@http://localhost:3001/remoteEntry.js",
+    cart: "cart@http://localhost:3002/remoteEntry.js"
+  },
+
+  exposes: {
+    "./store": "./src/store.js"
+  },
+
+  shared: {
+    react: {
+      singleton: true,
+      requiredVersion: "^18.0.0"
+    },
+
+    "react-dom": {
+      singleton: true,
+      requiredVersion: "^18.0.0"
+    },
+
+    "react-redux": {
+      singleton: true
+    },
+
+    "@reduxjs/toolkit": {
+      singleton: true
+    }
+  }
+});
+```
+
+The `exposes` property makes the Shell's store accessible to remote applications.
+
+<br>
+
+#### MFE – Access the shared store
+
+In MFE 1, you can import the exposed store:
+
+```js
+import store from "shell/store";
+
+import { useSelector, useDispatch } from "react-redux";
+
+function Product() {
+
+  const user = useSelector(
+    (state) => state.auth.user
+  );
+
+  const dispatch = useDispatch();
+
+  return (
+    <div>
+      <h2>Welcome {user?.name}</h2>
+    </div>
+  );
+}
+
+export default Product;
+```
+
+<br>
+
+#### My recommendation for production architecture
+
+I would not expose the entire Redux store directly to every MFE as the default approach.
+
+Instead, I would prefer:
+
+- Shell owns authentication and global application state.
+- Each MFE owns its business-specific state.
+- Shell exposes a controlled state interface or shared store package.
+- MFEs communicate through events or well-defined APIs when direct shared state is unnecessary.
+
+This prevents every MFE from becoming tightly coupled to the Shell's internal Redux implementation.
 
 <br>
 
