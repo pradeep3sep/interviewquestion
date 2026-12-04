@@ -3,6 +3,39 @@
 
 <br>
 
+> ### Authenticate and authorization in current project
+
+- let's say we have a microservices. All are connect through the API gateway.
+- We gonna have a separate `microservice` for the `login endpoint`
+- user sends the login credentials. It's just gonna validate it. If it is validated, then it's gonna respond with the token
+- frontend store that token and send it to the API where we need it.
+- To verify the token. We can have two approaches means like we can `verify` it at `API gateway` or we can `verify` it at `each service level`, means like each service which is hitting.
+- we will use the jwt.verify()
+
+
+```js
+router.get(
+  "/orders",
+  authenticate,
+  getOrders
+);
+
+router.get(
+  "/orders/:id",
+  authenticate,
+  getOrderById
+);
+
+router.post(
+  "/orders",
+  authenticate,
+  createOrder
+);
+```
+
+
+<br>
+
 > ### MySQL and MongoDB in node js code
 
 ```js

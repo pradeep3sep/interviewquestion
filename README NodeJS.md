@@ -10,6 +10,7 @@ Visit above url for details of Event loop
 - We can use the zod validation of the payload. first we define the schema through zod and then validate it
 - Instaed of making functions in the utils, We can also make function in the model or schema file. So the function related to that schema to be available in the file.
 - Avoid complex `Regular Expression`, it blocks main thread
+- `service calling another service` - Basicallly ek service layer bnayenge like first axios configure karnege, then payment.service.js create karenge, jisme various function honge like getData, postData, updateData, aur infunction ko export karenge
 
 <br>
 <br>

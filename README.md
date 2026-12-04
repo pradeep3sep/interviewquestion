@@ -28,13 +28,19 @@ It's important to understand these two concepts because interviewers might ask y
 
 **One-on-One Interview**
 
+<details>
+
 It is a qualitative research method in which a researcher conducts an individual interview with a participant to understand their opinions, experiences, expectations, and feedback about a particular product or service.
 
 **Example:** A company wants to launch a new mobile application and interviews 10 users individually to understand their expectations.
 
+</details>
+
 <br>
 
 **Diary Study**
+
+<details>
 
 It is a qualitative research method in which participants record their experiences, activities, thoughts, and feedback over a specific period of time.
 
@@ -50,7 +56,8 @@ On the other hand, Diary Studies are conducted over a specific period of time, w
 
 The main difference is that One-on-One Interviews provide direct feedback at a particular point in time, whereas Diary Studies help us understand user behaviour and experiences over time."
 
-<br>
+</details>
+
 <br>
 
 > ### Project architecture
@@ -72,22 +79,12 @@ Based on the technologies we've discussed and the code you've shared:
 | UI components            | Shadcn UI, Radix UI    |
 | Icons                    | Lucide                 |
 | Global state             | Redux Toolkit          |
-| Dynamic state management | Custom Reducer Manager |
 | API management           | RTK Query              |
 | Server state             | TanStack Query v5      |
-| Authentication           | NextAuth               |
 | Form management          | React Hook Form        |
 | Validation               | Zod                    |
 | Rich text editor         | TipTap                 |
 | Notifications            | React Hot Toast        |
-| Utilities                | Lodash                 |
-
-
-- Our application is built using Next.js 14, React 18, and TypeScript. We follow a modular, component-based frontend architecture where different business functionalities are organized into independent feature modules.
-- For global state management, we use Redux Toolkit with a custom dynamic reducer manager, allowing us to inject reducers when required. 
-- For API and server-state management, we use RTK Query and TanStack Query, depending on the use case.
-- We use Next.js middleware for route-level authentication and access control. Our frontend integrates with multiple backend services through REST APIs.
-- One of our major functionalities is AI-led study creation, where we use Server-Sent Events for streaming AI responses and TanStack Query for polling study-generation status and retrieving the final preview.
 
 <br>
 <br>
@@ -112,10 +109,12 @@ Based on the technologies we've discussed and the code you've shared:
 - Redis
 
 <br>
+
 - System Design BE
 - Docker
 
 <br>
+
 - Vue 
 - Nuxt
 
@@ -172,6 +171,8 @@ Based on the technologies we've discussed and the code you've shared:
 - Mongoose -ODM
 - CAP theorem
 
+<br>
+
 --------------SQL------------
 - create table and add data in it
 - difference between RANK(), DENSE_RANK(), and ROW_NUMBER() and its query
@@ -182,12 +183,13 @@ Based on the technologies we've discussed and the code you've shared:
 - for adding string
 - INT, VARCHAR(), PRIMARY KEY, AUTO_INCREMENT
 - function - COUNT, SUM, AVG, MIN(), MAX() - Remeber GROUP BY use kra ya nhi ishme to
+- Jab group by kare to same cheez select me bhi chaiye
 - WHERE and HAVING in GROUP BY 
 - Transactions and AutoCommit
 - Foreign Keys
     - in which table we add the it
     - syntex (2 thing)
-- JOIN - Diff btw INNER JOIN, LEFT JOIN, RIGHT JOIN and syntex
+- JOIN - Diff btw INNER JOIN, LEFT JOIN, RIGHT JOIN, Self Join and syntex
 
 ```sql
 SELECT users.name, addresses.city
@@ -210,10 +212,14 @@ ON users.id = addresses.user_id;
     );
     ```
 
+<br>
+
 --------------MOngoDB------------
 -  insertOne, insertMany (data,options) along with ordered: false 
 - updateMany, updateOne(filter, data, options) - set , unset functionality, upsert
 - find, projection
+
+<br>
 
 --------------System Design BE------------
 - S3 upload - from node, pre-signed url with key
@@ -246,6 +252,8 @@ ON users.id = addresses.user_id;
 - api is start giving the timeout - 5
 - 20 lakh (2 million) records in your database - 4
 - 10,000 concurrent database connections - 5
+
+<br>
 
 --------------Next js------------
 
@@ -310,8 +318,9 @@ Nuxt vs Next
 - _document.js
 - `<Script>`
 
+<br>
 
-——ts—-
+——-----------ts-------------—-
 * Union Types
 * Literal Types
 * Unknown vs Any 
@@ -338,7 +347,9 @@ onSubmit	FormEvent
 onKeyDown	KeyboardEvent
 ChangeEvent<HTMLInputElement>
 
-———react———
+<br>
+
+———-----------react—----------------——
 - Micorfroentend code
 - useForward
 - redux persisst, localstorage and external package
@@ -380,6 +391,7 @@ ChangeEvent<HTMLInputElement>
 - Suspense beyond lazy loading - 1
 - Optimze react app - 9 (answer is in system design)
 
+<br>
 
 ———Vue———
 - what is Lifecycle hooks defination, various Lifecycle hooks defination(when it runs)
@@ -415,12 +427,16 @@ mapActions
 - fallthrough attribute
 - provide/inject used in parent/child respectively
 
+<br>
+
 ————— Nuxt —————
 
 watchQuery
 `_` prefix for dynamic pages
 
-————JS———
+<br>
+
+———-----------—JS--------------———
 - Async defination (JS md file top)
 - Promise.race, Promise.any
 - When we talk about the variable like let or var, then it is based on position where the function is written, while for the "this", it refers to where is called.

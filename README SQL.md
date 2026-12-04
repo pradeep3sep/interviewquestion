@@ -23,6 +23,8 @@ Think of it like:
 
 Use the **`mysql2` package**, which supports promises, connection pools, and prepared statements. [MySQL2 documentation](https://sidorares.github.io/node-mysql2/docs)
 
+<details>
+
 1. **Install the driver:**
 
    ```bash
@@ -85,6 +87,8 @@ The pool opens connections as needed and reuses them. Calling `pool.execute()` a
 
 For a web server, keep one shared pool and call `pool.end()` during shutdown, rather than after each request.
 
+</details>
+
 <br>
 
 > ### What’s the role of ORM in Node.js?
@@ -92,6 +96,8 @@ For a web server, keep one shared pool and call `pool.end()` during shutdown, ra
 An **ORM (Object-Relational Mapper)** connects your Node.js application’s objects and models to relational database tables. It translates operations such as creating, finding, and updating records into SQL.
 
 For example, with a `Sequelize` model named `User`:
+
+<details>
 
 ```js
 const users = await User.findAll({
@@ -119,6 +125,8 @@ Compared with using a driver such as `mysql2` directly, an ORM adds a higher-lev
 
 ORMs can help parameterize queries, but unsafe raw SQL can still introduce SQL injection vulnerabilities.
 
+</details>
+
 <br>
 
 **Notes**
@@ -128,26 +136,9 @@ ORMs can help parameterize queries, but unsafe raw SQL can still introduce SQL i
 
 <br>
 
-> ### To get value of id having value NULL
-
-```sql
-SELECT name FROM Customer WHERE referee_id != 2 OR referee_id IS NULL
-```
-
-<br>
-
-> ### We can do the self join
-
-```sql
-SELECT *
-FROM Weather w1
-JOIN Weather w2
-ON DATEDIFF(w1.recordDate, w2.recordDate) = 1
-```
-
-<br>
-
 > ### It is demo data
+
+<details>
 
 ```sql
 CREATE TABLE users (
@@ -223,6 +214,8 @@ VALUES
 (20, '22 Hazratganj', 'Lucknow', 'Uttar Pradesh', '226001');
 ```
 
+</details>
+
 <br>
 
 > ### For the database
@@ -256,7 +249,7 @@ SELECT birthdt, DATE_FORMAT(birthdt, 'BORN ON: %r') FROM people;
 ```
 <br>
 
-> ### Step 2: Create a Table
+> ### Create a Table
 
 ```sql
 CREATE TABLE users (
@@ -317,6 +310,14 @@ SELECT * FROM users;
 
 SELECT name, email FROM users;
 ```
+<br>
+
+> ### To get value of id having value NULL
+
+```sql
+SELECT name FROM Customer WHERE referee_id != 2 OR referee_id IS NULL
+```
+
 <br>
 
 > ### Renaming a Table
@@ -1220,6 +1221,8 @@ Or discard the changes using:
 ROLLBACK;
 ```
 
+<br>
+
 > ### How to use Transactions in Node.js (MySQL)
 
 Since you're working with Node.js and MySQL, let's understand how this works in a real backend.
@@ -1554,6 +1557,17 @@ Delhi is shown even though it points to a user\_id that doesnʼt exist.
 
 <br>
 
+### Self join
+
+```sql
+SELECT *
+FROM Weather w1
+JOIN Weather w2
+ON w1.id = w2.locationId
+```
+
+<br>
+
 > ### SQL UNION and UNION ALL
 
 The UNION operator in SQL is used to combine the result sets of two or more SELECT statements. It removes duplicates by default.
@@ -1663,63 +1677,6 @@ ORDER BY name;
 1. The number of columns and their data types must match in all SELECT statements.
 2. UNION removes duplicates by default.
 3. UNION ALL keeps duplicates.
-
-<br>
-
-> ### Self JOIN in MySQL
-
-A Self JOIN is a regular join, but the table is joined with itself.
-
-This is useful when rows in the same table are related to each other. For example, when users refer other users, and we store the ID of the person who referred them in the same users table.
-
-#### Step 1: Add a referred_by_id Column
-
-Weʼll extend the existing users table to include a column called referred\_by\_id, which holds the id of the user who referred them.
-
-```sql
-ALTER TABLE users
-ADD COLUMN referred_by_id INT;
-```
-
-This column:
-
-- Will be NULL for users who were not referred.
-- Will contain the id of another user who referred them.
-
-#### Step 2: Insert Referral Data (Optional)
-
-Assuming id = 1 is the first user, and referred others:
-
-```sql
-UPDATE users
-SET referred_by_id = 1
-WHERE id IN (2, 3);
--- User 1 referred Users 2 and 3
-UPDATE users
-SET referred_by_id = 2
-WHERE id = 4;
--- User 2 referred User 4
-```
-
-#### Step 3: Use a Self JOIN to Get Referrer Names
-
-We want to get each userʼs name along with the name of the person who referred them.
-
-```sql
-SELECT
-    a.id,
-    a.name AS user_name,
-    b.name AS referred_by
-FROM users a
-LEFT JOIN users b
-ON a.referred_by_id = b.id;
-```
-
-#### Explanation
-
-- a  refers to the user being queried.
-- b  refers to the user who referred them.
-- LEFT JOIN is used so that users with NULL in referred\_by\_id are also included.
 
 <br>
 
@@ -2443,4 +2400,353 @@ WHERE id NOT IN (
 SELECT MIN(id)
 FROM employees
 GROUP BY name, department_id, salary);
+```
+
+
+<br>
+
+
+> ### Top 10 MySQL query interview questions
+
+```sql
+CREATE TABLE departments (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    department_name VARCHAR(100) NOT NULL
+);
+
+
+INSERT INTO departments (department_name)
+VALUES
+('Engineering'),
+('HR'),
+('Finance'),
+('Marketing'),
+('Operations'),
+('Sales');
+
+
+CREATE TABLE employees (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(150),
+    salary DECIMAL(10, 2),
+    department_id INT,
+    manager_id INT,
+    joining_date DATE,
+
+    FOREIGN KEY (department_id) REFERENCES departments(id),
+    FOREIGN KEY (manager_id) REFERENCES employees(id)
+);
+
+
+INSERT INTO employees
+(name, email, salary, department_id, manager_id, joining_date)
+VALUES
+('Rahul', 'rahul@gmail.com', 50000, 1, NULL, '2021-01-10'),
+('Amit', 'amit@gmail.com', 60000, 1, 1, '2021-03-15'),
+('Priya', 'priya@gmail.com', 70000, 2, 1, '2022-02-20'),
+('Neha', 'neha@gmail.com', 60000, 2, 3, '2022-05-12'),
+('Raj', 'raj@gmail.com', 90000, 1, 1, '2020-06-18'),
+('Karan', 'karan@gmail.com', 80000, 3, 1, '2020-08-22'),
+('Sneha', 'sneha@gmail.com', 75000, 3, 6, '2021-09-10'),
+('Vikas', 'vikas@gmail.com', 45000, 4, 1, '2023-01-05'),
+('Anjali', 'anjali@gmail.com', 55000, 4, 8, '2023-04-11'),
+('Rohit', 'rohit@gmail.com', 95000, 1, 1, '2019-11-25'),
+('Pooja', 'pooja@gmail.com', 60000, 5, 1, '2022-07-14'),
+('Arjun', 'arjun@gmail.com', 85000, 5, 11, '2021-12-01'),
+('Simran', 'simran@gmail.com', 70000, 6, 1, '2023-06-20'),
+('Manish', 'manish@gmail.com', 40000, 6, 13, '2024-01-15'),
+('Deepak', 'deepak@gmail.com', 60000, 1, 1, '2024-03-10'),
+('Meera', 'meera@gmail.com', 50000, 2, 3, '2024-04-15'),
+('Aakash', 'aakash@gmail.com', 75000, 3, 6, '2024-05-20'),
+('Nisha', 'nisha@gmail.com', 65000, 4, 8, '2024-06-25'),
+('Varun', 'varun@gmail.com', 55000, 5, 11, '2024-07-10'),
+('Isha', 'isha@gmail.com', 90000, 1, 1, '2024-08-12');
+
+
+CREATE TABLE bonuses (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    employee_id INT,
+    bonus_amount DECIMAL(10, 2),
+    bonus_date DATE,
+
+    FOREIGN KEY (employee_id) REFERENCES employees(id)
+);
+
+INSERT INTO bonuses (employee_id, bonus_amount, bonus_date)
+VALUES
+(1, 5000, '2024-01-10'),
+(2, 7000, '2024-02-15'),
+(3, 10000, '2024-03-20'),
+(5, 15000, '2024-04-10'),
+(6, 8000, '2024-05-12'),
+(8, 4000, '2024-06-15'),
+(10, 20000, '2024-07-20'),
+(12, 9000, '2024-08-10');
+
+
+CREATE TABLE user_logins (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT NOT NULL,
+    login_date DATE NOT NULL
+);
+
+INSERT INTO user_logins (user_id, login_date)
+VALUES
+(101, '2024-01-01'),
+(101, '2024-01-02'),
+(101, '2024-01-03'),
+(101, '2024-01-05'),
+(101, '2024-01-06'),
+
+(102, '2024-01-01'),
+(102, '2024-01-03'),
+(102, '2024-01-04'),
+(102, '2024-01-05'),
+
+(103, '2024-02-01'),
+(103, '2024-02-02'),
+(103, '2024-02-03'),
+(103, '2024-02-04');
+
+CREATE TABLE duplicate_employees (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(100),
+    email VARCHAR(150)
+);
+
+INSERT INTO duplicate_employees (name, email)
+VALUES
+('Rahul', 'rahul@gmail.com'),
+('Amit', 'amit@gmail.com'),
+('Rahul', 'rahul@gmail.com'),
+('Priya', 'priya@gmail.com'),
+('Amit', 'amit@gmail.com'),
+('Neha', 'neha@gmail.com'),
+('Raj', 'raj@gmail.com');
+
+
+
+SELECT * FROM departments;
+SELECT * FROM employees;
+SELECT * FROM bonuses;
+SELECT * FROM user_logins;
+SELECT * FROM duplicate_employees;
+```
+
+<br>
+
+### 1. Find the second-highest salary from employees
+
+```sql
+SELECT MAX(salary) FROM employees WHERE salary < (SELECT MAX(salary) FROM employees)
+```
+
+```sql
+SELECT DISTINCT salary FROM employees ORDER BY salary DESC LIMIT 1 OFFSET 1;
+```
+
+<br>
+
+### 2. Find the Nth highest salary from employees
+
+```sql
+SELECT DISTINCT salary FROM employees ORDER BY salary DESC LIMIT 1 OFFSET 2;
+```
+
+```sql
+SELECT salary
+FROM (
+    SELECT salary,DENSE_RANK() OVER (ORDER BY salary DESC) AS ranking FROM employees
+) AS ranked_employees
+WHERE ranking = 3;
+```
+
+<br>
+
+### 3. Find duplicate records in a table from employees
+
+```sql
+SELECT salary, COUNT(*) AS total FROM employees GROUP BY salary
+HAVING COUNT(*) > 1;
+```
+
+<br>
+
+### 4. Find employees earning more than their manager from employee
+
+```sql
+SELECT
+    e.name AS employee_name,
+    e.salary AS employee_salary,
+    m.name AS manager_name,
+    m.salary AS manager_salary
+FROM employees e
+INNER JOIN employees m
+    ON e.manager_id = m.id
+WHERE e.salary > m.salary;
+```
+
+**Hint:** Use the self join
+
+<br>
+
+> ### 5. Find the highest-paid employee in each department from employees
+
+```sql
+SELECT *
+FROM employees e
+WHERE salary = (
+    SELECT MAX(salary)
+    FROM employees
+    WHERE department_id = e.department_id
+);
+```
+
+<br>
+
+> ### 6. Find departments having more than 5 employees from employees
+
+```sql
+SELECT
+    department_id,
+    COUNT(*) AS employee_count
+FROM employees
+GROUP BY department_id
+HAVING COUNT(*) > 5;
+```
+
+If you also want the department name:
+
+```sql
+SELECT
+    d.department_name,
+    COUNT(e.id) AS employee_count
+FROM departments d
+INNER JOIN employees e
+    ON d.id = e.department_id
+GROUP BY d.id, d.department_name
+HAVING COUNT(e.id) > 5;
+```
+
+<br>
+
+> ### 7. Find employees who have the same salary
+
+```sql
+SELECT
+    e1.name AS employee1,
+    e2.name AS employee2,
+    e1.salary
+FROM employees e1
+INNER JOIN employees e2
+    ON e1.salary = e2.salary
+   AND e1.id < e2.id;
+```
+
+<br>
+
+> ### 8. Find the top 3 highest-paid employees in each department
+
+```sql
+SELECT *
+FROM (
+    SELECT
+        e.*,
+        DENSE_RANK() OVER (
+            PARTITION BY department_id
+            ORDER BY salary DESC
+        ) AS ranking
+    FROM employees e
+) AS ranked
+WHERE ranking <= 3;
+```
+
+<br>
+
+> ### 9. Find employees whose salary is greater than the department's average salary
+
+```sql
+SELECT
+    e.id,
+    e.name,
+    e.salary,
+    e.department_id
+FROM employees e
+WHERE e.salary > (
+    SELECT AVG(e2.salary)
+    FROM employees e2
+    WHERE e2.department_id = e.department_id
+);
+```
+
+<br>
+
+> ### 10. Find the third-highest salary without using LIMIT
+
+```sql
+SELECT MAX(salary) AS third_highest_salary
+FROM employees
+WHERE salary < (
+    SELECT MAX(salary)
+    FROM employees
+    WHERE salary < (
+        SELECT MAX(salary)
+        FROM employees
+    )
+);
+```
+
+<br>
+
+> ### 11. Find the second-highest salary in each department
+
+```sql
+SELECT
+    department_id,
+    name,
+    salary
+FROM (
+    SELECT
+        department_id,
+        name,
+        salary,
+        DENSE_RANK() OVER (
+            PARTITION BY department_id
+            ORDER BY salary DESC
+        ) AS ranking
+    FROM employees
+) AS ranked
+WHERE ranking = 2;
+```
+
+<br>
+
+> ### 12. Find employees whose salary is above the overall company average
+
+```sql
+SELECT
+    id,
+    name,
+    salary
+FROM employees
+WHERE salary > (
+    SELECT AVG(salary)
+    FROM employees
+);
+```
+
+> ### How to JOIN 3 tables
+
+```sql
+SELECT
+    u.id,
+    u.name,
+    o.id AS order_id,
+    p.product_name
+FROM users u
+INNER JOIN orders o
+    ON u.id = o.user_id
+INNER JOIN products p
+    ON o.product_id = p.id;
 ```
