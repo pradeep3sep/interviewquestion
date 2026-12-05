@@ -1000,6 +1000,132 @@ HAVING AVG(salary) > 50000;
 
 <br>
 
+> ### PARTITION 
+
+`PARTITION BY` **is used with window functions to divide rows into groups without combining them into a single row.**
+
+Think of it as `GROUP BY`, but instead of reducing the number of rows, it `keeps all the original rows`.
+
+```sql
+CREATE TABLE employees (
+    id INT PRIMARY KEY,
+    name VARCHAR(50),
+    department VARCHAR(50),
+    salary INT
+);
+
+INSERT INTO employees (id, name, department, salary)
+VALUES
+(1, 'Rahul', 'IT', 50000),
+(2, 'Amit', 'IT', 60000),
+(3, 'Priya', 'HR', 40000),
+(4, 'Neha', 'HR', 45000),
+(5, 'Raj', 'IT', 70000),
+(6, 'Sneha', 'Finance', 55000),
+(7, 'Vikas', 'Finance', 65000),
+(8, 'Pooja', 'HR', 50000),
+(9, 'Karan', 'IT', 80000),
+(10, 'Anjali', 'Finance', 75000);
+
+SELECT * FROM employees ORDER BY department;
+```
+
+Gives
+
+```
++----+--------+------------+--------+
+| id | name   | department | salary |
++----+--------+------------+--------+
+|  6 | Sneha  | Finance    |  55000 |
+|  7 | Vikas  | Finance    |  65000 |
+| 10 | Anjali | Finance    |  75000 |
+|  3 | Priya  | HR         |  40000 |
+|  4 | Neha   | HR         |  45000 |
+|  8 | Pooja  | HR         |  50000 |
+|  1 | Rahul  | IT         |  50000 |
+|  2 | Amit   | IT         |  60000 |
+|  5 | Raj    | IT         |  70000 |
+|  9 | Karan  | IT         |  80000 |
++----+--------+------------+--------+
+```
+
+**Suppose we want the rank on the basis of department means same department will get same rank and other department will get rank on the basis of sorting**
+
+```sql
+SELECT name, department, salary , DENSE_RANK() OVER(ORDER BY department) AS dRank FROM employees ORDER BY department;
+```
+
+```
++--------+------------+--------+-------+
+| name   | department | salary | dRank |
++--------+------------+--------+-------+
+| Sneha  | Finance    |  55000 |     1 |
+| Vikas  | Finance    |  65000 |     1 |
+| Anjali | Finance    |  75000 |     1 |
+| Priya  | HR         |  40000 |     2 |
+| Neha   | HR         |  45000 |     2 |
+| Pooja  | HR         |  50000 |     2 |
+| Rahul  | IT         |  50000 |     3 |
+| Amit   | IT         |  60000 |     3 |
+| Raj    | IT         |  70000 |     3 |
+| Karan  | IT         |  80000 |     3 |
++--------+------------+--------+-------+
+```
+
+**Now we want the ranking in such a way that each same department has its own ranking based on salary sorting**
+
+```sql
+SELECT name, department, salary , DENSE_RANK() OVER(PARTITION BY department ORDER BY salary) AS dRank FROM employees ORDER BY department;
+```
+
+```
++--------+------------+--------+-------+
+| name   | department | salary | dRank |
++--------+------------+--------+-------+
+| Sneha  | Finance    |  55000 |     1 |
+| Vikas  | Finance    |  65000 |     2 |
+| Anjali | Finance    |  75000 |     3 |
+| Priya  | HR         |  40000 |     1 |
+| Neha   | HR         |  45000 |     2 |
+| Pooja  | HR         |  50000 |     3 |
+| Rahul  | IT         |  50000 |     1 |
+| Amit   | IT         |  60000 |     2 |
+| Raj    | IT         |  70000 |     3 |
+| Karan  | IT         |  80000 |     4 |
++--------+------------+--------+-------+
+```
+
+**Similarly we want avg salary of each department**
+
+```sql
+SELECT name, department, salary , AVG(salary) OVER (PARTITION BY department) AS avg_sal_dep FROM employees ORDER BY department;
+```
+
+```
++--------+------------+--------+-------------+
+| name   | department | salary | avg_sal_dep |
++--------+------------+--------+-------------+
+| Sneha  | Finance    |  55000 |  65000.0000 |
+| Vikas  | Finance    |  65000 |  65000.0000 |
+| Anjali | Finance    |  75000 |  65000.0000 |
+| Priya  | HR         |  40000 |  45000.0000 |
+| Neha   | HR         |  45000 |  45000.0000 |
+| Pooja  | HR         |  50000 |  45000.0000 |
+| Rahul  | IT         |  50000 |  65000.0000 |
+| Amit   | IT         |  60000 |  65000.0000 |
+| Raj    | IT         |  70000 |  65000.0000 |
+| Karan  | IT         |  80000 |  65000.0000 |
++--------+------------+--------+-------------+
+```
+
+<br>
+
+### OVER()
+
+`OVER()` tells MySQL that you want to perform a calculation using a window of rows, without combining those rows into one result.
+
+<br>
+
 ### LENGTH()
 
 ```sql
@@ -2405,133 +2531,33 @@ GROUP BY name, department_id, salary);
 
 <br>
 
-
 > ### Top 10 MySQL query interview questions
 
 ```sql
-CREATE TABLE departments (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    department_name VARCHAR(100) NOT NULL
-);
-
-
-INSERT INTO departments (department_name)
-VALUES
-('Engineering'),
-('HR'),
-('Finance'),
-('Marketing'),
-('Operations'),
-('Sales');
-
-
 CREATE TABLE employees (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    name VARCHAR(100) NOT NULL,
-    email VARCHAR(150),
-    salary DECIMAL(10, 2),
+    id INT PRIMARY KEY,
+    name VARCHAR(50),
+    salary INT,
     department_id INT,
-    manager_id INT,
-    joining_date DATE,
-
-    FOREIGN KEY (department_id) REFERENCES departments(id),
-    FOREIGN KEY (manager_id) REFERENCES employees(id)
+    manager_id INT
 );
 
 
-INSERT INTO employees
-(name, email, salary, department_id, manager_id, joining_date)
-VALUES
-('Rahul', 'rahul@gmail.com', 50000, 1, NULL, '2021-01-10'),
-('Amit', 'amit@gmail.com', 60000, 1, 1, '2021-03-15'),
-('Priya', 'priya@gmail.com', 70000, 2, 1, '2022-02-20'),
-('Neha', 'neha@gmail.com', 60000, 2, 3, '2022-05-12'),
-('Raj', 'raj@gmail.com', 90000, 1, 1, '2020-06-18'),
-('Karan', 'karan@gmail.com', 80000, 3, 1, '2020-08-22'),
-('Sneha', 'sneha@gmail.com', 75000, 3, 6, '2021-09-10'),
-('Vikas', 'vikas@gmail.com', 45000, 4, 1, '2023-01-05'),
-('Anjali', 'anjali@gmail.com', 55000, 4, 8, '2023-04-11'),
-('Rohit', 'rohit@gmail.com', 95000, 1, 1, '2019-11-25'),
-('Pooja', 'pooja@gmail.com', 60000, 5, 1, '2022-07-14'),
-('Arjun', 'arjun@gmail.com', 85000, 5, 11, '2021-12-01'),
-('Simran', 'simran@gmail.com', 70000, 6, 1, '2023-06-20'),
-('Manish', 'manish@gmail.com', 40000, 6, 13, '2024-01-15'),
-('Deepak', 'deepak@gmail.com', 60000, 1, 1, '2024-03-10'),
-('Meera', 'meera@gmail.com', 50000, 2, 3, '2024-04-15'),
-('Aakash', 'aakash@gmail.com', 75000, 3, 6, '2024-05-20'),
-('Nisha', 'nisha@gmail.com', 65000, 4, 8, '2024-06-25'),
-('Varun', 'varun@gmail.com', 55000, 5, 11, '2024-07-10'),
-('Isha', 'isha@gmail.com', 90000, 1, 1, '2024-08-12');
+INSERT INTO employees (id, name, salary, department_id, manager_id) VALUES
+(1, 'John', 100000, 1, NULL),
+(2, 'Alice', 90000, 1, 1),
+(3, 'Bob', 80000, 1, 1),
+(4, 'Charlie', 80000, 1, 1),
+(5, 'David', 70000, 1, 1),
+(6, 'Emma', 90000, 2, NULL),
+(7, 'Frank', 75000, 2, 6),
+(8, 'Grace', 60000, 2, 6),
+(9, 'Henry', 110000, 3, NULL),
+(10, 'Ivy', 95000, 3, 9),
+(11, 'Jack', 85000, 3, 9),
+(12, 'Kate', 70000, 3, 9);
 
-
-CREATE TABLE bonuses (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    employee_id INT,
-    bonus_amount DECIMAL(10, 2),
-    bonus_date DATE,
-
-    FOREIGN KEY (employee_id) REFERENCES employees(id)
-);
-
-INSERT INTO bonuses (employee_id, bonus_amount, bonus_date)
-VALUES
-(1, 5000, '2024-01-10'),
-(2, 7000, '2024-02-15'),
-(3, 10000, '2024-03-20'),
-(5, 15000, '2024-04-10'),
-(6, 8000, '2024-05-12'),
-(8, 4000, '2024-06-15'),
-(10, 20000, '2024-07-20'),
-(12, 9000, '2024-08-10');
-
-
-CREATE TABLE user_logins (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    user_id INT NOT NULL,
-    login_date DATE NOT NULL
-);
-
-INSERT INTO user_logins (user_id, login_date)
-VALUES
-(101, '2024-01-01'),
-(101, '2024-01-02'),
-(101, '2024-01-03'),
-(101, '2024-01-05'),
-(101, '2024-01-06'),
-
-(102, '2024-01-01'),
-(102, '2024-01-03'),
-(102, '2024-01-04'),
-(102, '2024-01-05'),
-
-(103, '2024-02-01'),
-(103, '2024-02-02'),
-(103, '2024-02-03'),
-(103, '2024-02-04');
-
-CREATE TABLE duplicate_employees (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    name VARCHAR(100),
-    email VARCHAR(150)
-);
-
-INSERT INTO duplicate_employees (name, email)
-VALUES
-('Rahul', 'rahul@gmail.com'),
-('Amit', 'amit@gmail.com'),
-('Rahul', 'rahul@gmail.com'),
-('Priya', 'priya@gmail.com'),
-('Amit', 'amit@gmail.com'),
-('Neha', 'neha@gmail.com'),
-('Raj', 'raj@gmail.com');
-
-
-
-SELECT * FROM departments;
 SELECT * FROM employees;
-SELECT * FROM bonuses;
-SELECT * FROM user_logins;
-SELECT * FROM duplicate_employees;
 ```
 
 <br>
@@ -2556,24 +2582,38 @@ SELECT DISTINCT salary FROM employees ORDER BY salary DESC LIMIT 1 OFFSET 2;
 
 ```sql
 SELECT salary
-FROM (
-    SELECT salary,DENSE_RANK() OVER (ORDER BY salary DESC) AS ranking FROM employees
-) AS ranked_employees
+FROM ( SELECT salary,DENSE_RANK() OVER (ORDER BY salary DESC) AS ranking FROM employees ) AS ranked_employees
 WHERE ranking = 3;
 ```
 
 <br>
 
-### 3. Find duplicate records in a table from employees
+### 3. Find the third-highest salary without using LIMIT
 
 ```sql
-SELECT salary, COUNT(*) AS total FROM employees GROUP BY salary
-HAVING COUNT(*) > 1;
+SELECT MAX(salary) AS third_highest_salary
+FROM employees
+WHERE salary < (
+    SELECT MAX(salary)
+    FROM employees
+    WHERE salary < (
+        SELECT MAX(salary)
+        FROM employees
+    )
+);
 ```
 
 <br>
 
-### 4. Find employees earning more than their manager from employee
+### 4. Find duplicate records in a table from employees
+
+```sql
+SELECT salary, COUNT(*) AS total FROM employees GROUP BY salary HAVING COUNT(*) > 1;
+```
+
+<br>
+
+### 5. Find employees earning more than their manager from employee
 
 ```sql
 SELECT
@@ -2591,21 +2631,86 @@ WHERE e.salary > m.salary;
 
 <br>
 
-> ### 5. Find the highest-paid employee in each department from employees
+### 6. Find the highest-paid employee in each department from employees
 
 ```sql
 SELECT *
-FROM employees e
-WHERE salary = (
-    SELECT MAX(salary)
+FROM (
+    SELECT *, DENSE_RANK() OVER ( PARTITION BY department_id ORDER BY salary DESC ) AS salary_rank
     FROM employees
-    WHERE department_id = e.department_id
-);
+) AS ranked
+WHERE salary_rank = 1;
 ```
 
 <br>
 
-> ### 6. Find departments having more than 5 employees from employees
+### 7. Find the second-highest salary in each department
+
+```sql
+SELECT
+    department_id,
+    name,
+    salary
+FROM (
+    SELECT
+        department_id,
+        name,
+        salary,
+        DENSE_RANK() OVER (
+            PARTITION BY department_id
+            ORDER BY salary DESC
+        ) AS ranking
+    FROM employees
+) AS ranked
+WHERE ranking = 2;
+```
+
+<br>
+
+### 8. Find the top 3 highest-paid employees in each department
+
+```sql
+SELECT *
+FROM (
+    SELECT
+        e.*,
+        DENSE_RANK() OVER (
+            PARTITION BY department_id
+            ORDER BY salary DESC
+        ) AS ranking
+    FROM employees e
+) AS ranked
+WHERE ranking <= 3;
+```
+
+<br>
+
+### 8. Find employees whose salary is greater than the department's average salary
+
+```sql
+SELECT * FROM employees WHERE salary > (SELECT AVG(salary) FROM employees);
+```
+
+<br>
+
+### 9. Find employees whose salary is greater than the each department's average salary
+
+```sql
+SELECT *
+FROM (
+    SELECT
+        *,
+        AVG(salary) OVER (
+            PARTITION BY department_id
+        ) AS department_avg_salary
+    FROM employees
+) AS emp
+WHERE salary > department_avg_salary;
+```
+
+<br>
+
+### 10. Find departments having more than 5 employees
 
 ```sql
 SELECT
@@ -2631,112 +2736,30 @@ HAVING COUNT(e.id) > 5;
 
 <br>
 
-> ### 7. Find employees who have the same salary
-
-```sql
-SELECT
-    e1.name AS employee1,
-    e2.name AS employee2,
-    e1.salary
-FROM employees e1
-INNER JOIN employees e2
-    ON e1.salary = e2.salary
-   AND e1.id < e2.id;
-```
-
-<br>
-
-> ### 8. Find the top 3 highest-paid employees in each department
+### 11. Find employees who have the same salary
 
 ```sql
 SELECT *
-FROM (
-    SELECT
-        e.*,
-        DENSE_RANK() OVER (
-            PARTITION BY department_id
-            ORDER BY salary DESC
-        ) AS ranking
-    FROM employees e
-) AS ranked
-WHERE ranking <= 3;
-```
-
-<br>
-
-> ### 9. Find employees whose salary is greater than the department's average salary
-
-```sql
-SELECT
-    e.id,
-    e.name,
-    e.salary,
-    e.department_id
-FROM employees e
-WHERE e.salary > (
-    SELECT AVG(e2.salary)
-    FROM employees e2
-    WHERE e2.department_id = e.department_id
-);
-```
-
-<br>
-
-> ### 10. Find the third-highest salary without using LIMIT
-
-```sql
-SELECT MAX(salary) AS third_highest_salary
 FROM employees
-WHERE salary < (
-    SELECT MAX(salary)
+WHERE salary IN (
+    SELECT salary
     FROM employees
-    WHERE salary < (
-        SELECT MAX(salary)
-        FROM employees
-    )
-);
+    GROUP BY salary
+    HAVING COUNT(*) > 1
+)
+ORDER BY salary;
+```
+
+```sql
+SELECT a.name, a.id, a.salary,b.name,b.id FROM employees a 
+JOIN employees b
+ON a.salary = b.salary 
+WHERE a.id < b.id
 ```
 
 <br>
 
-> ### 11. Find the second-highest salary in each department
-
-```sql
-SELECT
-    department_id,
-    name,
-    salary
-FROM (
-    SELECT
-        department_id,
-        name,
-        salary,
-        DENSE_RANK() OVER (
-            PARTITION BY department_id
-            ORDER BY salary DESC
-        ) AS ranking
-    FROM employees
-) AS ranked
-WHERE ranking = 2;
-```
-
-<br>
-
-> ### 12. Find employees whose salary is above the overall company average
-
-```sql
-SELECT
-    id,
-    name,
-    salary
-FROM employees
-WHERE salary > (
-    SELECT AVG(salary)
-    FROM employees
-);
-```
-
-> ### How to JOIN 3 tables
+### How to JOIN 3 tables
 
 ```sql
 SELECT

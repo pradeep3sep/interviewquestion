@@ -174,11 +174,13 @@ Based on the technologies we've discussed and the code you've shared:
 <br>
 
 --------------SQL------------
+- Highest salary k 3 method h
 - create table and add data in it
 - difference between RANK(), DENSE_RANK(), and ROW_NUMBER() and its query
 - Filtering data (WHERE) - =><=, !=, AND, OR, IN
 - Sorting
 - Diff UNIQUE & DISTINCT 
+- Select me jab DISTINCT use karte h to next to distinct hum jise unique chahte h wo likhna hoga
 - while updating what to keep in mind
 - for adding string
 - INT, VARCHAR(), PRIMARY KEY, AUTO_INCREMENT
