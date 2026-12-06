@@ -533,6 +533,19 @@ How could you do to improve performance in React?
 20. React.PureComponent does a shallow comparison on state change
 21. Avoid Inline Function pass as prop 
 
+<br>
+
+————--------------Testing--------------————————
+- We only do the Unit testing and component testing
+- Defination of above both, why we use the Jest + RTL
+- Lifecycle methods of jest, stage of execution
+- Matchers, type of matcher - 8
+- Testing async code - 4
+- What is Mocking
+
+
+
+
 ————————————
 
 - code - 21, 88,93,103

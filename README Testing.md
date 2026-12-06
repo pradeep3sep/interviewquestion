@@ -1,10 +1,6 @@
-## ✅ **Core Jest Knowledge (Must Know)**
-
-### 1️⃣ **Basic Testing Concepts**
-
-* What is unit, integration, and E2E testing
-* Test naming conventions (`describe`, `it/test`)
-* Test lifecycle (`beforeEach`, `afterEach`, etc.)
+> ### Lifecycle methods
+- These are `functions` that execute at `specific stages of test execution`.
+- They help us prepare the `testing environment` before running tests and `clean up resources` after tests finish.
 
 1. **Global Setup**
 
@@ -16,27 +12,57 @@
    * `beforeEach()` → runs **before every individual test**
    * Good for resetting variables, re-rendering components, cleaning state
 
-3. **Test Execution**
-
-   * `test()` or `it()` blocks run your actual test logic
-
-4. **Test-level Teardown**
+3. **Test-level Teardown**
 
    * `afterEach()` → runs **after every test**
    * Good for cleanup, clearing mocks, timers, DOM cleanup
 
-5. **Global Teardown**
+4. **Global Teardown**
 
    * `afterAll()` → runs **once after all tests are completed**
    * Good for closing DB connections, shutting down servers, clearing caches
 
+
+**Test Execution**
+
+   * `test()` or `it()` blocks run your actual test logic
+
+```js
+describe("User Testing", () => {
+  beforeAll(() => console.log("beforeAll"));
+
+  beforeEach(() => console.log("beforeEach"));
+
+  afterEach(() => console.log("afterEach"));
+
+  afterAll(() => console.log("afterAll"));
+
+  test("Test 1", () => {
+    console.log("Test 1");
+  });
+
+  test("Test 2", () => {
+    console.log("Test 2");
+  });
+});
+```
+
+```
+beforeAll() — runs once
+beforeEach() — runs before Test 1
+Test 1 — executes
+afterEach() — runs after Test 1
+beforeEach() — runs before Test 2
+Test 2 — executes
+afterEach() — runs after Test 2
+afterAll() — runs once
+```
+
 <br>
 
-### 2️⃣ **Matchers (Expect API)**
+> ### Matchers (Expect API)
 
-**Matchers** are built-in helper methods used inside assertions (`expect()`) to **compare actual output with expected output** in different ways (e.g., equality, truthiness, numbers, arrays, objects, strings, exceptions, async).
-
-Example:
+**Matchers** are methods **compare actual output with expected output** 
 
 ```js
 expect(value).toBe(expectedValue);
@@ -45,13 +71,13 @@ expect(value).toBe(expectedValue);
 
 * Common matchers:
   `toBe`, `toEqual`, `toContain`, `toHaveLength`, `toBeTruthy`, `toBeFalsy`
-* Deep equality vs reference equality
 * Asynchronous matchers: `resolves`, `rejects`, `.toThrow`
 
+<br>
 
-### Types of Jest Matchers
+> ### Types of Jest Matchers
 
-**Equality Matchers**
+### 1. Equality Matchers
 
 | Matcher     | Description             | Notes                      |
 | ----------- | ----------------------- | -------------------------- |
@@ -70,7 +96,7 @@ expect(5).not.toBe(6);          // passes
 ```
 <br>
 
-**Difference: `toBe` vs `toEqual`**
+#### Difference: `toBe` vs `toEqual`**
 
 | toBe                                | toEqual                     |
 | ----------------------------------- | --------------------------- |
@@ -84,7 +110,7 @@ expect({}).toEqual({});  // passes
 
 <br>
 
-**Truthiness Matchers**
+### 2. Truthiness Matchers
 
 | Matcher           | Meaning                    |
 | ----------------- | -------------------------- |
@@ -108,7 +134,7 @@ expect(NaN).toBeNaN();
 
 <br>
 
-**Number & Comparison Matchers**
+### 3. Number & Comparison Matchers**
 
 | Matcher                    | Meaning                   |
 | -------------------------- | ------------------------- |
@@ -128,7 +154,7 @@ expect(9.99).toBeCloseTo(10, 1); // avoids float precision issues
 
 <br>
 
-**String & Pattern Matchers**
+### 4. Regex Matchers
 
 | Matcher     | Meaning               |
 | ----------- | --------------------- |
@@ -142,7 +168,7 @@ expect("abc123").toMatch("[0-9]+");
 
 <br>
 
-**Array & Iterable Matchers**
+### 5. Array & Iterable Matchers
 
 | Matcher            | Meaning                           |
 | ------------------ | --------------------------------- |
@@ -158,7 +184,7 @@ expect([{id:1}, {id:2}]).toContainEqual({id:1});
 
 <br>
 
-**Object Matchers**
+### 6. Object Matchers
 
 | Matcher            | Meaning        |
 | ------------------ | -------------- |
@@ -175,7 +201,7 @@ expect(obj).toMatchObject({name:"John"}); // partial
 
 <br>
 
-**Exception Matchers**
+### 7. Exception Matchers
 
 | Matcher          | Meaning                |
 | ---------------- | ---------------------- |
@@ -192,7 +218,7 @@ expect(err).toThrow("failed");
 
 <br>
 
-**Mock & Spy Matchers**
+### 8. Mock & Spy Matchers
 
 | Matcher                   | Meaning               |
 | ------------------------- | --------------------- |
@@ -213,7 +239,7 @@ expect(fn).toHaveBeenCalledTimes(1);
 
 <br>
 
-**Async / Promise Matchers**
+### 9. Async / Promise Matchers
 
 | Matcher    | Meaning          |
 | ---------- | ---------------- |
@@ -228,12 +254,11 @@ await expect(Promise.reject("err")).rejects.toBe("err");
 
 <br>
 
-### 3️⃣ **Testing Async Code**
+> ### Testing Async Code
 
 * Testing promises
 * Testing async/await
 * Using `done()` callback when required
-* Handling timers with `jest.useFakeTimers`
 
 <br>
 
@@ -244,11 +269,10 @@ await expect(Promise.reject("err")).rejects.toBe("err");
 | Return a Promise           | async function returns a promise | `return promise`           |
 | Use `async/await`          | Modern & recommended             | `await fn()`               |
 | Use `.resolves / .rejects` | For clean promise assertion      | `expect(promise).resolves` |
-| Use `done()` callback      | Older callback-based async code  | `done()` argument          |
 
 <br>
 
-**Using async/await (best approach)**
+**1. Using async/await (best approach)**
 
 ```js
 function fetchData() {
@@ -263,7 +287,7 @@ test("fetches data with async/await", async () => {
 
 <br>
 
-**Testing Rejections Using `async/await + try/catch`**
+**2. Testing Rejections Using `async/await + try/catch`**
 
 ```js
 test("error using async/await", async () => {
@@ -277,7 +301,7 @@ test("error using async/await", async () => {
 
 <br>
 
-**Using `.resolves` and `.rejects` (cleanest syntax)**
+**3. Using `.resolves` and `.rejects` (cleanest syntax)**
 
 ```js
 test("promise resolves", () => {
@@ -288,33 +312,10 @@ test("promise rejects", () => {
   return expect(fetchError()).rejects.toBe("error");
 });
 ```
-
 <br>
 
-**Testing Async Code With Callback Style (`done`)**
+**4. Testing Async API Calls (Mocking Fetch or Axios)**
 
-Used when function expects a callback instead of returning a promise.
-
-```js
-function fetchCallback(callback) {
-  setTimeout(() => {
-    callback("done");
-  }, 100);
-}
-
-test("callback async", done => {
-  fetchCallback(result => {
-    expect(result).toBe("done");
-    done(); // Important
-  });
-});
-```
-
-If you forget `done()`, Jest will timeout and fail.
-
-<br>
-
-**Testing Async API Calls (Mocking Fetch or Axios)**
 ```js
 import axios from "axios";
 
@@ -330,28 +331,7 @@ test("mock axios fetch", async () => {
 
 <br>
 
-**Testing Timers Using `jest.useFakeTimers()`**
-
-```js
-jest.useFakeTimers();
-
-function timerExample(cb) {
-  setTimeout(() => cb("done"), 1000);
-}
-
-test("timer test", () => {
-  const cb = jest.fn();
-  timerExample(cb);
-
-  jest.advanceTimersByTime(1000);
-
-  expect(cb).toHaveBeenCalledWith("done");
-});
-```
-
-<br>
-
-### 4️⃣ **Mocking**
+> ### Mocking
 
 * Function mocks: `jest.fn()`
 * Mocking modules: `jest.mock()`
@@ -360,15 +340,8 @@ test("timer test", () => {
 * Resetting and clearing mocks
 
 
-**Mocking** in Jest means **replacing real functions, modules, APIs, timers, or components with simulated (fake) versions** so you can **test behavior without relying on real external dependencies**.
+**Mocking** in Jest means **replacing real functions, modules, APIs, timers** so you can **test behavior without relying on real external dependencies**.
 
-Mocking helps you **isolate** the unit under test by controlling:
-
-* Return values
-* Function calls & parameters
-* Side effects
-* Async behavior
-* Errors
 
 Example real-world use cases:
 
@@ -377,7 +350,6 @@ Example real-world use cases:
 * Mock timers like `setTimeout`
 * Mock utility/helper function
 * Mock random values like `Math.random()`
-* Mock Date or time
 
 <br>
 
@@ -453,30 +425,180 @@ test("spy test", () => {
 
 <br>
 
-**Mock Timers**
+> ### Testing requirement	and Suitable tool
+Test JavaScript functions ->	Jest
+Test React components ->	Jest + React Testing Library
+
+Jest is best for unit testing, not for component testing. If we want both then we can use the JEST + RTL
+
+
+
+
+
+### **1. Unit testing**
+
+**Unit testing means testing the smallest individual piece of code independently.**
+
+A unit can be:
+
+- A JavaScript function.
+- A utility function.
+- A custom hook (depending on its dependencies and test setup).
+- A reducer.
+- A validation function.
+
+The main purpose is to verify whether an individual piece of logic works correctly.
+
+### **Example: Testing a discount calculation function**
+
+Suppose you have this function:
+
+```
+// discount.js
+
+export const calculateDiscount = (price, discount) => {
+  return price - (price * discount) / 100;
+};
+```
+
+Now let's write a unit test using Jest.
+
+```
+// discount.test.js
+
+import { calculateDiscount } from "./discount";
+
+test("should calculate product discount", () => {
+  const result = calculateDiscount(1000, 20);
+
+  expect(result).toBe(800);
+});
+```
+
+
+# **2. Component testing**
+
+**Component testing means testing an individual UI component to verify that it renders correctly and behaves as expected.**
+
+Suppose we have this React component:
 
 ```js
-jest.useFakeTimers();
+// ProductCard.jsx
 
-const callback = jest.fn();
+function ProductCard({ product, onAddToCart }) {
+  return (
+    <div>
+      <h2>{product.name}</h2>
+      <p>₹{product.price}</p>
 
-setTimeout(callback, 2000);
+      <button onClick={() => onAddToCart(product)}>
+        Add to Cart
+      </button>
+    </div>
+  );
+}
 
-jest.advanceTimersByTime(2000);
-
-expect(callback).toHaveBeenCalled();
+export default ProductCard;
 ```
+
+Now let's test this component using React Testing Library and Jest.
+
+```js
+// ProductCard.test.jsx
+
+import { render, screen, fireEvent } from "@testing-library/react";
+import ProductCard from "./ProductCard";
+
+test("should render product details", () => {
+  const product = {
+    name: "Laptop",
+    price: 50000
+  };
+
+  render(<ProductCard product={product} />);
+
+  expect(screen.getByText("Laptop")).toBeInTheDocument();
+  expect(screen.getByText("₹50000")).toBeInTheDocument();
+});
+
+test("should call add to cart when clicked", () => {
+  const mockAddToCart = jest.fn();
+
+  const product = {
+    name: "Laptop",
+    price: 50000
+  };
+
+  render(
+    <ProductCard
+      product={product}
+      onAddToCart={mockAddToCart}
+    />
+  );
+
+  fireEvent.click(screen.getByText("Add to Cart"));
+
+  expect(mockAddToCart).toHaveBeenCalledWith(product);
+});
+```
+
+**What are we testing here?**
+
+We're checking:
+
+1. Does the component render correctly?
+2. Does the product name appear?
+3. Does the product price appear?
+4. Does clicking the button trigger the correct callback?
+
+
+# **3. Integration testing**
+
+**Integration testing means testing whether multiple components, functions, or modules work correctly together.**
+
+Now imagine a user performs these actions:
+
+1. Opens the product listing.
+2. Clicks Add to Cart.
+3. Product gets added to the cart store.
+4. Cart count increases.
+5. Cart component displays the selected product.
+6. Total price gets updated.
+
 <br>
 
-### 5️⃣ **Snapshot Testing**
+> ### Why do we need Jest if React Testing Library can perform unit and component testing
 
-* Creating snapshots
-* Updating snapshots
-* When NOT to use snapshots
+React Testing Library and Jest serve different purposes. RTL provides utilities to render React components, query DOM elements, and simulate user interactions. However, it doesn't provide its own complete test execution environment
+
+- Jest = Testing infrastructure.
+- RTL = React component testing utilities.Render React components, Find elements in the DOM, Simulate user interactions
+
+```js
+import { render, screen } from "@testing-library/react";
+
+test("should render username", () => {
+  render(<Greeting name="Pradeep" />);
+
+  expect(
+    screen.getByText("Pradeep")
+  ).toBeInTheDocument();
+});
+```
+
+Here, RTL provides `render()` and `screen`.
+
+But notice these functions:
+- `test()`
+- `expect()`
+These are provided by the testing framework (Jest in this example), not RTL.
+
+**Basically unit test we can use the Jest and component Jest + RTL**
+
 
 <br>
 
-### 6️⃣ **Testing Components (if using React)**
+> ### Testing Components (if using React)
 
 * Using React Testing Library (`@testing-library/react`) with Jest
 
@@ -631,80 +753,7 @@ expect(input).toHaveValue("john@gmail.com");
 
 <br>
 
-### Best Practices
-✔ Test behavior, not implementation\
-✔ Use `screen` instead of render result variables\
-✔ Prefer `userEvent` over `fireEvent`\
-✔ Prefer accessibility queries (`getByRole`)\
-✔ Avoid snapshots except small components\
-✔ One assert per behavior block if possible
-
-
-> **React Testing Library allows you to test components by interacting with them the same way a user would—focusing on DOM, accessibility roles, and behavior instead of implementation details—using Jest as the underlying test runner.**
-
-<br>
-
-### 7️⃣ **Testing API calls**
-
-* Mocking `fetch`, Axios, or custom HTTP services
-* Avoiding real network calls
-
-### 8️⃣ **Testing Redux / Context**
-
-* Mock store or use real but lightweight store
-* Verify actions and UI changes
-
-### 9️⃣ **Coverage**
-
-* Coverage report (`--coverage`)
-* Understanding threshold settings
-* What to exclude (e.g. config, generated files)
-
-<br>
-
-## 🚀 **Advanced Topics (Senior-level Expectations)**
-
-### 🔸 Test Architecture & Quality
-
-* Arrange-Act-Assert (AAA) pattern
-* Meaningful test naming
-* Avoiding brittle tests / anti-patterns
-* What to mock vs. what not to
-
-### 🔸 Performance & CI
-
-* Running tests in CI/CD
-* Parallel vs sequential running
-* Mocking heavy modules for faster tests
-
-### 🔸 Debugging Tests
-
-* Using `--runInBand`, `--watch`, `--detectOpenHandles`
-* Console inspection & test isolation
-
-### 🔸 Custom Matchers
-
-* Extending Jest with your own matchers
-* Using libraries like `jest-extended`
-
-<br>
-
 ### Bonus Real-world Expectations
-
-A 10+ YOE developer should be able to:
-
-| Expectation                      | ✔️ Competency |
-| -------------------------------- | ------------- |
-| Decide testing strategy          | Yes           |
-| Write clean & maintainable tests | Yes           |
-| Guide juniors on best practices  | Yes           |
-| Integrate with CI/CD             | Yes           |
-| Use mocks smartly                | Yes           |
-| Know when NOT to test            | Yes           |
-
-<br>
-
-Great — I'll give you **sample code + interview-style questions + explanations**.
 
 **1. Basic Jest Test Example**
 ```js
@@ -807,23 +856,717 @@ test("object snapshot", () => {
 
 <br>
 
-**6. Real Interview Questions (Jest)**
+### Below is the real code and its example
 
-### **Basic**
+in axios instance ie src/api/axiosInstance.js
 
-1. What is the difference between `toBe` and `toEqual`?
-2. How do you test async code with Jest?
-3. What is snapshot testing and when should you avoid it?
+<details>
 
-### **Intermediate**
+```js
+import axios from "axios";
 
-4. Difference between `jest.fn()` and `jest.spyOn()`?
-5. What is the purpose of `beforeEach` / `afterEach`?
-6. How do fake timers work? Explain with `jest.useFakeTimers()`.
+// One shared Axios instance for the whole application.
+const axiosInstance = axios.create({
+  baseURL: "https://jsonplaceholder.typicode.com",
+  timeout: 10000,
+  headers: {
+    "Content-Type": "application/json"
+  }
+});
 
-### **Senior Level**
+// Request interceptor: runs before every request.
+// Add auth tokens here when your application has authentication.
+axiosInstance.interceptors.request.use(
+  (config) => {
+    // Example:
+    // const token = localStorage.getItem("accessToken");
+    // if (token) config.headers.Authorization = `Bearer ${token}`;
 
-7. What are common test anti-patterns?
-8. How do you decide what to mock and what not to mock?
-9. How do you handle flaky tests in CI/CD?
-10. How do you measure the ROI of tests on a medium or large codebase?
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+// Response interceptor: central place for common response handling.
+axiosInstance.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    // Handle common errors here if needed (401, 403, 500, etc.).
+    return Promise.reject(error);
+  }
+);
+
+export default axiosInstance;
+```
+
+<br>
+
+In src\api\userService.js
+
+<details>
+
+```js
+import axiosInstance from "./axiosInstance";
+
+// API service layer: components do not need to know endpoint details.
+export async function getUsers(signal) {
+  const response = await axiosInstance.get("/users", { signal });
+  return response.data;
+}
+```
+
+<br>
+
+src\App.jsx
+
+</details>
+
+```js
+import { useEffect, useState } from "react";
+import { getUsers } from "./api/userService";
+import UserTable from "./components/UserTable";
+
+export default function App() {
+  const [users, setUsers] = useState([]);
+  const [status, setStatus] = useState("loading");
+  const [error, setError] = useState("");
+
+  // Parent component consumes the API service.
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadUsers() {
+      try {
+        setStatus("loading");
+        setError("");
+
+        const data = await getUsers(controller.signal);
+        setUsers(data);
+        setStatus("success");
+      } catch (err) {
+        if (err.name !== "AbortError" && err.code !== "ERR_CANCELED") {
+          setError(
+            err.response?.data?.message ||
+            err.message ||
+            "Something went wrong"
+          );
+          setStatus("error");
+        }
+      }
+    }
+
+    loadUsers();
+
+    return () => controller.abort();
+  }, []);
+
+  function handleRemoveUser(userId) {
+    setUsers((currentUsers) =>
+      currentUsers.filter((user) => user.id !== userId)
+    );
+  }
+
+  if (status === "loading") {
+    return <p role="status">Loading users...</p>;
+  }
+
+  if (status === "error") {
+    return <p role="alert">Error: {error}</p>;
+  }
+
+  return (
+    <main className="page">
+      <h1>Users</h1>
+      <p className="hint">
+        Search by name, email, or company. Click Remove to delete a row.
+      </p>
+
+      <UserTable users={users} onRemoveUser={handleRemoveUser} />
+    </main>
+  );
+}
+```
+</details>
+
+<br>
+
+src\components\UserTable.jsx
+
+<details>
+
+```js
+import { useMemo, useState } from "react";
+
+export default function UserTable({ users, onRemoveUser }) {
+  const [searchText, setSearchText] = useState("");
+
+  const filteredUsers = useMemo(() => {
+    const query = searchText.trim().toLowerCase();
+
+    if (!query) return users;
+
+    return users.filter((user) => {
+      const searchableText = [
+        user.name,
+        user.email,
+        user.company?.name
+      ].join(" ").toLowerCase();
+
+      return searchableText.includes(query);
+    });
+  }, [users, searchText]);
+
+  return (
+    <section>
+      <label htmlFor="user-search">Filter users</label>
+      <input
+        id="user-search"
+        type="search"
+        placeholder="Search name, email, or company..."
+        value={searchText}
+        onChange={(event) => setSearchText(event.target.value)}
+      />
+
+      <p aria-live="polite" className="result-count">
+        Showing {filteredUsers.length} of {users.length} users
+      </p>
+
+      <div className="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Company</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filteredUsers.length > 0 ? (
+              filteredUsers.map((user) => (
+                <tr key={user.id}>
+                  <td>{user.name}</td>
+                  <td>{user.email}</td>
+                  <td>{user.company?.name ?? "—"}</td>
+                  <td>
+                    <button
+                      type="button"
+                      onClick={() => onRemoveUser(user.id)}
+                      aria-label={`Remove ${user.name}`}
+                    >
+                      Remove
+                    </button>
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan="4" className="empty-state">
+                  No users found.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+```
+
+</details>
+
+
+<br>
+
+### Here the testing code
+
+src\__tests__\App.test.jsx
+
+<details>
+
+```js
+jest.mock("../api/userService", () => ({
+  getUsers: jest.fn()
+}));
+
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import App from "../App";
+import { getUsers } from "../api/userService";
+
+const mockUsers = [
+  {
+    id: 1,
+    name: "Leanne Graham",
+    email: "leanne@example.com",
+    company: { name: "Romaguera-Crona" }
+  },
+  {
+    id: 2,
+    name: "Ervin Howell",
+    email: "ervin@example.com",
+    company: { name: "Deckow-Crist" }
+  },
+  {
+    id: 3,
+    name: "Clementine Bauch",
+    email: "clementine@example.com",
+    company: { name: "Romaguera-Crona" }
+  }
+];
+
+describe("Users page", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    getUsers.mockResolvedValue(mockUsers);
+  });
+
+  it("calls the API service and renders returned users", async () => {
+    render(<App />);
+
+    expect(screen.getByRole("status")).toHaveTextContent("Loading users");
+    expect(await screen.findByText("Leanne Graham")).toBeInTheDocument();
+    expect(screen.getByText("Ervin Howell")).toBeInTheDocument();
+    expect(screen.getByText("Clementine Bauch")).toBeInTheDocument();
+    expect(getUsers).toHaveBeenCalledTimes(1);
+  });
+
+  it("filters users as the user types", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await screen.findByText("Leanne Graham");
+    await user.type(
+      screen.getByRole("searchbox", { name: "Filter users" }),
+      "clementine"
+    );
+
+    expect(screen.getByText("Clementine Bauch")).toBeInTheDocument();
+    expect(screen.queryByText("Leanne Graham")).not.toBeInTheDocument();
+    expect(screen.queryByText("Ervin Howell")).not.toBeInTheDocument();
+    expect(screen.getByText("Showing 1 of 3 users")).toBeInTheDocument();
+  });
+
+  it("removes the selected row", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await screen.findByText("Leanne Graham");
+    await user.click(
+      screen.getByRole("button", { name: "Remove Ervin Howell" })
+    );
+
+    expect(screen.queryByText("Ervin Howell")).not.toBeInTheDocument();
+    expect(screen.getByText("Leanne Graham")).toBeInTheDocument();
+    expect(screen.getByText("Clementine Bauch")).toBeInTheDocument();
+    expect(screen.getByText("Showing 2 of 2 users")).toBeInTheDocument();
+  });
+
+  it("shows an empty state when no users match", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await screen.findByText("Leanne Graham");
+    await user.type(
+      screen.getByRole("searchbox", { name: "Filter users" }),
+      "not-a-real-user"
+    );
+
+    expect(screen.getByText("No users found.")).toBeInTheDocument();
+  });
+
+  it("shows an error when the API service rejects", async () => {
+    getUsers.mockRejectedValueOnce(new Error("Network unavailable"));
+    render(<App />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Network unavailable"
+    );
+  });
+});
+```
+
+</details>
+
+
+### Testing code understanding
+
+
+This is a **Jest + React Testing Library test file** that tests a Users page in a React application.
+
+It verifies five important things:
+
+1. API is called and users are displayed.
+2. Search/filter functionality works.
+3. A selected user can be removed.
+4. Empty state is displayed when no users match.
+5. An error message is displayed when the API fails.
+
+
+### 1. Mocking the API service or we have mocked the function here
+
+```js
+jest.mock("../api/userService", () => ({
+  getUsers: jest.fn()
+}));
+```
+
+It doesn't execute the actual API logic. Instead, it creates a fake function whose behavior we can control.
+
+For example:
+
+```js
+getUsers.mockResolvedValue(mockUsers);
+```
+
+This tells the mocked function:
+
+Whenever someone calls `getUsers()`, return a Promise that resolves with `mockUsers`.
+
+<br>
+
+### Importing dependencies
+
+Some important methods:
+
+| Method          | Purpose                                     |
+| --------------- | ------------------------------------------- |
+| `getByText()`   | Finds an element by visible text            |
+| `getByRole()`   | Finds an element by accessibility role, used when we have added role="something" in the html      |
+| `queryByText()` | Finds an element or returns null, use it when we are testing the content should not be in the DOM            |
+| `findByText()`  | Asynchronously waits for an element, test the content after the api call         |
+| `findByRole()`  | Asynchronously waits for an element by role |
+
+<br>
+
+### getUsers import
+
+```js
+import { getUsers } from "../api/userService";
+```
+
+We import the mocked `getUsers` function so we can configure its response and verify how many times it was called.
+
+
+<br>
+
+### beforeEach() – Resetting test setup
+
+```js
+beforeEach(() => {
+  jest.clearAllMocks();
+  getUsers.mockResolvedValue(mockUsers);
+});
+```
+
+This is very important.
+
+`beforeEach()` executes before every individual test case inside this `describe` block.
+
+We have two statements here.
+
+<br>
+
+### getUsers.mockResolvedValue(mockUsers)
+
+```js
+getUsers.mockResolvedValue(mockUsers);
+```
+
+This configures our mocked API to return a resolved Promise containing the mock users.
+
+Internally, it is conceptually similar to:
+
+```
+getUsers.mockImplementation(() => {
+  return Promise.resolve(mockUsers);
+});
+```
+
+### First test – API call and rendering users
+
+```js
+it("calls the API service and renders returned users", async () => {
+  render(<App />);
+
+  expect(screen.getByRole("status")).toHaveTextContent("Loading users");
+
+  expect(await screen.findByText("Leanne Graham")).toBeInTheDocument();
+
+  expect(screen.getByText("Ervin Howell")).toBeInTheDocument();
+
+  expect(screen.getByText("Clementine Bauch")).toBeInTheDocument();
+
+  expect(getUsers).toHaveBeenCalledTimes(1);
+});
+```
+
+<br>
+
+**Wait for the API response**
+
+```js
+expect(await screen.findByText("Leanne Graham"))
+  .toBeInTheDocument();
+```
+
+This is one of the most important concepts in React Testing Library.
+
+Why `findByText()` instead of `getByText()`?
+
+Because API calls are asynchronous.
+
+When the component first renders, the users might not be available yet.
+
+`findByText()` waits for the element to appear.
+
+Once the element appears, the Promise resolves.
+
+`toBeInTheDocument()` verifies that the element exists in the DOM.
+
+<br>
+
+**Verify other users**
+
+```js
+expect(screen.getByText("Ervin Howell")).toBeInTheDocument();
+
+expect(screen.getByText("Clementine Bauch")).toBeInTheDocument();
+```
+
+We already waited for the first user.
+
+That means the API response has been processed and all three users should be rendered.
+
+So we can use synchronous `getByText()` for the remaining users.
+
+<br>
+
+**Verify API call count**
+
+```js
+expect(getUsers).toHaveBeenCalledTimes(1);
+```
+
+This verifies that our API service was called exactly once.
+
+<br>
+
+### Second test – Filtering users
+
+```js
+it("filters users as the user types", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+
+  await screen.findByText("Leanne Graham");
+
+  await user.type(
+    screen.getByRole("searchbox", { name: "Filter users" }),
+    "clementine"
+  );
+
+  expect(screen.getByText("Clementine Bauch")).toBeInTheDocument();
+
+  expect(screen.queryByText("Leanne Graham")).not.toBeInTheDocument();
+
+  expect(screen.queryByText("Ervin Howell")).not.toBeInTheDocument();
+
+  expect(screen.getByText("Showing 1 of 3 users")).toBeInTheDocument();
+});
+```
+
+This test verifies that search functionality works correctly.
+
+<br>
+
+**Step 1: Create a user interaction instance**
+
+```js
+const user = userEvent.setup();
+```
+
+This creates an instance that we use to simulate user interactions.
+
+For example:
+
+```js
+await user.click(button);
+await user.type(input, "hello");
+```
+
+<br>
+
+**Find the search input and type**
+
+```js
+await user.type(
+  screen.getByRole("searchbox", { name: "Filter users" }),
+  "clementine"
+);
+```
+
+Let's understand this.
+
+`getByRole("searchbox")`
+
+Finds an input whose accessible role is `searchbox`.
+
+For example:
+
+```js
+<input
+  type="search"
+  aria-label="Filter users"
+/>
+```
+
+<br>
+
+**Verify non-matching users**
+
+```js
+expect(screen.queryByText("Leanne Graham")).not.toBeInTheDocument();
+
+expect(screen.queryByText("Ervin Howell")).not.toBeInTheDocument();
+```
+
+Here we are using `queryByText()`.
+
+Why?
+
+Because we expect these elements NOT to exist in the DOM.
+
+Let's understand the difference:
+
+| Query           | If element doesn't exist     |
+| --------------- | ---------------------------- |
+| `getByText()`   | Throws an error              |
+| `queryByText()` | Returns `null`               |
+| `findByText()`  | Waits and eventually rejects |
+
+That's why `queryByText()` is suitable for negative assertions.
+
+<br>
+
+### Third test – Removing a user
+
+```js
+it("removes the selected row", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+
+  await screen.findByText("Leanne Graham");
+
+  await user.click(
+    screen.getByRole("button", { name: "Remove Ervin Howell" })
+  );
+
+  expect(screen.queryByText("Ervin Howell")).not.toBeInTheDocument();
+
+  expect(screen.getByText("Leanne Graham")).toBeInTheDocument();
+
+  expect(screen.getByText("Clementine Bauch")).toBeInTheDocument();
+
+  expect(screen.getByText("Showing 2 of 2 users")).toBeInTheDocument();
+});
+```
+
+<br>
+
+**Create user instance and render**
+
+```js
+const user = userEvent.setup();
+render(<App />);
+```
+
+<br>
+
+**Wait for data**
+
+```js
+await screen.findByText("Leanne Graham");
+```
+
+Wait until users are rendered.
+
+<br>
+
+**Find and click the remove button**
+
+```js
+await user.click(
+  screen.getByRole("button", { name: "Remove Ervin Howell" })
+);
+```
+
+
+**Important difference:**
+
+| Method                    | Behavior                    |
+| ------------------------- | --------------------------- |
+| `mockResolvedValue()`     | Returns a resolved Promise  |
+| `mockRejectedValue()`     | Returns a rejected Promise  |
+| `mockResolvedValueOnce()` | Resolves only the next call |
+| `mockRejectedValueOnce()` | Rejects only the next call  |
+
+The `Once` methods are particularly useful when we want to override behavior for just one API call.
+
+<br>
+
+### Important Jest and React Testing Library methods – Quick revision
+
+These are particularly important for frontend interviews.
+
+| Method                    | Meaning                                |
+| ------------------------- | -------------------------------------- |
+| `jest.mock()`             | Replaces an actual module with a mock  |
+| `jest.fn()`               | Creates a mock function                |
+| `jest.clearAllMocks()`    | Clears mock call history               |
+| `mockResolvedValue()`     | Makes a mock return a resolved Promise |
+| `mockRejectedValue()`     | Makes a mock return a rejected Promise |
+| `mockRejectedValueOnce()` | Rejects only the next call             |
+| `describe()`              | Groups related tests                   |
+| `it()` / `test()`         | Defines an individual test             |
+| `beforeEach()`            | Runs before every test                 |
+| `render()`                | Renders a React component              |
+| `screen`                  | Provides DOM query methods             |
+| `userEvent.setup()`       | Creates a user interaction instance    |
+| `user.type()`             | Simulates typing                       |
+| `user.click()`            | Simulates clicking                     |
+| `expect()`                | Starts an assertion                    |
+| `toBeInTheDocument()`     | Checks whether an element exists       |
+| `toHaveBeenCalledTimes()` | Checks mock call count                 |
+
+<br>
+
+### Test for when we click on something and api is called
+
+```js
+it("calls API with correct payload when button is clicked", async () => {
+  const user = userEvent.setup();
+
+  getUsers.mockResolvedValue(mockUsers);
+
+  render(<App />);
+
+  const payload = {
+    name: "Pradeep",
+    email: "pradeep@example.com",
+    company: "OpenAI"
+  };
+
+  await user.click(
+    screen.getByRole("button", { name: "Fetch Users" })
+  );
+
+  expect(getUsers).toHaveBeenCalledWith(payload);
+
+  expect(getUsers).toHaveBeenCalledTimes(1);
+
+  expect(await screen.findByText("Leanne Graham"))
+    .toBeInTheDocument();
+});
+```
