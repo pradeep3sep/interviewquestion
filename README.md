@@ -536,15 +536,41 @@ How could you do to improve performance in React?
 <br>
 
 ————--------------Testing--------------————————
-- We only do the Unit testing and component testing
-- Defination of above both, why we use the Jest + RTL
 - Lifecycle methods of jest, stage of execution
 - Matchers, type of matcher - 8
+    - Equality 
+    - Truthiness 
+    - comparison
+    - Regex
+    - Array and object
 - Testing async code - 4
-- What is Mocking
-
-
-
+- What is Mocking. We moke the external function, package or module
+- mocking directly axios
+    ```js
+    jest.mock("axios");
+    axios.get.mockResolvedValue({ data: { name: "John" } });
+    ```
+- We only do the Unit testing and component testing
+- Defination of above both, why we use the Jest + RTL
+- Render, screen, userEvent of RTL
+- What to pass in expect when rendering
+- function in screen
+    - getByText
+    - getByRole
+    - queryByText - for not in dom
+    - findByText - use await before it
+    - findByRole - use await
+- various userEvent and its code
+    - click
+        ```js
+        await userEvent.click(screen.getByRole("button", { name: increment }););
+        ```
+    - input
+        ```js
+        await userEvent.type(screen.getByPlaceholderText("Email"), "john@gmail.com");
+        ```
+- check condition - toBeInTheDocument() or not.toBeInTheDocument()
+- Check 4 phase of last testing code added
 
 ————————————
 

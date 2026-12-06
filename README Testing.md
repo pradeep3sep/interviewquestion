@@ -426,7 +426,9 @@ test("spy test", () => {
 <br>
 
 > ### Testing requirement	and Suitable tool
+
 Test JavaScript functions ->	Jest
+
 Test React components ->	Jest + React Testing Library
 
 Jest is best for unit testing, not for component testing. If we want both then we can use the JEST + RTL
@@ -453,7 +455,7 @@ The main purpose is to verify whether an individual piece of logic works correct
 
 Suppose you have this function:
 
-```
+```js
 // discount.js
 
 export const calculateDiscount = (price, discount) => {
@@ -463,7 +465,7 @@ export const calculateDiscount = (price, discount) => {
 
 Now let's write a unit test using Jest.
 
-```
+```js
 // discount.test.js
 
 import { calculateDiscount } from "./discount";
@@ -475,8 +477,9 @@ test("should calculate product discount", () => {
 });
 ```
 
+<br>
 
-# **2. Component testing**
+### 2. Component testing
 
 **Component testing means testing an individual UI component to verify that it renders correctly and behaves as expected.**
 
@@ -551,8 +554,9 @@ We're checking:
 3. Does the product price appear?
 4. Does clicking the button trigger the correct callback?
 
+<br>
 
-# **3. Integration testing**
+### 3. Integration testing
 
 **Integration testing means testing whether multiple components, functions, or modules work correctly together.**
 
@@ -1246,7 +1250,11 @@ Some important methods:
 import { getUsers } from "../api/userService";
 ```
 
-We import the mocked `getUsers` function so we can configure its response and verify how many times it was called.
+We import the mocked `getUsers` function so we can configure its response and verify how `many times it was called`.
+
+```js
+expect(getUsers).toHaveBeenCalledTimes(1);
+```
 
 
 <br>
@@ -1278,11 +1286,13 @@ This configures our mocked API to return a resolved Promise containing the mock 
 
 Internally, it is conceptually similar to:
 
-```
+```js
 getUsers.mockImplementation(() => {
   return Promise.resolve(mockUsers);
 });
 ```
+
+<br>
 
 ### First test – API call and rendering users
 
