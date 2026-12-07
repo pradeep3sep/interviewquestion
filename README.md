@@ -536,6 +536,25 @@ How could you do to improve performance in React?
 <br>
 
 ————--------------Testing--------------————————
+- Code coverage can be check by npm test -- --coverage, exact figure is not in my mind but mostly part is covered.
+```
+----------------|---------|----------|---------|---------|-------------------
+File            | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+----------------|---------|----------|---------|---------|-------------------
+All files       |     100 |    82.35 |     100 |     100 |                   
+ src            |     100 |    81.81 |     100 |     100 |                   
+  App.jsx       |     100 |    81.81 |     100 |     100 | 23-25             
+ src/components |     100 |    83.33 |     100 |     100 |                   
+  UserTable.jsx |     100 |    83.33 |     100 |     100 | 53                
+----------------|---------|----------|---------|---------|-------------------
+Test Suites: 1 passed, 1 total
+Tests:       5 passed, 5 total
+Snapshots:   0 total
+```
+- Branch here means case of if and else, if is covered then 50% covered
+- Stmts and lines 
+
+
 - Lifecycle methods of jest, stage of execution
 - Matchers, type of matcher - 8
     - Equality 

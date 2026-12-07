@@ -2483,59 +2483,108 @@ But `flushSync` should be used sparingly because it forces React to flush work s
 
 > ### How will you create error boundaries in functional component
 
-In React, **we cannot create a traditional Error Boundary using only a functional component and Hooks.** React currently requires a class component to implement the built-in Error Boundary lifecycle.
+In React, **we cannot directly implement an Error Boundary using a functional component alone**, because React's Error Boundary lifecycle methods are available only in class components (React 18 and earlier).
 
-However, we can use a third-party library like `react-error-boundary` to achieve the same functionality in functional components.
+However, we can use a small class component as an Error Boundary and wrap our functional components inside it.
 
-**1. Using react-error-boundary (Recommended)**
-
-Install the package:
-
-```
-npm install react-error-boundary
-```
-
-**Example:**
+### 1. Implementation using class component
 
 ```js
-import { ErrorBoundary } from "react-error-boundary";
+import React from "react";
 
-function ErrorFallback({ error, resetErrorBoundary }) {
-    return (
-        <div>
-            <h2>Something went wrong!</h2>
-            <p>{error.message}</p>
+class ErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
 
-            <button onClick={resetErrorBoundary}>
-                Try Again
-            </button>
-        </div>
-    );
+    this.state = {
+      hasError: false
+    };
+  }
+
+  static getDerivedStateFromError(error) {
+    // Update state to show fallback UI
+    return { hasError: true };
+  }
+
+  componentDidCatch(error, errorInfo) {
+    // Log error to monitoring service
+    console.error("Error caught:", error);
+    console.error("Error Info:", errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return <h2>Something went wrong!</h2>;
+    }
+
+    return this.props.children;
+  }
+}
+
+export default ErrorBoundary;
+```
+
+**Using it with functional components**
+```js
+function UserProfile() {
+  const user = null;
+
+  // This will throw an error during rendering
+  return <h1>{user.name}</h1>;
 }
 
 function App() {
-    return (
-        <ErrorBoundary FallbackComponent={ErrorFallback}>
-            <User />
-        </ErrorBoundary>
-    );
-}
-
-function User() {
-    throw new Error("Failed to load user");
-
-    return <h1>User Component</h1>;
+  return (
+    <ErrorBoundary>
+      <UserProfile />
+    </ErrorBoundary>
+  );
 }
 
 export default App;
 ```
 
-**How it works:**
+When `UserProfile` throws an error during rendering:
 
-1. `ErrorBoundary` wraps the child component.
-2. If a child component throws an error during rendering, the boundary catches it.
-3. `ErrorFallback` displays the fallback UI.
-4. `resetErrorBoundary()` allows retrying the failed component.
+1. `getDerivedStateFromError()` updates the boundary state.
+2. `componentDidCatch()` receives the error and component stack.
+3. React renders the fallback UI.
+4. The rest of the application outside that boundary can continue working.
+
+<br>
+
+### 2. Using the external package
+
+You can use third-party libraries such as `react-error-boundary`, which provide a functional API.
+
+Example:
+
+```js
+import { ErrorBoundary } from "react-error-boundary";
+
+function Fallback({ error, resetErrorBoundary }) {
+  return (
+    <div>
+      <h2>Something went wrong!</h2>
+      <p>{error.message}</p>
+
+      <button onClick={resetErrorBoundary}>
+        Try Again
+      </button>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <ErrorBoundary FallbackComponent={Fallback}>
+      <UserProfile />
+    </ErrorBoundary>
+  );
+}
+```
+
+<br>
 
 **2. Important: What errors can Error Boundaries catch?**
 
@@ -5159,39 +5208,77 @@ import styles from "./app.module.css"
 <br>
 
 > ### What are forward refs?
-Ref forwarding is a feature that lets some components take a ref they receive, and pass it further down to a child.
 
-Try to `use less ref` hook because it directly `update the DOM` without comparing the virtual DOM in storage
+Ref forwarding is a feature that lets some components take a `ref` they `receive, and pass it further down to a child`.
 
-```js
-import React, { forwardRef } from 'react';
+The difference is between passing a ref as a **normal prop** and using React's special `ref`**attribute**.
 
-const Input = (props, ref) => {   // keep in mind, ref props me nhi aaya h
-  return <input ref={ref} {...props} />;
-};
+In React 18, these are two different things.
 
-export default forwardRef(Input);
-```
-
+### 1. Passing ref as a normal prop
 
 ```js
-import React, { useRef, useEffect } from 'react';
-import Input from './Input';
-
-function App() {
+// Parent
+function Parent() {
   const inputRef = useRef(null);
 
-  useEffect(() => {
-    inputRef.current?.focus();
-  }, []);
+  return <Child inputRef={inputRef} />;
+}
 
-  return (
-    <div>
-      <Input placeholder="Type here" ref={inputRef} />
-    </div>
-  );
+// Child
+function Child({ inputRef }) {
+  return <input ref={inputRef} />;
 }
 ```
+
+This works perfectly. But notice that we're passing `inputRef`, not `ref`.
+
+<br>
+
+### 2. Using forwardRef
+
+Suppose you want to write:
+
+```js
+// Parent
+function Parent() {
+  const inputRef = useRef(null);
+
+  return <Child ref={inputRef} />;
+}
+```
+
+#### In React 18, `ref` is a `special attribute`. React does not pass it as an ordinary prop to function components.
+
+Therefore, the child cannot receive it like this:
+
+```js
+function Child({ ref }) {
+  return <input ref={ref} />;
+}
+```
+
+Instead, we use `forwardRef`:
+
+```js
+const Child = forwardRef((props, ref) => {
+  return <input ref={ref} />;
+});
+```
+
+<br>
+
+### 3. So why do we need forwardRef?
+
+Because it provides a standard way to expose a child component's DOM element or imperative handle to its parent through React's special `ref` mechanism.
+
+| Normal prop             | forwardRef                        |
+| ----------------------- | --------------------------------- |
+| `inputRef={inputRef}`   | `ref={inputRef}`                  |
+| Ref is an ordinary prop | Ref is handled specially by React |
+| No forwardRef needed    | forwardRef required               |
+| Works in React 18       | Works in React 18                 |
+
 
 <br>
 
@@ -5275,6 +5362,46 @@ function App() {
 
 <br>
 
+> ### When we will use the local state, usecontext, redux toolkit, and localstorage
+
+
+#### When to use useState?
+
+Use for local component state
+
+When data is required only inside a particular component, use `useState`.
+
+<br>
+
+#### When to use useContext?
+
+When `multiple components` need the `same data`, and you want to `avoid prop drilling`, use Context API.
+
+**Real-world examples:**
+
+- Theme (Dark/Light).
+- Logged-in user information.
+- Language preference.
+- Authentication context.
+- Application configuration.
+
+<br>
+
+#### When to use Redux Toolkit?
+
+Use for complex application-wide state
+
+When your application has complex shared state, multiple components need to update the same data, and you need predictable state management, Redux Toolkit is a good choice.
+
+<br>
+
+#### When to use localStorage?
+
+Use for `persistent browser data`
+
+When you want `data to survive` page `refreshes and browser restarts`, use localStorage.
+
+<br>
 
 > ### What is Virtual DOM? How Virtual DOM works?
 
