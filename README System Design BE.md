@@ -3249,3 +3249,145 @@ For example:
 - The 51st request waits.
 - Once one connection finishes its query and is released, the waiting request gets that connection.
 If the queue limit is reached, new requests may receive a connection acquisition error or timeout.
+
+> ### Suppose only 1 ticket left and it is visible to 100 person and 100 person request it at same time
+
+This is a very common **concurrency problem** in backend development. It is also known as a **Race Condition**.
+
+Let's understand how you would handle this in a Node.js + Express + MySQL application.
+
+### 1. The problem
+
+Suppose:
+
+- Only 1 ticket is available.
+- 100 users see that 1 ticket is available.
+- All 100 users click the Buy Ticket button at almost the same time.
+- All 100 requests reach your Node.js backend.
+
+If your backend executes the following logic:
+
+```js
+const ticket = await db.query(
+  "SELECT available_tickets FROM events WHERE id = 1"
+);
+
+if (ticket.available_tickets > 0) {
+  await db.query(
+    "UPDATE events SET available_tickets = available_tickets - 1 WHERE id = 1"
+  );
+
+  return "Ticket booked successfully";
+}
+```
+
+**Problem:** Multiple requests can read `available_tickets = 1` before any request updates it.
+
+As a result, multiple users might get a successful booking even though only one ticket exists.
+
+<br>
+
+### Solution 1: Atomic UPDATE (Recommended)
+
+MySQL allows us to perform the availability check and decrement in a single SQL statement.
+
+```sql
+UPDATE events
+SET available_tickets = available_tickets - 1
+WHERE id = 1
+AND available_tickets > 0;
+```
+
+Now check the affected rows.
+
+```js
+const [result] = await db.execute(
+  `UPDATE events
+   SET available_tickets = available_tickets - 1
+   WHERE id = ?
+   AND available_tickets > 0`,
+  [eventId]
+);
+
+if (result.affectedRows === 1) {
+  return "Ticket booked successfully";
+}
+
+return "Sorry, ticket is no longer available";
+```
+
+**Why does this work?**
+
+MySQL executes this UPDATE atomically. Concurrent updates to the same row are serialized using row-level locking (for InnoDB).
+
+Imagine 100 requests:
+
+- Request 1 acquires the row lock.
+- It checks availability and decrements 1 to 0.
+- Other requests wait for the lock.
+- Once the first transaction commits, subsequent requests find availability as 0.
+- They update zero rows.
+
+Final result
+
+Only one user successfully books the ticket.
+
+<br>
+
+### 3. Solution 2: SELECT FOR UPDATE (Pessimistic Locking)
+
+You can also use database transactions with row-level locking.
+
+```js
+const connection = await pool.getConnection();
+
+try {
+  await connection.beginTransaction();
+
+  const [rows] = await connection.execute(
+    `SELECT available_tickets
+     FROM events
+     WHERE id = ?
+     FOR UPDATE`,
+    [eventId]
+  );
+
+  if (rows[0].available_tickets <= 0) {
+    await connection.rollback();
+    return "Ticket sold out";
+  }
+
+  await connection.execute(
+    `UPDATE events
+     SET available_tickets = available_tickets - 1
+     WHERE id = ?`,
+    [eventId]
+  );
+
+  await connection.commit();
+
+  return "Ticket booked successfully";
+
+} catch (error) {
+  await connection.rollback();
+  throw error;
+} finally {
+  connection.release();
+}
+```
+
+Here, `SELECT FOR UPDATE` locks the selected row until the transaction commits or rolls back.
+
+Other transactions trying to lock the same row must wait.
+
+<br>
+
+### What I would recommend in a real production system
+
+For a real ticketing platform, I would additionally implement:
+
+1. **Temporary reservation:** Reserve the ticket for 5–10 minutes while payment is in progress.
+2. **Payment integration:** Initiate payment after reservation.
+3. **Reservation expiry:** Release the ticket if payment fails or the reservation expires.
+4. **Idempotency:** Prevent duplicate bookings if the client retries the same request.
+5. **Database transactions:** Keep ticket inventory and booking records consistent.

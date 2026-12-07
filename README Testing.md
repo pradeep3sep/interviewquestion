@@ -1580,3 +1580,138 @@ it("calls API with correct payload when button is clicked", async () => {
     .toBeInTheDocument();
 });
 ```
+
+
+> ### Testing with the store
+
+Code of normal component
+
+<details>
+
+counterSlice.js
+```js
+import { createSlice } from "@reduxjs/toolkit";
+
+const counterSlice = createSlice({
+  name: "counter",
+  initialState: {
+    value: 0,
+  },
+  reducers: {
+    increment: (state) => {
+      state.value += 1;
+    },
+    decrement: (state) => {
+      state.value -= 1;
+    },
+  },
+});
+
+export const { increment, decrement } = counterSlice.actions;
+
+export default counterSlice.reducer;
+```
+
+store.js
+```js
+import { configureStore } from "@reduxjs/toolkit";
+import counterReducer from "./counterSlice";
+
+export const store = configureStore({
+  reducer: {
+    counter: counterReducer,
+  },
+});
+```
+
+Counter.jsx
+```js
+import React from "react";
+import { useSelector, useDispatch } from "react-redux";
+import { increment, decrement } from "./counterSlice";
+
+const Counter = () => {
+  const count = useSelector((state) => state.counter.value);
+  const dispatch = useDispatch();
+
+  return (
+    <div>
+      <h2 data-testid="count">{count}</h2>
+
+      <button onClick={() => dispatch(increment())}>
+        Increment
+      </button>
+
+      <button onClick={() => dispatch(decrement())}>
+        Decrement
+      </button>
+    </div>
+  );
+};
+
+export default Counter;
+```
+
+</details>
+
+Below is the testing code
+
+```js
+import { render, screen, fireEvent } from "@testing-library/react";
+import { Provider } from "react-redux";
+import { configureStore } from "@reduxjs/toolkit";
+
+import counterReducer from "./counterSlice";
+import Counter from "./Counter";
+
+const renderWithRedux = (initialState = { counter: { value: 0 } }) => {
+  const store = configureStore({
+    reducer: {
+      counter: counterReducer,
+    },
+    preloadedState: initialState,
+  });
+
+  render(
+    <Provider store={store}>
+      <Counter />
+    </Provider>
+  );
+
+  return store;
+};
+
+describe("Counter Component", () => {
+  test("should get the initial value from Redux store", () => {
+    renderWithRedux({ counter: { value: 10 } });
+
+    expect(screen.getByTestId("count")).toHaveTextContent("10");
+  });
+
+  test("should increment the Redux store value", () => {
+    const store = renderWithRedux();
+
+    fireEvent.click(screen.getByText("Increment"));
+
+    expect(store.getState().counter.value).toBe(1);
+    expect(screen.getByTestId("count")).toHaveTextContent("1");
+  });
+
+  test("should decrement the Redux store value", () => {
+    const store = renderWithRedux();
+
+    fireEvent.click(screen.getByText("Decrement"));
+
+    expect(store.getState().counter.value).toBe(-1);
+    expect(screen.getByTestId("count")).toHaveTextContent("-1");
+  });
+
+  test("should update UI when Redux store changes", () => {
+    const store = renderWithRedux();
+
+    store.dispatch({ type: "counter/increment" });
+
+    expect(screen.getByTestId("count")).toHaveTextContent("1");
+  });
+});
+```
