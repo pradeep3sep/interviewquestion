@@ -515,7 +515,7 @@ log for the `second`, it will show value after every second\
 5\
 5
 
-log for the `third`, it will show at instant\
+log for the `third`, it will show at instant after 1 second\
 0\
 1\
 2\
@@ -1413,12 +1413,14 @@ or
 const myPromise = () => Promise.resolve('I have resolved!');
 
 function firstFunction() {
-  myPromise().then(res => console.log(res));
-  console.log('second');
+  myPromise().then(res => {
+    console.log(res, 'from first')
+  });
+  console.log('first');
 }
 
 async function secondFunction() {
-  console.log(await myPromise());
+  console.log(await myPromise(), 'from second');
   console.log('second');
 }
 
@@ -1426,19 +1428,14 @@ firstFunction();
 secondFunction();
 ```
 
-
-- A: I have resolved!, second and I have resolved!, second
-- B: second, I have resolved! and second, I have resolved!
-- C: I have resolved!, second and second, I have resolved!
-- D: second, I have resolved! and I have resolved!, second
-
 <details>
   <summary>Answer</summary>
-  <p>Answer: D</p>
 
-  In the `firstFunction`, we (sort of) put the myPromise function aside while it was running, but continued running the other code, which is `console.log('second')` in this case. Then, the function resolved with the string `I have resolved`, which then got logged after it saw that the callstack was empty.
+first
+I have resolved! from first
+I have resolved! from second
+second
 
-With the await keyword in `secondFunction`, we literally pause the execution of an async function until the value has been resolved before moving to the next line.
 </details>
 
 ### ⭐️ Question 64.b
@@ -1448,7 +1445,10 @@ const myPromise = Promise.resolve(Promise.resolve('Promise'));
 
 function funcOne() {
   setTimeout(() => console.log('Timeout 1!'), 0);
-  myPromise.then(res => res).then(res => console.log(`${res} 1!`));
+  myPromise.then(res => {
+    console.log("res=>>",res)
+    return res
+  }).then(res => console.log(`${res} 1!`));
   console.log('Last line 1!');
 }
 
@@ -1463,16 +1463,63 @@ funcOne();
 funcTwo();
 ```
 
-- A: Promise 1! Last line 1! Promise 2! Last line 2! Timeout 1! Timeout 2!
-- B: Last line 1! Timeout 1! Promise 1! Last line 2! Promise2! Timeout 2! 
-- C: Last line 1! Promise 2! Last line 2! Promise 1! Timeout 1! Timeout 2!
-- D: Timeout 1! Promise 1! Last line 1! Promise 2! Timeout 2! Last line 2!
-
 <details>
   <summary>Answer</summary>
   <p>Answer: C</p>
+
+  Last line 1!
+  res=>> Promise
+  Promise 2!
+  Last line 2!
+  Promise 1!
+  Timeout 1!
+  Timeout 2!
+
 </details>
 
+### ⭐️ Question 130
+
+```js
+console.log(1)
+const promise = new Promise((resolve) => {
+    console.log(2)
+    resolve()
+    console.log(3)
+})
+
+console.log(4)
+
+promise.then(() => {
+    console.log(5)
+}).then(() => {
+    console.log(6)
+})
+
+console.log(7)
+
+setTimeout(() => {
+    console.log(8)
+}, 10)
+
+setTimeout(() => {
+    console.log(9)
+}, 0)
+```
+
+<details>
+  <summary>Answer</summary>
+  <p>Answer is </p>
+
+1
+2
+3
+4
+7
+5
+6
+9
+8
+</details>
 
 
 ### Question 65
@@ -3457,49 +3504,6 @@ console.log(person.age);
   if writable: true then value associated with the property can be modified else value can not be modified. 
 </details>
 
-### ⭐️ Question 130
-
-```js
-console.log(1)
-const promise = new Promise((resolve) => {
-    console.log(2)
-    resolve()
-    console.log(3)
-})
-
-console.log(4)
-
-promise.then(() => {
-    console.log(5)
-}).then(() => {
-    console.log(6)
-})
-
-console.log(7)
-
-setTimeout(() => {
-    console.log(8)
-}, 10)
-
-setTimeout(() => {
-    console.log(9)
-}, 0)
-```
-
-<details>
-  <summary>Answer</summary>
-  <p>Answer is </p>
-
-1
-2
-3
-4
-7
-5
-6
-9
-8
-</details>
 
 
 ### Question 131

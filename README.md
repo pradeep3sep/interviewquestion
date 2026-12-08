@@ -120,7 +120,7 @@ Based on the technologies we've discussed and the code you've shared:
 
 <br>
 
-- Testing - ek test karo jisme api call and component test, BE ka bhi dekhna h
+- Testing
 - write based
 
 <br>
@@ -353,6 +353,8 @@ ChangeEvent<HTMLInputElement>
 
 ———-----------react—----------------——
 - Micorfroentend code
+- functional vs class component
+- flux
 - useForward
 - redux persisst, localstorage and external package
 - limitations of useRef - (4)
@@ -466,6 +468,7 @@ watchQuery
 - How to make table
 - box model or box sizing in css
 - adjacent and general sibling in css sign and work
+- when we will choose grif and flex box
 
 ———Misc———
 - Can you give an example of an @media property other than screen
@@ -476,12 +479,19 @@ watchQuery
 
 ———S.Design——
 - microfrontend and package (Module federation)
+- Module federation configuration, shell and remote
+    child - 3
+    shell - 2
+- shared UI kaise manage krte h, communicate, routing and nested routing
 - How do microfrontend communicate - 1
+- Scalable code in react - 10
 - Optimze react app - 9
+- Access and refresh toke, flow when using the one jwt, flow when using the both
 - Accessibility in React - 5
 - Core web vital manage
 - 3 -ve & +ve of vue and react
-- FE optimization - 3 point
+- When you will chosse react and vue - 4
+- FE optimization in tagic project - 3 point
 - SEO Points
     - Meta Tags like title, description
     - OG Tags
@@ -504,34 +514,12 @@ Security
 Critical resource rendering
 - Dom,cssom, render tree, layout calc, paint 
 
-Memory leaks - 4 point
-You were given a project, you have to choose react or vue, which you will choose and why - 4
-what are the points you will keep in mind while creating a project from scratch - 10
-Lets say your build time gets increased by 8 min, how you will resolve this issue - 5
+- You were given a project, you have to choose react or vue, which you will choose and why - 4
+- what are the points you will keep in mind while creating a project from scratch - 10
+- Lets say your build time gets increased by 8 min, how you will resolve this issue - 5
+- Order in which component files are parsed
+- Memory leaks - 4 point and how you will check it and prevent it
 
-
-How could you do to improve performance in React?
-1. React.memo - HOC will help to avoid unnesessary render
-2. code splitting - lazy loading
-3. Use React.Fragments to Avoid Additional HTML Element Wrappers
-4. Throttling and Debouncing Event Action in JavaScript
-5. Avoid using Index as Key for map
-6. Avoiding Props in Initial States
-7. Using Web Workers for CPU Extensive Tasks
-8. Virtualize Long Lists
-9. Using a CDN
-10. Spreading props on DOM elements - it adds unknown HTML attribute
-11. Function component- Function is better to zip;
-12. Dependency optimization - checking how much code you are actually utilizing from dependencies
-13. Use Reselect in Redux to Avoid Frequent Re-render
-14. CSS Animations Instead of JS Animations
-15. Analyzing and Optimizing Your Webpack Bundle Bloat
-16. Consider Server-side Rendering
-17. Enable Gzip Compression on Web Server
-18. Using Immutable Data Structures
-19. Using Production Mode Flag in Webpack - limit optimizations, such as minification or removing development-only code
-20. React.PureComponent does a shallow comparison on state change
-21. Avoid Inline Function pass as prop 
 
 <br>
 

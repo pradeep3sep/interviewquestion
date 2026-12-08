@@ -8,6 +8,22 @@ A pseudo-class is used to define a special state of an element.
 
 <br>
 
+> ### When will you choose CSS grid over Flexbox?
+
+| Feature          | Grid                   | Flexbox                     |
+| ---------------- | ---------------------- | --------------------------- |
+| Dimension        | Two-dimensional        | One-dimensional             |
+| Layout control   | Rows + columns         | Row or column               |
+| Best for         | Page layouts           | Component layouts           |
+
+
+I choose CSS Grid when I need two-dimensional layout control, especially for complex page structures, dashboards, and responsive card layouts.
+
+I choose Flexbox when I need to align or distribute elements along a single direction, such as navigation bars, buttons, and component-level layouts.
+
+In real-world applications, I don't consider Grid and Flexbox competitors. I often combine both depending on the layout requirements.
+<br>
+
 
 > ### CSS Attribute Selectors
 

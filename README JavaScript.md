@@ -1,4 +1,120 @@
-> ### JavaScript itself is synchronous, but with the power of Node.js, it can handle asynchronous operations. what does async operation here means
+> ### .then() vs await while promise
+
+
+### 1. Sabse pehle `.then()`
+
+```js
+console.log('Start');
+
+Promise.resolve('Hello').then((res) => {
+  console.log(res);
+});
+
+console.log('End');
+```
+
+**Output:**
+
+```
+Start
+End
+Hello
+```
+
+Aisa kyun hua?
+
+Jab JavaScript `.then()` dekhta hai, toh:
+
+1. Promise resolve ho chuka hai.
+2. `.then()` ke andar jo callback hai, woh immediately execute nahi hota.
+3. JavaScript us callback ko **Microtask Queue** mein daal deta hai.
+4. JavaScript aage ka synchronous code execute karta hai.
+5. Jab synchronous code complete ho jata hai, tab microtask execute hota hai.
+
+Isliye pehle `Start`, phir `End`, aur last mein `Hello`.
+
+<br>
+
+### 2. Ab `async/await` samjho
+
+```js
+console.log('Start');
+
+async function getData() {
+  console.log(await Promise.resolve('Hello'));
+  console.log('Inside function');
+}
+
+getData();
+
+console.log('End');
+```
+
+**Output:**
+
+```
+Start
+End
+Hello
+Inside function
+```
+
+Yahan kya hua?
+
+Jab JavaScript `await` dekhta hai:
+
+1. `Async function` ko temporarily `pause` kar deta hai.
+2. `await` ke baad ka code baad mein execute hota hai.
+3. Is continuation ko `Microtask Queue` mein schedule kiya jata hai.
+4. JavaScript baaki synchronous code execute karta hai.
+
+### yha dhyan de ki jaise hi await milta h to ush function ko pause krta h and sirf Microtask Queue ko execute karta h and then js k sync code ko, macrotask queue ko nhi execute karta h, uske bad jo function pause hua hota h usko chaltu kr deta h
+
+
+**Important:** `await` poore JavaScript ko pause nahi karta, sirf current async function ko pause karta hai.
+
+<br>
+
+### 3. Sabse important: Microtask Queue ka order
+
+Ab maan lo:
+
+```js
+Promise.resolve().then(() => {
+  console.log('A');
+});
+
+Promise.resolve().then(() => {
+  console.log('B');
+});
+
+async function test() {
+  await Promise.resolve();
+  console.log('C');
+}
+
+test();
+
+console.log('D');
+```
+
+**Output:**
+
+```
+D
+A
+B
+C
+```
+
+<br>
+<br>
+
+### .then().then() case me first microtask me jayega and second wala wait karega ki jab first wala microtask se niklega tab second wala add hoga. first wale nikalne then sync code execute hoga then next then execute hoga then macrotask execute hoga
+
+<br>
+
+> ### JavaScript itself is synchronous, it can handle asynchronous operations. what does async operation here means
 
 When we say asynchronous operations in JavaScript, it means operations that take some time to complete, but JavaScript doesn't have to wait for them to finish before executing the next line of code.
 
@@ -12,7 +128,7 @@ The `Event Loop` is `responsible` for `coordinating asynchronous operations` and
 
 <br>
 
-### How objects are stored in memoery 
+> ### How objects are stored in memoery 
 
 Let say we have the object which is below
 

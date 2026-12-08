@@ -1205,6 +1205,8 @@ For example, you can find the exponential strength of a particular value
 
 > ### What are the merging strategies in mixins?
 
+**Mixin is a reusable object that contains component options such as data, methods, computed properties, lifecycle hooks, etc.**
+
 When a mixin and the component itself contain overlapping options
 
 1. component's data taking priority over mixins in cases of overlapping or conflicts.

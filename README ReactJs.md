@@ -6452,10 +6452,131 @@ function Example() {
 * **Widespread usage:** Functional components have become the preferred choice for many React developers.
 * **Rich ecosystem:** A growing number of libraries and tools are designed to work seamlessly with functional components and Hooks.
 
+#### Key Differences
+
+| Feature          | Functional Component            | Class Component                 |
+| ---------------- | ------------------------------- | ------------------------------- |
+| Syntax           | JavaScript function             | ES6 class                       |
+| State            | `useState`                      | `this.state`                    |
+| `this` keyword   | Not required                    | Required in many cases          |
+| Lifecycle logic  | Hooks                           | Separate lifecycle methods      |
+| Code complexity  | Generally simpler               | Generally more verbose          |
+| Hooks            | Supported                       | Not supported                   |
+| Error boundaries | Cannot directly implement       | Supported                       |
+
+
+<br>
+
+#### Lifecycle comparison
+
+| Class component        | Functional component                |
+| ---------------------- | ----------------------------------- |
+| `componentDidMount`    | `useEffect(() => {}, [])`           |
+| `componentDidUpdate`   | `useEffect(() => {}, [dependency])` |
+| `componentWillUnmount` | Cleanup function inside `useEffect` |
+
 <br>
 
 > ### Why should component names start with a capital letter?
 If you are rendering your component using JSX, the name of that component has to begin with a capital letter otherwise React will throw an error as an unrecognized tag. This convention is because only HTML elements and SVG tags can begin with a lowercase letter.
+
+<br>
+
+> ### What is Flux?
+
+Flux is an **architecture pattern** to manage application `state` using a `unidirectional (one-way) data flow`.
+
+In simple words, Flux provides a `structured way to manage shared data in an application`.
+
+<br>
+
+#### Why do we need Flux
+
+Imagine an e-commerce application:
+
+- Cart data is required in the Navbar.
+- Cart data is required on the Cart page.
+- Cart data is required on the Checkout page.
+
+Instead of managing the same data separately in different components, we can maintain it in a central Store.
+
+Flux helps us manage this shared data in a structured way.
+
+<br>
+
+#### Main components of Flux
+
+Flux has four main components:
+
+| Component  | Responsibility                              |
+| ---------- | ------------------------------------------- |
+| Action     | Describes what happened.                    |
+| Dispatcher | Sends actions to registered stores.         |
+| Store      | Holds application state and business logic. |
+| View       | Displays data and triggers actions.         |
+
+<br>
+
+#### Flux data flow
+
+Suppose a user clicks an Increment button.
+1. User clicks the button in View.
+2. View creates an Action, such as INCREMENT.
+3. Dispatcher receives the action.
+4. Dispatcher forwards the action to the Store.
+5. Store updates its state.
+6. View receives updated data and re-renders.
+
+This is called **unidirectional data flow** because data moves in one direction.
+
+<br>
+
+#### Example in JavaScript
+
+A simplified educational example:
+
+```js
+// Store
+let count = 0;
+
+function reducer(state, action) {
+  switch (action.type) {
+    case "INCREMENT":
+      return state + 1;
+
+    case "DECREMENT":
+      return state - 1;
+
+    default:
+      return state;
+  }
+}
+
+// Dispatcher
+function dispatch(action) {
+  count = reducer(count, action);
+  console.log(count);
+}
+
+// Actions
+dispatch({ type: "INCREMENT" }); // 1
+dispatch({ type: "INCREMENT" }); // 2
+dispatch({ type: "DECREMENT" }); // 1
+```
+
+This demonstrates the basic idea of actions updating centralized state. It is not a complete implementation of the original Flux architecture.
+
+<br>
+
+#### When should we use Flux?
+- When an application needs centralized state management.
+- When multiple components share the same data.
+- When we want predictable, one-way data flow.
+- When we want a structured approach to state updates.
+
+For a small React application, Context API + `useReducer` may be sufficient. For more complex state management, Redux Toolkit is a good option.
+
+**Redux toolkit is based on this architecture**
 
 <br>
 
