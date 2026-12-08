@@ -1,5 +1,6 @@
 > ### .then() vs await while promise
 
+<br>
 
 ### 1. Sabse pehle `.then()`
 
@@ -61,14 +62,7 @@ Inside function
 
 Yahan kya hua?
 
-Jab JavaScript `await` dekhta hai:
-
-1. `Async function` ko temporarily `pause` kar deta hai.
-2. `await` ke baad ka code baad mein execute hota hai.
-3. Is continuation ko `Microtask Queue` mein schedule kiya jata hai.
-4. JavaScript baaki synchronous code execute karta hai.
-
-### yha dhyan de ki jaise hi await milta h to ush function ko pause krta h and sirf Microtask Queue ko execute karta h and then js k sync code ko, macrotask queue ko nhi execute karta h, uske bad jo function pause hua hota h usko chaltu kr deta h
+### yha dhyan de ki jaise hi await milta h to ush function ko pause krta h and function k bahr jo sync js hota h usko execute karta phir Microtask Queue ko execute karta h, macrotask queue ko nhi execute karta h, uske bad jo function pause hua hota h usko chaltu kr deta h
 
 
 **Important:** `await` poore JavaScript ko pause nahi karta, sirf current async function ko pause karta hai.
@@ -110,7 +104,7 @@ C
 <br>
 <br>
 
-### .then().then() case me first microtask me jayega and second wala wait karega ki jab first wala microtask se niklega tab second wala add hoga. first wale nikalne then sync code execute hoga then next then execute hoga then macrotask execute hoga
+> ### .then().then() case me first microtask me jayega and second wala wait karega ki jab first wala microtask se niklega tab second wala add hoga. first wale nikalne then sync code execute hoga then next then execute hoga then macrotask execute hoga
 
 <br>
 
@@ -143,6 +137,8 @@ let rabbit = {
 **Note:** For the array, instead of color key, index will be the key.
 
 <br>
+
+> ### Test code
 
 ```js
 function sum(a){
@@ -195,31 +191,6 @@ Synchronous code runs **line by line**. Each operation **blocks** the next one u
 * Execution is **sequential**
 * One task at a time
 * Slow operations block the main thread
-
-**Example:**
-
-```js
-function syncTask() {
-  console.log("Start");
-  let sum = 0;
-  for (let i = 0; i < 1e9; i++) {
-    sum += i;
-  }
-  console.log("End");
-}
-
-syncTask();
-```
-
-**Output order (always same):**
-
-```
-Start
-End
-```
-
-**Problem:**
-If a task is slow (loop, heavy calculation), the UI freezes (important in browsers).
 
 <br>
 
@@ -1439,7 +1410,7 @@ console.log(score) // '20'
 <br>
 
 > ### Immediately Invoked function
-These are the function which we need only one time. when we write function and called immedialtely
+It is JavaScript function that executes immediately after it is defined.
 
 Example
 
@@ -1449,7 +1420,9 @@ Example
 })()
 ```
 
-**Primary reason** to use IIFE to obtain data privacy because any variable declared within the IIFE cannot be accessed by outside world, if you try will show error
+<br>
+
+**Primary reason** to use IIFE to obtain `data privacy` because any variable declared within the IIFE cannot be accessed by outside world, if you try will show error
 
 ```js
 (function(){
@@ -4373,11 +4346,10 @@ console.log(employees);
 
 The main difference is that **Web Components are a set of technologies used to create reusable custom HTML elements, whereas Shadow DOM is one of the technologies used inside Web Components to encapsulate their DOM and CSS.**
 
-They are related, but they are not the same thing.
 
-## **1. What are Web Components?**
+### What are Web Components?
 
-Web Components are a collection of browser-native technologies that allow developers to create reusable, custom HTML elements.
+Web Components are a collection of browser-native technologies that allow developers to `create reusable, custom HTML elements`.
 
 They consist of three main technologies:
 
@@ -4387,13 +4359,15 @@ They consist of three main technologies:
 
 Example:
 
-```
+```js
 <user-profile></user-profile>
 ```
 
 Here, `user-profile` is a custom HTML element created by a developer.
 
-## **2. What is Shadow DOM?**
+<br>
+
+### 2. What is Shadow DOM?
 
 Shadow DOM is a browser feature that allows you to attach a separate, encapsulated DOM tree to an element.
 
@@ -4406,7 +4380,7 @@ Its main purpose is to provide:
 
 Example:
 
-```
+```js
 class UserProfile extends HTMLElement {
   constructor() {
     super();
@@ -4430,13 +4404,13 @@ customElements.define("user-profile", UserProfile);
 
 Usage:
 
-```
+```js
 <user-profile></user-profile>
 ```
 
 Even if the main document has:
 
-```
+```css
 p {
   color: blue;
 }
@@ -4444,7 +4418,9 @@ p {
 
 The paragraph inside the Shadow DOM remains red because its styles are encapsulated.
 
-## **3. Difference between Shadow DOM and Web Components**
+<br>
+
+### 3. Difference between Shadow DOM and Web Components
 
 | Feature          | Shadow DOM                        | Web Components                                |
 | ---------------- | --------------------------------- | --------------------------------------------- |
@@ -4456,29 +4432,6 @@ The paragraph inside the Shadow DOM remains red because its styles are encapsula
 | HTML templates   | Not its responsibility            | Supports reusable templates                   |
 | Dependency       | Can be used independently         | Can use Shadow DOM as one of its technologies |
 
-## **4. How are they related?**
-
-## **Web Components**
-
-**Custom Elements**
-
-Define custom HTML tags
-
-**Shadow DOM**
-
-Encapsulate DOM and CSS
-
-**HTML Templates**
-
-Define reusable HTML structures
-
-## **5. Interview-ready answer**
-
-If an interviewer asks, "What is the difference between Shadow DOM and Web Components?", you can answer:
-
-"Web Components are a collection of browser-native technologies used to create reusable custom HTML elements. Shadow DOM is one of those technologies that provides DOM and CSS encapsulation. For example, when creating a custom component like a user profile card, I can use Custom Elements to define the component and Shadow DOM to isolate its internal styles and structure."
-
-**Important interview point:** Shadow DOM can also be used independently of Web Components. For example, you can attach a Shadow DOM to a regular DOM element using `element.attachShadow()`.
 
 <br>
  
@@ -4728,11 +4681,11 @@ Webpack is a module bundler for JavaScript applications
   * Js & CSS minify
   * Create the entry file
 
+<br>
+
 > ### What is loader and plugin in Webpack?
 
-
 <br>
- 
 
 > ### What is Array-Like Objects in JavaScript?
 An Array-Like object is an object that has properties and methods similar to a regular Array object but `does not possess` all the functionalities of a regular array, such as the `methods like push(), pop(), and splice()`. These objects can be `indexed like an array`, and their `property` values can be `accessed` with `bracket notation`.
@@ -7233,10 +7186,6 @@ console.log(Math.max(0, 150, 30, 20, -8, -200)) //150
 
 <br>
  
-> ### What is the difference between setTimeout, setImmediate and process.nextTick?
-
-<br>
- 
 > ### What is an empty statement and purpose of it
 In JavaScript, an empty statement is a statement that consists solely of a semicolon (;) and nothing else. It serves as a no-operation (no-op) or a placeholder where a statement is syntactically required but no action needs to be performed.
 
@@ -7281,36 +7230,6 @@ In this example:
 **Tilde (~) Range**: allows updates to the package up to the next minor version, but not the next major version.
 
 ~1.2.3 specifies a minimum version of 1.2.3 and allows any version up to, but not including, 1.3.0
-
-
-<br>
- 
-> ### What is the difference between Function constructor and function declaration
-
-1. **Function Constructor**:
-   - The `Function` constructor is a built-in JavaScript constructor function used to create new function objects dynamically.
-   - Example:
-     ```javascript
-     var add = new Function('a', 'b', 'return a + b;');
-     ```
-
-2. **Function Declaration**:
-   - Function declarations define named functions using the `function` keyword followed by the function name, parameters (if any), and function body enclosed in curly braces.
-   - Example:
-     ```javascript
-     function add(a, b) {
-         return a + b;
-     }
-     ```
-
-Key differences:
-
-- **Hoisting**: Function declarations are hoisted, while function expressions are not hoisted.
-- **Syntax**: Function declarations have a specific syntax using the `function` keyword and are defined in a more traditional way, while the Function constructor uses a string representation of the function body and arguments.
-- **Performance**: Function declarations are generally more efficient in terms of performance because they are parsed and compiled during the initial compilation phase, whereas the Function constructor is evaluated at runtime, which may result in slower performance.
-- **Clarity and Readability**: Function declarations are often preferred for their clarity and readability, as they provide a more straightforward way to define functions within the code.
-
-In most cases, function declarations are preferred due to their simplicity, clarity, and performance benefits. However, the Function constructor can be useful in certain advanced scenarios where dynamic function creation is necessary.
 
 <br>
 

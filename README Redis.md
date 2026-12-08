@@ -327,16 +327,6 @@ I would also monitor P95/P99 response latency, database query volume, Redis memo
 A high cache-hit ratio isn't necessarily good if users are receiving incorrect or outdated data.
 
 <br>
-
-### Interviewer: Suppose two requests arrive simultaneously after a Redis cache entry expires. Both requests query the database. How would you prevent duplicate database calls?
-
-Answer: I would implement request coalescing or a locking mechanism. For a distributed Node.js application, a Redis-based lock with expiry can ensure that only one instance refreshes a popular cache entry while others wait briefly or serve acceptable stale data.
-
-For production, I would also use bounded waiting, safe lock release, and database fallback to avoid hanging requests.
-
-Key senior-level principle: Caching improves performance only when data freshness, concurrency, invalidation, and failure handling are designed alongside it.
-
-<br>
 <br>
 
 > ### Data Persistence in Redis
@@ -549,6 +539,8 @@ This removes the TTL from the key.
 > ### let say we have the redis on our project, how i will cache the object which is very deep level object
 
 You can serialize the entire object into a JSON string and store it in Redis aginst the key
+
+<br>
 
 > ### What is the cache-aside pattern
 Cache-aside is a caching strategy where the application first checks Redis before querying the database. If the requested data is available in Redis, we return it directly. Otherwise, we fetch it from the database, store it in Redis with an appropriate TTL, and return it to the client. When data is updated, we generally invalidate(delete) the corresponding Redis key so that the next request loads fresh data from the database.

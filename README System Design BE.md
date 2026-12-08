@@ -315,7 +315,7 @@ User selects an image
         |
         |
 Backend (Node.js / Express)
-Authenticates user, validates request, generates pre-signed URL
+Authenticates user, validates request, generates pre-signed URL and key, share both to FE
         |
         |
       AWS S3
@@ -323,7 +323,7 @@ Receives and stores actual file directly from frontend
         |
         |
 MySQL / MongoDB
-FE hits the complete api, Stores S3 object key and file metadata
+FE hits the complete api, share the key or ule, Stores S3 object key and file metadata
 ```
 
 Notice one important thing:
@@ -3249,6 +3249,8 @@ For example:
 - The 51st request waits.
 - Once one connection finishes its query and is released, the waiting request gets that connection.
 If the queue limit is reached, new requests may receive a connection acquisition error or timeout.
+
+<br>
 
 > ### Suppose only 1 ticket left and it is visible to 100 person and 100 person request it at same time
 

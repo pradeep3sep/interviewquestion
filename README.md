@@ -127,11 +127,13 @@ Based on the technologies we've discussed and the code you've shared:
 
 --------------Node js------------
 
-- Difference Between NoSQL & RDBMS - 6
-- When will you choose SQL - 4
-- When will you choose NoSQL - 3
+- Difference Between SQL & NoSQL - 6
+- When will you choose SQL - 3 + 1
+- When will you choose NoSQL - 2 + 1
+- ACID principle
 - SOLID Principle
 - Starting server
+- Node js architecure diagram
 - Main Features of Node.js- 5
 - Core Modules - 7 and its few function
 - EventEmitter in Node.js
@@ -147,6 +149,7 @@ Based on the technologies we've discussed and the code you've shared:
 - Is node js single thread or multi thread
 - How to handle CPU-intensive tasks
 - what is Worker Thread or child thread
+- Event driven programming in node js, eg fs
 - Fields we see in monitering node js
 - Prevent memory leaks in node - 4
 - security best practices for Node.js - OWSAP - 7
@@ -164,18 +167,20 @@ Based on the technologies we've discussed and the code you've shared:
     - worker thread
     - rate limiting
 - Api versioning
+- what is API Backward Compatibility
 - use of app.use(), app.get(), router.get()
 - Error-Handling Middleware structure
 - Top 5 REST Guideline
+- Concept of Idempotence in RESTful APIs
 - Folder Structure of a REST API Project in Node.js
 - Mongoose -ODM
+- Database Sharding
 - CAP theorem
 
 <br>
 
 --------------SQL------------
-- Highest salary k 3 method h
-- create table and add data in it
+
 - difference between RANK(), DENSE_RANK(), and ROW_NUMBER() and its query
 - Filtering data (WHERE) - =><=, !=, AND, OR, IN
 - Sorting
@@ -187,11 +192,16 @@ Based on the technologies we've discussed and the code you've shared:
 - function - COUNT, SUM, AVG, MIN(), MAX() - Remeber GROUP BY use kra ya nhi ishme to
 - Jab group by kare to same cheez select me bhi chaiye
 - WHERE and HAVING in GROUP BY 
+- Partition By - defination
 - Transactions and AutoCommit
 - Foreign Keys
     - in which table we add the it
     - syntex (2 thing)
 - JOIN - Diff btw INNER JOIN, LEFT JOIN, RIGHT JOIN, Self Join and syntex
+- Indexing- which keys indexing automatically created - 3
+- Over clause
+- create table and add data in it
+- 10 MySQL query
 
 ```sql
 SELECT users.name, addresses.city
@@ -219,7 +229,20 @@ ON users.id = addresses.user_id;
 --------------MOngoDB------------
 -  insertOne, insertMany (data,options) along with ordered: false 
 - updateMany, updateOne(filter, data, options) - set , unset functionality, upsert
+- deleteOne, deleteMany(filter)
 - find, projection
+
+<br>
+
+--------------Redis------------
+
+- what is Redis, its expiration time EX PX
+- Data Persistence in Redis
+    - Redis Database Backup
+    - Append Only File
+- How you store nested object
+- What happens if two requests simultaneously encounter a cache miss
+
 
 <br>
 
@@ -239,21 +262,26 @@ ON users.id = addresses.user_id;
     - Round robin
     - Least connection
 - Public subnet and private subnet
-- SQS, before and after SQS, diagram part name, visibility, DLQ
-- SNS, pub-sub,
+- SQS, before and after SQS, diagram part name, visibility, DLQ, polling
+- SNS, pub-sub, diagram of SNS
 - Combined diagram using the SNS, SQS
 - 10,000 request
     - Load Balancer
     - Horizontal scaling
     - Redis caching
-    - Database optimization
+    - Database optimization (indexing, pooling, pagination, worker thread)
     - Rate limiting
     - SNS, SQS
 -Strucure of JWT and inside each
 - Various http response code
 - api is start giving the timeout - 5
-- 20 lakh (2 million) records in your database - 4
+- 20 lakh (2 million) records in your database 
+    - Pagination - 2 type
+    - indexing, avpoid select *
+    - Optimize join
+    - batch processing
 - 10,000 concurrent database connections - 5
+- Suppose only 1 ticket left and it is visible to 100 person and 100 person request it at same time
 
 <br>
 
@@ -338,8 +366,9 @@ Nuxt vs Next
 * exception of tuple - how you manage
 * keyof type operator - yha type k against keyof use hoga, na ki object - real object pe typeof then key of use karo
 * ReturnType<> - here also type function, if using normal fn then with typeof fn()
-* Mapped Types
 * Indexed Access Types
+* Mapped Types
+* Utility types
 * Typecasting
 * Children - RectNode
 Event	Type Annotation
@@ -441,8 +470,23 @@ watchQuery
 <br>
 
 ———-----------—JS--------------———
+- How .then vs await gets executed
 - Async defination (JS md file top)
+- LET VAR CONST
+- What is the purpose of template tag in html
 - Promise.race, Promise.any
+- defination of iife, and purpose
+- splice vs slice
+- prototype and prototype inheritance
+- What is the difference between classical inheritance and prototypal inheritance
+- scope and type and scope chain
+- Object.entries(newObj), Object.keys(newObj), Object.values(newObj)
+- Web Worker
+- web components, shadow dom
+- What are the differences between cookie, local storage and session storage - 3
+- protoype createion - 3 ways
+- ES 6
+- normal function vs arrow function - 4
 - When we talk about the variable like let or var, then it is based on position where the function is written, while for the "this", it refers to where is called.
 - Infinite Currying
 - also get the solution for the sum(1)(2)
@@ -478,11 +522,13 @@ watchQuery
 - Polyfill of flat,shift,unshift
 
 ———S.Design——
+- Design of light/dark mode and theme
+-  handle token refresh and concurrent api request when got the 401 error
 - microfrontend and package (Module federation)
 - Module federation configuration, shell and remote
-    child - 3
+    remote - 3
     shell - 2
-- shared UI kaise manage krte h, communicate, routing and nested routing
+- shared UI kaise manage krte h, communicate, routing and nested routing, exposed the state to remote
 - How do microfrontend communicate - 1
 - Scalable code in react - 10
 - Optimze react app - 9
@@ -519,7 +565,18 @@ Critical resource rendering
 - Lets say your build time gets increased by 8 min, how you will resolve this issue - 5
 - Order in which component files are parsed
 - Memory leaks - 4 point and how you will check it and prevent it
-
+- 8 Popular Network Protocols
+    - HTTP
+    - HTTP 3
+    - HTTPS
+    - Websocket
+    - TCP
+    - UDP
+    - SMTP
+    - FTP
+- Communication Technique - 5
+- Normalization of data
+- How would you keep cache and database in sync
 
 <br>
 

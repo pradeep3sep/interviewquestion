@@ -10,12 +10,12 @@ Visit above url for details of Event loop
 - We can use the zod validation of the payload. first we define the schema through zod and then validate it
 - Instaed of making functions in the utils, We can also make function in the model or schema file. So the function related to that schema to be available in the file.
 - Avoid complex `Regular Expression`, it blocks main thread
-- `service calling another service` - Basicallly ek service layer bnayenge like first axios configure karnege, then payment.service.js create karenge, jisme various function honge like getData, postData, updateData, aur infunction ko export karenge
+- `service calling another service` - Basicallly ek service layer bnayenge like first axios configure karnege, then payment.service.js create karenge, jisme various function honge like getData, postData, updateData, aur in functions ko export karenge
 
 <br>
 <br>
 
-> ### What is the Difference Between NoSQL & RDBMS?
+> ### What is the Difference Between SQL & NoSQL?
 
 **SQL (MySQL, PostgreSQL)** - Data is stored in tables. We define schemas, columns, data types, primary keys, foreign keys, and relationships.
 
@@ -23,7 +23,7 @@ Visit above url for details of Event loop
 
 <br>
 
-| Feature          | RDBMS                                                    | NoSQL                                  |
+| Feature          | SQL                                                    | NoSQL                                  |
 | ---------------- | -------------------------------------------------------- | -------------------------------------- |
 | Data structure   | Tables                                                   | Documents, key-value, etc.             |
 | Schema           | Generally predefined                                     | Often flexible                         |
@@ -314,12 +314,160 @@ After some time:
 <br>
 <br>
 
+> ### What is ACID principle
+
+ACID stands for:
+
+- **A** – Atomicity
+- **C** – Consistency
+- **I** – Isolation
+- **D** – Durability
+
+<br>
+
+### 1. Atomicity – All or Nothing
+
+A transaction should either complete entirely or not happen at all.
+
+<details>
+
+**Example: Bank transfer**
+
+Suppose Rahul transfers ₹1,000 to Amit.
+
+Two operations are involved:
+
+1. Deduct ₹1,000 from Rahul's account.
+2. Add ₹1,000 to Amit's account.
+
+What if the first operation succeeds but the second fails?
+
+Without atomicity, Rahul loses ₹1,000, but Amit doesn't receive it.
+
+Atomicity ensures that if any operation fails, the entire transaction is rolled back.
+
+```sql
+START TRANSACTION;
+
+UPDATE accounts
+SET balance = balance - 1000
+WHERE user_id = 1;
+
+UPDATE accounts
+SET balance = balance + 1000
+WHERE user_id = 2;
+
+COMMIT;
+```
+
+If something fails:
+
+```
+ROLLBACK;
+```
+
+</details>
+
+### 2. Consistency – Maintain Valid Data
+
+A transaction must take the database from one valid state to another valid state.
+
+It should never violate defined database constraints or business rules.
+
+<details>
+
+**Example:**
+
+Suppose an account balance cannot be negative.
+
+Initial balance = ₹5,000.
+
+A transaction attempts to deduct ₹6,000.
+
+This violates the business rule, so the transaction should fail.
+
+```sql
+UPDATE accounts
+SET balance = balance - 6000
+WHERE user_id = 1
+AND balance >= 6000;
+```
+
+Consistency ensures database constraints and business rules remain satisfied.
+
+</details>
+
+<br>
+
+### 3. Isolation – Transactions Should Not Interfere
+
+When multiple transactions execute simultaneously, they should not interfere with each other's intermediate operations.
+
+**Example:**
+
+Suppose two users are booking the last available movie ticket simultaneously.
+
+- Transaction A checks availability: 1 ticket.
+- Transaction B checks availability: 1 ticket.
+- Both attempt to book it.
+
+Without proper isolation, both might successfully book the same ticket.
+
+Isolation ensures concurrent transactions behave correctly according to the database's isolation level.
+
+Common MySQL isolation levels:
+
+1. READ UNCOMMITTED
+2. READ COMMITTED
+3. REPEATABLE READ (MySQL InnoDB default)
+4. SERIALIZABLE
+
+<br>
+
+### 4. Durability – Once Committed, Data Is Permanent
+
+Once a transaction is successfully committed, its changes must survive system crashes or restarts.
+
+<details>
+
+**Example:**
+
+Rahul transfers ₹1,000 to Amit.
+
+The database executes:
+
+```
+COMMIT;
+```
+
+Immediately after that, the database server crashes.
+
+When the server restarts, the committed transaction should still be reflected in the database.
+
+MySQL InnoDB uses mechanisms such as redo logs to support durability.
+
+</details>
+
+#### Quick revision
+
+| Principle   | Meaning                                             | Example                                               |
+| ----------- | --------------------------------------------------- | ----------------------------------------------------- |
+| Atomicity   | All or nothing                                      | Both bank transfer operations succeed or neither does |
+| Consistency | Maintain valid data                                 | Account balance cannot violate business rules         |
+| Isolation   | Concurrent transactions don't interfere incorrectly | Two users cannot book the same last ticket            |
+| Durability  | Committed data persists                             | Data survives a server crash                          |
+
+<br>
+<br>
+
 > ### What is the difference between concurrency and parallelism?
 
 **Concurrency and Parallelism are two ways of executing multiple tasks, but the key difference is how those tasks are executed.**
 
 - **Concurrency:** Multiple tasks make progress during `overlapping periods`, but they don't necessarily execute at the exact same time.
 - **Parallelism:** Multiple tasks `execute at the exact same time`, typically using multiple CPU cores.
+
+<details>
 
 Let's understand this with examples, especially from a Node.js perspective.
 
@@ -383,6 +531,8 @@ In Node.js, you can achieve this using:
 - Worker Threads
 - Child Processes
 - Cluster (multiple Node.js processes)
+
+</details>
 
 <br>
 
@@ -2070,11 +2220,13 @@ This step-by-step process ensures that JavaScript code is executed as quickly an
 
 ### Explanation of each phase
 
-**1. Timers Phase:** In this phase, all `callbacks` that were set using  `setTimeout` or `setInterval` are executed. These timers are checked, and if their time has expired, their corresponding callbacks are added to the callback queue for execution.
+**Har phase ka callback execute hota h**
 
-**2. Poll Phase:** After timers, the event loop enters the Poll phase, which is crucial because it handles `I/O callbacks`. For instance, when you perform a file read operation using `fs.readFile` , the callback associated with this I/O operation will be executed in this phase. The Poll phase is responsible for handling all I/Orelated tasks, making it one of the most important phases in the event loop.
+**1. Timers Phase callback:** In this phase, all `callbacks` that were set using  `setTimeout` or `setInterval` are executed. These timers are checked, and if their time has expired, their corresponding callbacks are added to the callback queue for execution.
 
-**3. Check Phase:** Next is the Check phase, where `callbacks` scheduled by the `setImmediate` function are executed. This utility API allows you to execute callbacks immediately after the Poll phase, giving you more control over the order of operations.
+**2. Poll Phase callback:** After timers, the event loop enters the Poll phase, which is crucial because it handles `I/O callbacks`. For instance, when you perform a file read operation using `fs.readFile` , the `callback associated with this I/O operation` will be executed in this phase. The Poll phase is responsible for handling all I/Orelated tasks, making it one of the most important phases in the event loop.
+
+**3. Check Phase callback:** Next is the Check phase, where `callbacks` scheduled by the `setImmediate` function are executed. This utility API allows you to execute callbacks immediately after the Poll phase, giving you more control over the order of operations.
 
 **4. Close Callbacks Phase:** Finally, in the Close Callbacks phase, any `callbacks` `associated with closing operations`, such as `socket closures`, are handled. This phase is typically used for cleanup tasks, ensuring that resources are properly released.
 
@@ -2141,47 +2293,12 @@ The important ordering is:
 2. `process.nextTick()` callbacks.
 3. Event Loop phases, including timers and check (`setImmediate`).
 
-
-#### What is the practical use of nextTick()?
-
-One common use case is ensuring that an operation is asynchronous, even when some work can be completed immediately.
-
-Example:
-
-```js
-function fetchUser(callback) {
-    const user = { id: 1, name: "John" };
-
-    process.nextTick(() => {
-        callback(user);
-    });
-}
-
-console.log("Before");
-
-fetchUser((user) => {
-    console.log(user);
-});
-
-console.log("After");
-```
-
-Output:
-
-```
-Before
-After
-{ id: 1, name: 'John' }
-```
-
-Here, `process.nextTick()` ensures that the callback doesn't execute synchronously.
-
 <br>
 
 > ### Thread pool in libuv
 
 How Libuv Thread Pool Works in Node.js
-1. Whenever Node.js encounters certain asynchronous operations, `Libuv handles` them using its `thread pool`.
+1. Whenever Node.js encounters `certain asynchronous operations`, `Libuv handles` them using its `thread pool`.
 2. example, reading a file like `fs.readFile()`, Libuv `assigns` that task to one of the available `threads in its thread pool`.
 3. The assigned `thread` makes a `request` to the `operating system` to perform the `file-reading operation`.
 4. While the file is being read, that particular `thread remains occupied` and cannot execute another task.
@@ -2820,7 +2937,7 @@ process.on('warning', (warning) => {
 2. **Prevent SQL Injection and NoSQL Injection** 
 
     For MySQL
-    ```
+    ```js
     // avoid
     const query = `SELECT * FROM users WHERE email = '${email}'`;
 
@@ -2831,7 +2948,7 @@ process.on('warning', (warning) => {
     );
     ```
     For Mongodb
-    ```
+    ```js
     // Avoid
     const user = await User.findOne(req.body);
 
@@ -2951,74 +3068,6 @@ Use **`ws`** to handle the WebSocket handshake, connections, and messages. Here�
 The server accepts the upgrade automatically, creates a socket for each client, and handles incoming messages through events. You can also attach `ws` to an existing HTTP server. [`ws` documentation](https://github.com/websockets/ws)
 
 **For production**, I’d authenticate and validate browser origins before accepting the upgrade, authorize message operations, use `wss://`, add ping/pong heartbeats, bound outgoing buffers, and drain connections during deployment. Those controls turn the basic server into something suitable for sustained traffic.
-
-</details>
-
-<br>
-
-> ### How can you create a simple TCP server in Node.js?
-
-<details>
-
-Use Node.js’s built-in **`net` module**. It creates TCP servers without HTTP routing or headers.
-
-Save this as `server.cjs`:
-
-```js
-const net = require('node:net');
-
-const server = net.createServer((socket) => {
-  console.log('Client connected');
-
-  socket.on('error', (error) => {
-    console.error('Socket error:', error.message);
-  });
-
-  // Echo incoming bytes back to the client.
-  // pipe() handles stream backpressure.
-  socket.pipe(socket);
-});
-
-server.on('error', (error) => {
-  console.error('Server error:', error.message);
-});
-
-server.listen(4000, '127.0.0.1', () => {
-  console.log('TCP server listening on port 4000');
-});
-```
-
-Run it:
-
-```bash
-node server.cjs
-```
-
-To test it, save this as `client.cjs` and run it in another terminal:
-
-```js
-const net = require('node:net');
-
-const client = net.createConnection({
-  host: '127.0.0.1',
-  port: 4000
-}, () => {
-  client.end('Hello TCP!\n');
-});
-
-client.on('data', (chunk) => process.stdout.write(chunk));
-client.on('error', console.error);
-```
-
-```bash
-node client.cjs
-```
-
-The client prints `Hello TCP!`.
-
-**The important interview detail:** TCP is an ordered byte stream, with **no message boundaries**. One write can arrive across multiple `data` events, and multiple writes can arrive together. For a real application protocol, define framing—for example, newline-delimited messages or length-prefixed payloads—and enforce buffer limits.
-
-For production, also handle idle timeouts, connection limits, graceful shutdown, and TLS through `node:tls` when encryption is required.
 
 </details>
 

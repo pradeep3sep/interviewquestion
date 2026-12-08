@@ -1,4 +1,4 @@
-> ### In typescript, lets say we have added some key value pair in api payload which is not in the ts, whar will happen
+> ### In typescript, lets say we have added some key value pair in api payload which is not in the ts, what will happen
 In TypeScript, if you add an extra key-value pair to an API payload that is **not defined in the TypeScript interface or type**, TypeScript generally does not throw an error at runtime. TypeScript throws a **compile-time error**
 
 <br>
@@ -1137,29 +1137,6 @@ type key = "age";
 type Age = Person[key];
 ```
 
-<br>
-<br>
-
-### Mapped Types
-mapped type is like using mapping function of JS on types of Typescript
-
-```ts
-type CreateMutable<Type> = {
- readonly [Property in keyof Type]: Type[Property]; 
-};
-// [Property in keyof Type] is loop part, Property is like 'e' of map function of js and 'keyof Type' gives the array
-
-type LockedAccount = {
- readonly id: string;
- readonly name: string;
-};
-type UnlockedAccount = CreateMutable<LockedAccount>;
-// on hover over you will see UnlockedAccount
-/* type UnlockedAccount = {
-    readonly id: string;
-    readonly name: string;
-}*/
-```
 <br>
 <br>
 

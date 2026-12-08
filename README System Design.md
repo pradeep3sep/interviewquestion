@@ -117,7 +117,7 @@ button {
 
 > ### how you handle token refresh and concurrent api request(when many api fails with 401 at a time, becuse it cause request of multiple refresh api call)
 
-#### **1. What happens in real life?**
+#### 1. What happens in real life?
 
 Suppose 5 API requests are running simultaneously:
 
@@ -143,7 +143,9 @@ With proper handling:
 - Once the new token is received, pending requests are retried.
 - If refresh fails, the user is logged out.
 
-## **2. Axios implementation (production-style)**
+<br>
+
+#### 2. Axios implementation (production-style)
 
 Assuming the backend sets the access token and refresh token in **HttpOnly cookies**, we don't need to read or store tokens in JavaScript. The browser sends cookies automatically when `withCredentials: true` is enabled.
 
@@ -207,17 +209,14 @@ api.interceptors.response.use(
 export default api;
 ```
 
+<br>
+
 #### Senior-level interview answer
 
-> In our application, we handle token refresh using Axios response interceptors. Whenever an API request returns 401 due to an expired access token, we intercept that response and initiate a refresh token request.
->
-> To handle concurrent requests, I maintain a shared refresh promise. If multiple API requests fail with 401 simultaneously, only the first request initiates the refresh API call, while the remaining requests wait for the same promise. Once the refresh succeeds, the backend sets the updated tokens in HttpOnly cookies, and we retry the original failed requests.
->
-> We also mark the original request with a retry flag to prevent infinite retry loops. If the refresh token is expired or revoked, we clear the session and redirect the user to the login page.
->
-> This avoids duplicate refresh calls, handles concurrent requests safely, and provides a consistent authentication flow.
-
-**Interview tip:** Since your authentication flow uses backend-set cookies, you don't need to manually attach the access token in an Axios Authorization header. With `withCredentials: true`, cookies are sent automatically, subject to cookie and CORS configuration. Also, the backend should distinguish an expired access token from other authorization failures so you don't unnecessarily refresh on every `401`.
+- In our application, we handle token refresh using Axios response interceptors. Whenever an API request returns 401 due to an expired access token, we intercept that response and initiate a refresh token request.
+- To handle concurrent requests, I maintain a shared refresh promise. If multiple API requests fail with 401 simultaneously, only the first request initiates the refresh API call, while the remaining requests wait for the same promise. Once the refresh succeeds, the backend sets the updated tokens in HttpOnly cookies, and we retry the original failed requests.
+- We also mark the original request with a retry flag to prevent infinite retry loops. If the refresh token is expired or revoked, we clear the session and redirect the user to the login page.
+- This avoids duplicate refresh calls, handles concurrent requests safely, and provides a consistent authentication flow.
 
 <br>
 <br>
@@ -6452,39 +6451,22 @@ Vertical scaling is ideal when high elasticity isn’t required or when distribu
 
 > ### What challenges arise in horizontal scaling and how would you solve them?
 
-#### 1️⃣ State Management
+#### State Management
 
 * **Solution:**
   Use external stores like **Redis** or **Memcached** for sessions
 
-#### 2️⃣ Data Consistency
-
-* **Solution:**
-
-  * Distributed transactions
-  * Eventual consistency patterns
-  * CQRS
-
-#### 3️⃣ Load Distribution
+#### Load Distribution
 
 * **Solution:**
   Use smart load balancers (least-connections, IP hashing)
 
-#### 4️⃣ Service Discovery
-
-* **Solution:**
-  Use tools like:
-
-  * **Consul**
-  * **Eureka**
-  * Cloud-native DNS-based discovery
-
-#### 5️⃣ Deployment & Orchestration
+#### Deployment & Orchestration
 
 * **Solution:**
   Use containers (**Docker**) and orchestrators like **Kubernetes**
 
-#### 6️⃣ Increased Latency
+#### Increased Latency
 
 * **Solution:**
 
@@ -6504,7 +6486,7 @@ Vertical scaling is ideal when high elasticity isn’t required or when distribu
 
 <br>
 
-### What is polyglot persistence? Why might an architecture choose to use multiple types of databases?
+> ### What is polyglot persistence? Why might an architecture choose to use multiple types of databases?
 
 * Polyglot Persistence is the practice of using different types of databases within the same system, each optimized for a specific use case.
 
@@ -6522,7 +6504,7 @@ Vertical scaling is ideal when high elasticity isn’t required or when distribu
 
 <br>
 
-### What is the difference between latency and throughput?
+> ### What is the difference between latency and throughput?
 
 Latency and throughput measure different aspects of system performance:
 
@@ -6539,7 +6521,7 @@ These metrics often trade off — optimizing one can negatively impact the other
 
 <br>
 
-### How do SLAs, SLOs, and SLIs differ? Provide real-world examples.
+> ### How do SLAs, SLOs, and SLIs differ? Provide real-world examples.
 
 - **SLA (Service Level Agreement)**\
 A contractual commitment with customers\
@@ -6561,7 +6543,7 @@ An e-commerce platform might:
 
 <br>
 
-### Why are percentiles (like P95, P99) important in performance monitoring?
+> ### Why are percentiles (like P95, P99) important in performance monitoring?
 
 Imagine:
 - P50 = 100 ms
@@ -6581,63 +6563,7 @@ In simple words:
 
 <br>
 
-### What strategies would you use to identify a system’s performance bottleneck?
-- Use profiling and monitoring tools (e.g., New Relic, Grafana, Datadog)
-- Database calls
-- Service-to-service latency
-- Cache hits vs misses
-- Inspect resource metrics: CPU, memory, disk I/O, network latency
-- Perform load testing to simulate pressure and expose limits
-- Analyze logs and distributed traces to pinpoint slow operations
-
-<br>
-
-### What tools or techniques have you used for performance testing and monitoring?
-
-**Performance Testing:**
-- JMeter
-- k6
-- Locust
-
-**Monitoring & Observability:**
-- Prometheus + Grafana
-- New Relic
-- Datadog
-- AWS CloudWatch
-
-**Techniques:**
-- APM tools for tracing request paths and slow spans
-- Synthetic monitoring for uptime
-- Real User Monitoring (RUM) for client-side performance
-- Alerts on SLO breaches, CPU/memory spikes, and error rates
-
-<br>
-
-### How would you design a system to handle sudden traffic spikes?
-
-- Use autoscaling (e.g., AWS Auto Scaling Groups, Kubernetes HPA)
-- Use CDNs to offload static content
-- Implement queueing systems (e.g., Apache Kafka, Amazon SQS) to absorb bursts
-- Apply circuit breakers to prevent cascading failures
-- Keep services stateless for fast horizontal scaling
-
-<br>
-
-### What are write-through vs. write-back caching strategies?
-
-- **Write-through caching**
-Data is written to both the cache and the database simultaneously
-- Ensures strong consistency
-- Slower write performance
-
-- **Write-back (write-behind) caching**
-Data is written to the cache first; database updates happen asynchronously
-- Faster writes
-- Risk of data loss if the cache fails before persistence
-
-<br>
-
-### What eviction strategy would you choose for a memory-limited system?
+> ### What eviction strategy would you choose for a memory-limited system?
 
 - **LRU (Least Recently Used)**
 Best when recently accessed items are likely to be reused
@@ -6660,162 +6586,6 @@ Most commonly used
 - `On an update, it updates the database and invalidates the cache`.
 - Cache gets populated only when required.
 
-#### B. Write Through Cache
-
-- Application writes data to the cache.
-- Cache updates the database as part of the write operation.
-- Both are updated before the operation is considered successful.
-
-**Advantage:** Cache contains fresh data after successful writes.
-
-**Disadvantage:** Write latency increases because database updates are also required.
-
-#### C. Write Behind (Write Back)
-
-- Application writes data into the cache first.
-- Cache acknowledges the write.
-- Database update happens asynchronously later.
-
-[12 Caching Patterns Every Engineer Should Know: From Cache-Aside to Bloom Filters](https://images.openai.com/static-rsc-4/LNols9HptK19jhI0TBzwtIxxGtw_dRxX9bkucvQLpahzmdNrIeG8hFDeiv0ORq-sm6Y0FevSdrARnvR6AqlcxoBiSfy2I2M5AgGkKzN9pirNFYGD3nLnOHJ7EKTqXx7b1Uxh6SzD1ylAIpc0PY7Ka9gOpYd42jyoGpjcdWkx4No?purpose=inline)
-
-[designgurus.substack.com](https://designgurus.substack.com/p/12-caching-patterns-in-one-visual?utm_source=chatgpt.com)
-
-**Advantage:** Very fast write operations.
-
-**Disadvantage:** If cache data is lost before reaching the database, you can lose data.
-
-**Use case:** High-throughput systems where asynchronous persistence is acceptable.
-
-#### D. Event-Driven Cache Invalidation
-
-This is useful in distributed systems.
-
-Suppose you have multiple Node.js services:
-
-- User Service
-- Order Service
-- Product Service
-
-When User Service updates a user in MongoDB, it publishes an event through Kafka or another message broker.
-
-Other services that maintain relevant cached copies consume the event and invalidate their respective cache entries.
-
-Example event:
-
-```
-{
-  event: "USER_UPDATED",
-  userId: 101,
-  timestamp: Date.now()
-}
-```
-
-**Advantage:** Multiple services can synchronize their caches without directly depending on each other.
-
-**Disadvantage:** Events can be delayed or lost if the publishing and delivery process isn't reliable.
-
-A common production solution is the **Transactional Outbox Pattern**:
-
-1. Update the business document in MongoDB.
-2. Save an event in an outbox collection in the same MongoDB transaction.
-3. A background worker reads pending events.
-4. Publish them to Kafka.
-5. Consumers invalidate their caches.
-6. Mark events as processed.
-
-This avoids the problem of successfully updating MongoDB but failing to publish the corresponding event.
-
-#### **5. Important: What if cache invalidation fails?**
-
-This is a common follow-up interview question.
-
-Consider this scenario:
-
-1. MongoDB successfully updates the user.
-2. Redis is temporarily unavailable.
-3. Cache deletion fails.
-4. Old data remains in Redis.
-
-Now your application can still return stale data.
-
-**How do we handle this?**
-
-Use multiple techniques:
-
-| Technique            | Purpose                                                       |
-| -------------------- | ------------------------------------------------------------- |
-| TTL (Time To Live)   | Automatically expires old cache data                          |
-| Retry mechanism      | Retries failed cache invalidation                             |
-| Message Queue        | Processes invalidation events asynchronously                  |
-| Transactional Outbox | Ensures database updates and event publishing are coordinated |
-| Versioning           | Helps identify stale cached data                              |
-
-#### **TTL example**
-
-```
-await redis.set(
-  "user:101",
-  JSON.stringify(user),
-  { EX: 3600 }
-);
-```
-
-Here, Redis automatically expires the cache after 3600 seconds (1 hour).
-
-TTL is a safety mechanism, not a complete synchronization solution.
-
-#### **6. Another important problem: Race condition**
-
-Imagine two requests running simultaneously:
-
-- Request A reads old data from MongoDB.
-- Request B updates MongoDB and deletes the Redis key.
-- Request A now stores its previously fetched old data in Redis.
-
-Redis again contains stale data!
-
-This is called a **cache race condition**.
-
-Possible solutions:
-
-- Use version numbers with cached records.
-- Use distributed locking where appropriate.
-- Use atomic cache operations or compare-and-set logic.
-- Coordinate cache population and invalidation for critical data.
-
-For highly concurrent systems, simple cache deletion alone may not guarantee strong consistency.
-
-#### **7. Interview comparison**
-
-| Approach      | Consistency              | Performance      |
-| ------------- | ------------------------ | ---------------- |
-| Cache Aside   | Eventual                 | Good             |
-| Write Through | Stronger, if coordinated | Slower writes    |
-| Write Behind  | Eventual                 | Very fast writes |
-| Event Driven  | Eventual                 | Scalable         |
-
-## **8. How to answer in an interview (5+ YOE)**
-
-You can give this answer:
-
-> I would generally use the Cache Aside pattern with Redis and MongoDB.
->
-> For read operations, I first check Redis. If the data exists, I return it directly. Otherwise, I fetch it from MongoDB and populate Redis with an appropriate TTL.
->
-> For write operations, I update MongoDB first and then invalidate the corresponding Redis key. On the next read, the cache gets populated with fresh data.
->
-> For distributed systems, where multiple services maintain their own caches, I would use event-driven invalidation through Kafka or another message broker.
->
-> To make event publishing reliable, I would consider the Transactional Outbox Pattern.
->
-> I would also implement TTL, retries, and monitoring to handle cache invalidation failures. For highly concurrent scenarios, I would consider versioning or locking to prevent stale data from being repopulated.
-
-Key takeaway
-
-**For most applications: Cache Aside + Cache Invalidation + TTL is a good starting point.**
-
-For large distributed systems: Add event-driven invalidation and the Transactional Outbox Pattern.
-
 <br>
 
 ### What are the potential downsides or risks of aggressive caching?
@@ -6825,15 +6595,3 @@ For large distributed systems: Add event-driven invalidation and the Transaction
 - **System complexity** – Cache invalidation and consistency logic increase architectural complexity
 
 <br>
-
-### How would you implement Redis caching in a web application?
-- Use Redis as a key-value store (e.g., `product:123 → productData`)
-- On cache miss:
-- Fetch data from database
-- Store it in Redis with a TTL
-- On cache hit:
-- Return data directly from Redis
-- Use language-specific libraries:
-- StackExchange.Redis (C#)
-- redis-py (Python)
-- ioredis (Node.js)

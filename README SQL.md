@@ -1310,7 +1310,9 @@ ROLLBACK;
 
 The deduction will also be reverted.
 
-> ### What is AutoCommit in MySQL?**
+<br>
+
+> ### What is AutoCommit in MySQL?
 
 AutoCommit determines whether MySQL automatically commits each SQL statement after successful execution.
 
@@ -2497,37 +2499,6 @@ FROM employees;
 ```
 
 ### Keep in mind CONSTRAINT is basically add on validation. means existing plus this one
-
-### How do you find the second highest salary from an Employee table?
-
-```sql
-SELECT MAX(salary) AS SecondHighest
-FROM employees
-WHERE salary < (SELECT MAX(salary) FROM employees);
----------------
-SELECT DISTINCT salary
-FROM employees
-ORDER BY salary DESC
-LIMIT 1 OFFSET 1;
-```
-
-### How do you detect and remove duplicate records from a table?
-
-```sql
--- To find duplicates:
-SELECT name, COUNT(*)
-FROM employees
-GROUP BY name
-HAVING COUNT(*) > 1;
-
--- To delete duplicates (keeping the lowest ID)
-DELETE FROM employees
-WHERE id NOT IN (
-SELECT MIN(id)
-FROM employees
-GROUP BY name, department_id, salary);
-```
-
 
 <br>
 
