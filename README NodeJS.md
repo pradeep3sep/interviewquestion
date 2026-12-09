@@ -934,6 +934,169 @@ You can inject either implementation.
 <br>
 <br>
 
+> ### Various cases of next() middileware in express
+
+#### Difference between all three
+
+| Code                        | Behaviour                                  |
+| --------------------------- | ------------------------------------------ |
+| `next()`                    | Moves to next middleware                   |
+| `next("route")`             | Skips remaining callbacks of current route |
+| `next("anything")`          | Enters error-handling flow                 |
+| `next(new Error("Failed"))` | Enters error-handling flow                 |
+
+<br>
+
+#### 1. First, understand normal `next()`
+
+Normally, when you call `next()`, Express moves execution to the next middleware in the stack.
+
+<details>
+
+```js
+const express = require("express");
+const app = express();
+
+app.use((req, res, next) => {
+    console.log("Middleware 1");
+    next();
+});
+
+app.use((req, res, next) => {
+    console.log("Middleware 2");
+    next();
+});
+
+app.get("/", (req, res) => {
+    console.log("Route handler");
+    res.send("Hello World");
+});
+
+app.listen(3000);
+```
+
+**Output:**
+
+```
+Middleware 1
+Middleware 2
+Route handler
+```
+
+</details>
+
+<br>
+
+#### 2. What happens with `next("anything")`
+
+<details>
+
+```js
+app.use((req, res, next) => {
+    console.log("Middleware 1");
+    next("anything");
+});
+
+app.use((req, res, next) => {
+    console.log("Middleware 2");
+    next();
+});
+
+app.get("/", (req, res) => {
+    console.log("Route handler");
+    res.send("Hello World");
+});
+
+// Error-handling middleware
+app.use((err, req, res, next) => {
+    console.log("Error middleware");
+    console.log(err);
+
+    res.status(500).send("Something went wrong");
+});
+```
+
+**Output:**
+
+```
+Middleware 1
+Error middleware
+anything
+```
+
+Notice that Middleware 2 and the route handler were skipped.
+
+Why?
+
+Because Express interprets a `non-special string` passed to next() as an `error`.
+
+Instead of moving to the next normal middleware, Express skips normal middleware and route handlers and searches for an error-handling middleware.
+
+</details>
+
+#### 3. Important: `next("route")` is different!
+
+<details>
+
+Express has a special case:
+
+```js
+next("route");
+```
+
+It `does NOT` `trigger error-handling` middleware.
+
+Instead, `it skips` the `remaining callbacks` of the current route and `looks` for the `next matching route`.
+
+```js
+app.get(
+    "/user",
+    (req, res, next) => {
+        console.log("Route Middleware 1");
+        next("route");
+    },
+    (req, res) => {
+        console.log("Route Handler 1");
+        res.send("First route");
+    }
+);
+
+app.get("/user", (req, res) => {
+    console.log("Second route");
+    res.send("Second route");
+});
+```
+
+**Output:**
+
+```
+Route Middleware 1
+Second route
+```
+</details>
+
+<br>
+
+> ### How you gonna design the logout from a device and logout from all device functionality.
+
+I would implement a centralized session management system where every successful login creates a separate session record in the database. Each `session` has its own refresh token, device information, expiry, and revocation status.
+
+For logout from a particular device, I would identify the current session using the session ID embedded in the JWT and revoke only that session. For logout from all devices, I would revoke all active sessions associated with the authenticated user.
+
+I would also maintain session validation in the authentication middleware. This is important because revoking a refresh token alone doesn't invalidate an already-issued access token. By validating the session ID against Redis or the database, I can reject requests from revoked sessions immediately on their next request.
+
+Finally, I would implement refresh-token rotation to prevent reuse of previously issued refresh tokens.
+
+<br>
+
+> ### Logout when not managing multiple devices
+
+We just set cokkies empty in the browser and clear the secured token from the browser
+
+
+<br>
+<br>
+
 > ### Starting a server using Node.js
 
 ```js

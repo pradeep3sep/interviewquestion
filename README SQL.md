@@ -136,6 +136,22 @@ ORMs can help parameterize queries, but unsafe raw SQL can still introduce SQL i
 
 <br>
 
+> ### How will you check and optimize the SQL Query
+
+**Optimization**
+1. use caching, which can be single or multiple
+2. Avoid using SELECT *, use SELECT name,id
+
+For checking the query
+1. Use the EXPLAIN ANALYSE on top of query
+
+```sql
+EXPLAIN ANALYSE
+SELECT * FROM users
+```
+
+<br>
+
 > ### It is demo data
 
 <details>

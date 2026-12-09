@@ -132,6 +132,8 @@ Based on the technologies we've discussed and the code you've shared:
 - When will you choose NoSQL - 2 + 1
 - ACID principle
 - SOLID Principle
+- Case of next() middleware in express - empty,randomstring,route
+- how you gonna design the logout from a device and logout from all device functionality.
 - Starting server
 - Node js architecure diagram
 - Main Features of Node.js- 5
@@ -181,6 +183,7 @@ Based on the technologies we've discussed and the code you've shared:
 
 --------------SQL------------
 
+- How will you check and optimize the SQL Query
 - difference between RANK(), DENSE_RANK(), and ROW_NUMBER() and its query
 - Filtering data (WHERE) - =><=, !=, AND, OR, IN
 - Sorting
