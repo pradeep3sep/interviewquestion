@@ -381,14 +381,20 @@ ChangeEvent<HTMLInputElement>
 <br>
 
 ———-----------react—----------------——
-- Micorfroentend code
-- functional vs class component
+
+- Render phase vs commit phase - 4
+- React phase of 1st load and state update
+- Types of component in react - 3
+- Types of error in react - 4
+- How using useref makes it to call the uncontrolled component
+- Second argument of react memo
+- functional vs class component - 5
 - flux
-- useForward
+- forward refs
 - redux persisst, localstorage and external package
 - limitations of useRef - (4)
 - Custom hook for debounce, api calling pratice, some data, custom fetch
-- Other than useeffect, is there any other lifecycle method
+- Other than useeffect, is there any other lifecycle method (details of 3rd hook, use & code & occur in which sequence)
 - error boundaries me 2 thing code me, what type of error it catches
 - error not caught by error boundaries, how we handle
 - 2 example of lazy load (1 in router and 1 in component)
@@ -413,6 +419,8 @@ ChangeEvent<HTMLInputElement>
 - useDeferredValue
 - useTransition Hook
 - useImperativeHandle
+- When we will use the local state, usecontext, redux toolkit, and localstorage
+- What will happen if you use props in initial state?
 - React lifecycle with 3 phase
 - React unidirectional flow
 - Defination of Concurrent Rendering, also method (4)
