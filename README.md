@@ -441,6 +441,8 @@ ChangeEvent<HTMLInputElement>
 - what is Lifecycle hooks defination, various Lifecycle hooks defination(when it runs)
 - plugins - 4
 - vue reactivity
+- v-bind, v-model, difference between them
+- code splitting in vue
 - supported modifiers on model - 3
 - slots and its type - 4
 - props validation -  (1 generic+3specific) possible prop ye search karo 
@@ -449,7 +451,7 @@ ChangeEvent<HTMLInputElement>
 - filters
 - merging strategies in mixins - 2
 - dynamic components
-- <keep-alive>, v-once not <v-onec>
+- `<keep-alive>`, v-once not `<v-onec>`
 - force update
 - two way computed property
 - Why the component data must be a function
@@ -511,7 +513,6 @@ watchQuery
 - Object.keys() ishme na hi prototype aata h na hi defineProperty aata h
 - for loop me prototype aata h
 - static in classes outsider constructor in classes
-- Normal function vs Arrow function - 4
 - Obj vs map - 4
 - Higher order function
 - reduce function 2 cases
@@ -523,7 +524,7 @@ watchQuery
 - How to make table
 - box model or box sizing in css
 - adjacent and general sibling in css sign and work
-- when we will choose grif and flex box
+- when we will choose grid and flex box
 
 ———Misc———
 - Can you give an example of an @media property other than screen
@@ -534,11 +535,11 @@ watchQuery
 
 ———S.Design——
 - Design of light/dark mode and theme
--  handle token refresh and concurrent api request when got the 401 error
+- Handle token refresh and concurrent api request when got the 401 error
 - microfrontend and package (Module federation)
 - Module federation configuration, shell and remote
-    remote - 3
-    shell - 2
+    - remote - 3
+    - shell - 2
 - shared UI kaise manage krte h, communicate, routing and nested routing, exposed the state to remote
 - How do microfrontend communicate - 1
 - Scalable code in react - 10
@@ -570,8 +571,6 @@ Security
 
 Critical resource rendering
 - Dom,cssom, render tree, layout calc, paint 
-
-- You were given a project, you have to choose react or vue, which you will choose and why - 4
 - what are the points you will keep in mind while creating a project from scratch - 10
 - Lets say your build time gets increased by 8 min, how you will resolve this issue - 5
 - Order in which component files are parsed

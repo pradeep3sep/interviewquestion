@@ -537,6 +537,116 @@ No manual DOM updates needed.
 
 <br>
 
+> ### What is v-bind
+
+v-bind is a directive used to `dynamically bind` HTML `attributes or component props` to data property.
+
+
+```vue
+<template>
+  <div>
+    <input type="text" v-bind:placeholder="message" />
+  </div>
+</template>
+
+<script>
+export default {
+  data() {
+    return {
+      message: "Enter your name"
+    };
+  }
+};
+</script>
+```
+
+```html
+<!-- Full syntax -->
+<img v-bind:src="imageUrl" />
+
+<!-- Shorthand -->
+<img :src="imageUrl" />
+```
+
+<br>
+
+> ### What is v-model
+
+v-model is a directive used for `two-way data binding`, `mainly` with form elements such as `input, textarea, and select`
+
+```vue
+<template>
+  <div>
+    <input type="text" v-model="username" />
+
+    <p>{{ username }}</p>
+  </div>
+</template>
+
+<script>
+export default {
+  data() {
+    return {
+      username: "Pradeep"
+    };
+  }
+};
+</script>
+```
+
+<br>
+
+> ### What is the difference between the v-bind and v-model
+
+The main difference between `v-bind`**&#x20;and&#x20;**`v-model`**&#x20;in Vue 2** is that `v-bind` provides `one-way data binding`, whereas `v-model` provides `two-way data binding`.
+
+| Feature        | v-bind                                    | v-model                            |
+| -------------- | ----------------------------------------- | ---------------------------------- |
+| Data binding   | One-way                                   | Two-way                            |
+| Direction      | Data → View                               | Data ↔ View                        |
+| Purpose        | Bind HTML attributes and component props  | Bind form input values             |
+| Event handling | Doesn't automatically handle input events | Automatically handles input events |
+| Syntax         | `:value="name"`                           | `v-model="name"`                   |
+
+
+<br>
+
+> ### Code splitting in vue
+
+Without code splitting
+```js
+import Dashboard from './components/Dashboard.vue';
+import Profile from './components/Profile.vue';
+
+const routes = [
+  {
+    path: '/dashboard',
+    component: Dashboard
+  },
+  {
+    path: '/profile',
+    component: Profile
+  }
+];
+```
+
+
+With code splitting (recommended)
+```js
+const routes = [
+  {
+    path: '/dashboard',
+    component: () => import('./components/Dashboard.vue')
+  },
+  {
+    path: '/profile',
+    component: () => import('./components/Profile.vue')
+  }
+];
+```
+
+<br>
+
 > ### Suppose we have a data property in a Vue component that is initially an object without any nested properties. Later, we add nested properties to this object, but the changes are not reflected in the UI. Why does this happen, what is this behavior called, and how can it be resolved?
 
 
