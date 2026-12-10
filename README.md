@@ -473,6 +473,16 @@ mapActions
 - fallthrough attribute
 - provide/inject used in parent/child respectively
 
+-----vue3----
+- Watch
+    - normal watch
+    - watching on two
+    - stop watching
+    - immediate and deep
+
+
+
+
 <br>
 
 ————— Nuxt —————

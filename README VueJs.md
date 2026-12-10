@@ -3603,8 +3603,11 @@ Now it only changes when `filters.active` changes.
 
 > ### Watch
 
+In Vue 2
+
+<details>
+
 ```js
-// Vue 2
 
 export default {
   data() {
@@ -3632,10 +3635,12 @@ watch: {
   }
 }
 ```
+</details>
+
 <br>
 
 In Vue 3
-```js
+```vue
 <template>
   <button @click="count++">Count: {{ count }}</button>
 </template>
@@ -4496,9 +4501,10 @@ const { count, increment } = useCounter()
 
 <br>
 
-# 🟣 2. Vuex (Vue 2 Style)
+### Vuex (Vue 2 Style)
 
-## 📁 Store (Concept)
+
+In Store (Concept)
 
 ```js
 const store = new Vuex.Store({
@@ -4513,24 +4519,21 @@ const store = new Vuex.Store({
 
 <br>
 
-## ❌ Problems
-
+Problems we face
 * Too much boilerplate
 * Mutations + actions = verbose
 * Not Composition API friendly
 
 <br>
 
-## 📉 Status
-
-👉 Vuex is now **mostly replaced by Pinia**
+#### Status
+Vuex is now **mostly replaced by Pinia**
 
 <br>
 
-# 🔵 3. Pinia (Vue 3 Recommended 🚀)
+### Pinia (Vue 3 Recommended)
 
-## 📁 `store/counter.js`
-
+In `store/counter.js`
 ```js
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
@@ -4546,7 +4549,7 @@ export const useCounterStore = defineStore('counter', () => {
 
 <br>
 
-## ✅ Use in Component
+#### Use in Component
 
 ```vue
 <template>
@@ -4564,37 +4567,35 @@ const store = useCounterStore()
 
 <br>
 
-# ⚡ Key Differences
+Key Differences
 
 | Feature          | Composable | Vuex      | Pinia     |
 | ---------------- | ---------- | --------- | --------- |
-| Setup complexity | ✅ very low | ❌ high    | ✅ low     |
-| Boilerplate      | ✅ none     | ❌ heavy   | ✅ minimal |
-| Global state     | ⚠️ manual  | ✅         | ✅         |
+| Setup complexity | very low | high    | low     |
+| Boilerplate      | none     | heavy   | minimal |
+| Global state     | manual  | ✅         | ✅         |
 | Devtools         | ❌          | ✅         | ✅         |
-| TypeScript       | ⚠️ manual  | ❌ meh     | ✅ great   |
-| Vue 3 support    | ✅          | ⚠️ legacy | ✅ best    |
-| Learning curve   | ✅ easy     | ❌ hard    | ✅ easy    |
+| TypeScript       | manual  | meh     | great   |
+| Vue 3 support    | ✅          | legacy | best    |
+| Learning curve   | easy     | hard    | easy    |
 
 <br>
 
-# 🧠 When to Use What
+### When to Use What
 
-## ✅ Use Composable when:
-
+#### Use Composable when:
 * Small feature-level state
 * Reusable logic (e.g. form, API)
 * No need for global store
 
 <br>
 
-## ❌ Avoid Vuex (new projects)
-
+#### Avoid Vuex (new projects)
 * Only for legacy Vue 2 apps
 
 <br>
 
-## ✅ Use Pinia when:
+### Use Pinia when:
 
 * Global shared state (auth, cart, user)
 * Medium to large apps
@@ -4602,14 +4603,13 @@ const store = useCounterStore()
 
 <br>
 
-# 🔥 Real-World Insight
+### Real-World Insight
 
-👉 Most modern Vue 3 apps use:
-
+Most modern Vue 3 apps use:
 * **Composable** → for logic
 * **Pinia** → for global state
 
-💡 They are often used **together**, not as alternatives.
+They are often used **together**, not as alternatives.
 
 
 > ### Alos see the case
@@ -4657,7 +4657,7 @@ export default {
 }
 ```
 
-```js
+```vue
 <template>
   <h1>{{ fullName }}</h1>
 </template>
@@ -4675,7 +4675,7 @@ const fullName = computed(() => {
 ```
 
 
-```js
+```vue
 <script setup>
 import { ref, computed } from "vue"
 
@@ -4693,6 +4693,7 @@ const fullName = computed({
 </script>
 ```
 
+<br>
 
 > ### custom directives in vue 2 vs vue 3 using locally in component
 
@@ -4711,7 +4712,7 @@ export default {
 ```
 
 
-```js
+```vue
 <template>
   <input v-focus />
 </template>
@@ -4739,7 +4740,7 @@ directives: {
 ```
 
 
-```js
+```vue
 <script setup>
 const vDemo = {
   beforeMount(el) {},
@@ -6464,31 +6465,43 @@ as explained in the "Dynamic Argument Value Constraints" and "Dynamic Argument S
 <!-- shorthand -->
 <a @[eventName]="doSomething"> ... </a>
 ```
+<br>
 
 > ### Declaring Reactive State
 
-### ref()
+<br>
 
-```js
-<div>{{ count }}</div> // you can access directly
-<button @click="count++"> // while updating inline function then we do not need the ".value"
-  {{ count }}
-</button>
+### ref() - 1 way to consume and 2 way to update
 
+```vue
+<template>
+  <div>
+    {{ count }}
+  </div>
 
-import { ref } from 'vue'
+  <!-- you can update directly -->
+  <p @click="count++">Direct Update</p>
+
+  <!-- while updating through function then we need the .value -->
+  <p @click="counHandler">Update by function</p>
+
+</template>
+
+<script setup>
+import { ref, watch } from 'vue'
 
 const count = ref(0)
 
-console.log(count) // { value: 0 }
-console.log(count.value) // 0
+function counHandler(){
+  count.value++
+}
 
-count.value++  // while upading through function you have to use ".value"
-console.log(count.value) // 1
+</script>
 ```
 
+<br>
 
-> ### Deep Reactivity
+> ### Deep Reactivity of ref
 
 Refs can hold any value type, including deeply nested objects, arrays, or JavaScript built-in data structures like Map.
 
@@ -6502,31 +6515,16 @@ const obj = ref({
 })
 
 function mutateDeeply() {
-  // these will work as expected.
+  // Keep in mind value k baad milta h.
   obj.value.nested.count++
   obj.value.arr.push('baz')
 }
 ```
-
-
-> ### DOM Update Timing
-
-When you mutate reactive state, the DOM is updated automatically. However, it should be noted that the DOM updates are not applied synchronously. Instead, Vue buffers them until the "next tick" in the update cycle to ensure that each component updates only once no matter how many state changes you have made.
-
-```js
-import { nextTick } from 'vue'
-
-async function increment() {
-  count.value++
-  await nextTick()
-  // Now the DOM is updated
-}
-```
-
+<br>
 
 > ### reactive()
 
-There is another way to declare reactive state, with the reactive() API. Unlike a ref which wraps the inner value in a special object, reactive() makes an object itself reactive:
+reactive() is designed `specifically` for `objects and arrays`.
 
 ```js
 import { reactive } from 'vue'
@@ -6539,9 +6537,22 @@ const state = reactive({ count: 0 })
 </button>
 ```
 
-`reactive()` converts the object deeply: nested objects are also wrapped with reactive() when accessed. It is also called by ref() internally when the ref value is an object.
-
 <br>
+
+> ### Difference between the ref and reactive
+
+**The main difference is:**
+
+- `ref()` can store primitive values as well as objects.
+- `reactive()` is designed specifically for objects and arrays.
+
+| Feature              | ref()    | reactive()    |
+| -------------------- | -------- | ------------- |
+| Primitive values     | Yes      | No            |
+| Objects & Arrays            | Yes      | Yes           |
+| Access in JS         | `.value` | Direct access |
+| Replace entire value | Yes      | Not directly  |
+
 <br>
 
 > ### Reactive Proxy vs. Original
@@ -6626,7 +6637,7 @@ Why?
 
 <br>
 
-> ### Think like this:
+#### Think like this:
 
 * `raw` = normal object 🧱
 * `proxy` = smart object with tracking 👀
@@ -6651,64 +6662,9 @@ state.name = "Rahul" // UI updates
 <br>
 <br>
 
-> ### Limitations of reactive()
+> ### Points while use of reactive()
 
-<br>
-
-**1. Only works with objects (NOT primitives)**
-
-`reactive()` **only works with objects, arrays, Map, Set**
-It ❌ does NOT work with:
-
-* number
-* string
-* boolean
-
-
-
-```js
-// Wrong:
-const count = reactive(0) // won't work
-
-// Correct:
-const state = reactive({
-  count: 0
-})
-```
-
-👉 If you want primitive → use `ref()`
-
-```js
-const count = ref(0) // ✅
-```
-
-<br>
-
-**2. Cannot replace the whole object**
-
-Vue tracks **the original object reference**, not variable name.
-
-```js
-// Problem:
-let state = reactive({ count: 0 })
-
-state = reactive({ count: 10 }) // ❌ breaks reactivity
-```
-
-👉 Why?
-
-* Vue was tracking the **first object**
-* Now you replaced it with a **new object**
-* Old tracking is lost
-
-```js
-// Correct way (update property instead):
-state.count = 10 // ✅ works
-```
-
-<br>
-
-**3. Destructuring breaks reactivity**
+**1. Destructuring breaks reactivity**
 
 When you extract values, Vue loses tracking.
 
@@ -6744,7 +6700,7 @@ count.value++ // ✅ reactive
 
 <br>
 
-**4. Passing value to function loses reactivity**
+**2. Passing value to function loses reactivity**
 
 ```js
 // Problem:
@@ -6781,24 +6737,11 @@ Because `ref()`:
 
 <br>
 
-> ### Super Simple Summary
-
-| Problem                   | What happens           | Fix               |
-| ------------------------- | ---------------------- | ----------------- |
-| Primitive with `reactive` | ❌ not allowed          | use `ref()`       |
-| Replace object            | ❌ reactivity lost      | update properties |
-| Destructure               | ❌ breaks link          | use `toRefs()`    |
-| Pass value to function    | ❌ becomes normal value | pass ref/object   |
-
-<br>
-
 > ### Additional Ref Unwrapping Details
 
-1. Ref inside a reactive object (auto unwrap)
+**1. Ref inside a reactive object (auto unwrap)**
 
 When you put a `ref` inside a `reactive` object, Vue **automatically removes `.value` for you**.
-
-### Example:
 
 ```js
 const count = ref(0)
@@ -6818,8 +6761,9 @@ console.log(count.value) // ✅ 5 (both are linked)
 * `state.count` and `count.value` are **connected**
 * Updating one updates the other
 
+<br>
 
-2. Replacing the ref breaks the link
+**2. Replacing the ref breaks the link**
 
 ```js
 const count = ref(0)
@@ -6839,21 +6783,22 @@ console.log(count.value)     // ❗ still 0 (disconnected)
 * `state.count` → points to `otherCount`
 * `count` → old ref, no longer linked
 
+<br>
 
-3. Important: No unwrapping in arrays or Map
+**3. Important: No unwrapping in arrays or Map**
 
 Vue **does NOT unwrap refs inside arrays or Map**
 
-### Array example:
-
+Array example:
 ```js
 const books = reactive([ref('Vue Guide')])
 
 console.log(books[0].value) // ✅ must use .value
 ```
 
-### Map example:
+<br>
 
+Map example:
 ```js
 const map = reactive(new Map([
   ['count', ref(0)]
@@ -6867,259 +6812,52 @@ console.log(map.get('count').value) // ✅ need .value
 * Objects → auto unwrap
 * Arrays / Map → ❌ no unwrap
 
-
-
-4. Template unwrapping rule (VERY IMPORTANT)
-
-Vue only unwraps refs in templates if they are **top-level variables**
-
-### ❌ Problem case:
-
-```js
-const object = {
-  id: ref(1)
-}
-```
-
-```html
-{{ object.id + 1 }}
-```
-
-👉 Output:
-
-```
-[object Object]1 ❌
-```
-
-Because:
-
-* `object.id` is still a ref object
-* Vue does NOT unwrap nested refs here
-
-
-5. Fix: Make it top-level
-
-```js
-const { id } = object
-```
-
-```html
-{{ id + 1 }}
-```
-
-👉 Output:
-
-```
-2 ✅
-```
-
-<br>
-
-6. Special shortcut in templates
-
-If you directly print it:
-
-```html
-{{ object.id }}
-```
-
-👉 Output:
-
-```
-1 ✅
-```
-
-Why?
-
-* Vue unwraps it **only because it’s the final value**
-
-
-
-### Easy way to remember
-
-* ✅ Reactive object → auto unwrap
-* ❌ Array / Map → use `.value`
-* ⚠️ Template:
-
-  * Top-level → works
-  * Nested → doesn't work (unless final value)
-
-<br>
-
-### Quick analogy
-
-Think of `ref` like a **gift box 🎁**
-
-* In `reactive object` → Vue **opens the box for you**
-* In `array/map` → you must **open it yourself (`.value`)**
-* In template:
-
-  * Top-level → auto open
-  * Nested → Vue says: “you open it yourself 😄”
-
-
 <br>
 <br>
 
 > ### Computed Properties
 
-**Problem without computed**
+```vue
+<template>
+  <div>
+    <input v-model="firstName" placeholder="First Name" />
+    <input v-model="lastName" placeholder="Last Name" />
 
-```html
-<span>{{ author.books.length > 0 ? 'Yes' : 'No' }}</span>
+    <p>Full Name: {{ fullName }}</p>
+  </div>
+</template>
 
 <script setup>
-import { reactive, computed } from 'vue'
+import { ref, computed } from 'vue'
 
-const author = reactive({
-  name: 'John Doe',
-  books: [
-    'Vue 2 - Advanced Guide',
-    'Vue 3 - Basic Guide',
-    'Vue 4 - The Mystery'
-  ]
+const firstName = ref('Pradeep')
+const lastName = ref('Kumar')
+
+const fullName = computed(() => {
+  return firstName.value + ' ' + lastName.value
 })
 </script>
 ```
 
 <br>
 
-### Using computed
+> ### Computed vs Method (IMPORTANT INTERVIEW)
 
-```js
-const publishedBooksMessage = computed(() => {
-  return author.books.length > 0 ? 'Yes' : 'No'
-})
-```
+The difference is same as in vue 2, keep in mind in vue 2 we write functions in methods, here we can directly write the function
 
-```html
-<span>{{ publishedBooksMessage }}</span>
-```
-<br>
-
-2. Key behavior (VERY IMPORTANT)
-
-### Auto updates
-
-```js
-author.books.push('New Book')
-```
-
-👉 `publishedBooksMessage` updates automatically
-
-
-### Acts like ref
-
-```js
-console.log(publishedBooksMessage.value)
-```
-
-👉 But in template → no `.value`
-
-<br>
-
-**3. Computed vs Method (IMPORTANT INTERVIEW)**
-
-### Method:
-
-```js
-function getMessage() {
-  return author.books.length > 0 ? 'Yes' : 'No'
-}
-```
-
-```html
-{{ getMessage() }}
-```
-
-👉 Runs **every time UI re-renders** 🔁
-
-<br>
-
-### Computed:
-
-```js
-const message = computed(() => ...)
-```
-
-👉 Runs **ONLY when dependency changes** 🧠
-
-<br>
-
-**4. Writable computed (rare but useful)**
-
-Computed properties are by default getter-only."writable" computed property, you can create one by providing both a getter and a setter:
-
-```js
-const fullName = computed({
-  get() {
-    return firstName.value + ' ' + lastName.value
-  },
-  set(newValue) {
-    [firstName.value, lastName.value] = newValue.split(' ')
-  }
-})
-```
-
-### Usage:
-
-```js
-fullName.value = "John Doe"
-```
-
-👉 Automatically updates:
-
-* `firstName`
-* `lastName`
-
-<br>
-
-**5. Previous value (advanced) - Only supported in 3.4+**
-
-```js
-const alwaysSmall = computed((previous) => {
-  if (count.value <= 3) {
-    return count.value
-  }
-  return previous
-})
-```
-
-👉 Behavior:
-
-* If `count <= 3` → return new value
-* Else → return old value
-
-<br>
-
-**7. Don’t modify computed value**
-
-```js
-message.value = "Hello" // ❌ wrong
-```
 
 <br>
 
 > ### Class and Style Bindings
 
-```html
-<div class="active " + (isError ? "error" : "")></div> ❌
-```
-
-```html
-<div :class="{ active: isActive }"></div>
-```
+Direct class based on boolean value
 
 ```html
 <div :class="{ active: isActive, 'text-danger': hasError }"></div>
 ```
+<br>
 
-```html
-<div class="box" :class="{ active: isActive }"></div>
-```
-
-2. Using object from JS (cleaner)
-
+Using object from JS (cleaner)
 ```js
 const classObject = reactive({
   active: true,
@@ -7137,9 +6875,9 @@ This will render:
 <div class="active"></div>
 ```
 
+<br>
 
-
-3. Using computed (BEST PRACTICE 🔥)
+Using computed (BEST PRACTICE 🔥)
 
 ```js
 const classObject = computed(() => ({
@@ -7150,8 +6888,9 @@ const classObject = computed(() => ({
 <div :class="classObject"></div>
 ```
 
+<br>
 
-4. Binding classes using ARRAY
+Binding classes using ARRAY
 
 ```js
 const activeClass = ref('active')
@@ -7168,29 +6907,24 @@ const errorClass = ref('error')
 <div class="active error"></div>
 ```
 
+<br>
 
-### Conditional inside array:
-
+Conditional inside array:
 ```html
 <div :class="[isActive ? 'active' : '', 'error']"></div>
 ```
 
+<br>
 
-### Better (mix object + array):
-
+Better (mix object + array):
 ```html
 <div :class="[{ active: isActive }, 'error']"></div>
 ```
 
+<br>
+<br>
 
-4. Array styles
-
-```html
-<div :style="[baseStyles, overrideStyles]"></div>
-```
-
-
-> ### v-if on `<template>`
+> ### v-if on `<template>` is same as vue 2
 
 ```vue
 <template v-if="ok">
@@ -7200,6 +6934,7 @@ const errorClass = ref('error')
 </template>
 ```
 
+<br>
 
 > ### Watchers
 
@@ -7211,43 +6946,6 @@ const count = ref(0)
 watch(count, (newVal, oldVal) => {
   console.log("Changed:", newVal)
 })
-```
-
-
-1. perform "side effects"
-
-```vue
-<script setup>
-import { ref, watch } from 'vue'
-
-const question = ref('')
-const answer = ref('Questions usually contain a question mark. ;-)')
-const loading = ref(false)
-
-// watch works directly on a ref
-watch(question, async (newQuestion, oldQuestion) => {
-  if (newQuestion.includes('?')) {
-    loading.value = true
-    answer.value = 'Thinking...'
-    try {
-      const res = await fetch('https://yesno.wtf/api')
-      answer.value = (await res.json()).answer
-    } catch (error) {
-      answer.value = 'Error! Could not reach the API. ' + error
-    } finally {
-      loading.value = false
-    }
-  }
-})
-</script>
-
-<template>
-  <p>
-    Ask a yes/no question:
-    <input v-model="question" :disabled="loading" />
-  </p>
-  <p>{{ answer }}</p>
-</template>
 ```
 
 2. Watch Source Types
@@ -7330,29 +7028,6 @@ watch(
 )
 ```
 
-5. watchEffect()
-
-Auto tracks dependencies
-
-Instead of this:
-```js
-watch(todoId, async () => {
-  fetch(`/api/${todoId.value}`)
-})
-```
-
-Use this:
-
-```js
-watchEffect(async () => {
-  fetch(`/api/${todoId.value}`)
-})
-```
-
-- No need to pass todoId manually
-- Here, the callback will run immediately, there's no need to specify immediate: true.
-
-
 6. Side Effect Cleanup
 
 ```js
@@ -7433,22 +7108,53 @@ stop() // stop watcher
 <br>
 <br>
 
+> ### watchEffect 
+
+- Vue `automatically detects` `reactive dependencies` used inside the callback.
+- Here, the callback will run immediately, there's no need to specify immediate: true.
+
+```vue
+<template>
+  <button @click="count++">Increment {{ count }}</button>
+</template>
+
+<script setup>
+import { ref, watchEffect, watch } from 'vue'
+
+const count = ref(0)
+
+watch(count,(newVal, prevVal)=>{
+  console.log("newVal",newVal)
+  console.log("prevVal",prevVal)
+})
+
+watchEffect(() => {
+  console.log('Count:', count.value)
+})
+</script>
+```
+
+#### Key differences
+
+| Feature               | watch        | watchEffect   |
+| --------------------- | ------------ | ------------- |
+| Dependency            | Explicit     | Automatic     |
+| Initial execution     | Lazy         | Immediate     |
+| New value & Old value             | Available    | Not available |
+
+<br>
+<br>
+
 > ###  Template Ref
 
 It gives you **direct access to a DOM element or component**
 
-### Example:
-```html
-<input ref="my-input" />
-```
-
-👉 This lets you control the input using JS
-
-<br>
-
-### Accessing the ref
-
 ```js
+<template>
+  <input ref="my-input" />
+</template>
+
+
 import { useTemplateRef, onMounted } from 'vue'
 
 const input = useTemplateRef('my-input')
@@ -7456,18 +7162,13 @@ const input = useTemplateRef('my-input')
 onMounted(() => {
   input.value.focus()
 })
-
-
-<template>
-  <input ref="my-input" />
-</template>
 ```
 
 After mount: `input.value` = actual DOM element
 
 <br>
 
-### Important rule
+#### Important rule
 
 ❗ You can only use refs **after component is mounted**
 
@@ -7477,33 +7178,7 @@ console.log(input.value) // ❌ null before mount
 
 <br>
 
-### Why use Template Refs?
-
-Use when you need **manual DOM control**:
-
-- Focus input
-- Scroll element
-- Use third-party libraries
-- Access child component
-
-<br>
-
-### Handling null (important)
-
-```js
-watchEffect(() => {
-  if (input.value) {
-    input.value.focus()
-  }
-})
-```
-
-* Before mount → null
-* After mount → element
-
-<br>
-
-### Ref on COMPONENT
+#### 1. Ref on COMPONENT
 
 ```html
 <Child ref="child" />
@@ -7521,31 +7196,7 @@ onMounted(() => {
 
 <br>
 
-### Special case: `<script setup>`
-
-Child is **private by default**
-
-<br>
-
-### To expose values:
-
-```js
-defineExpose({
-  count,
-  increment
-})
-```
-
-👉 Now parent can access:
-
-```js
-child.value.count
-child.value.increment()
-```
-
-<br>
-
-### Refs inside `v-for`
+#### 2. Refs inside `v-for`
 
 ```html
 <li v-for="item in list" ref="items">
@@ -7557,52 +7208,10 @@ child.value.increment()
 const itemRefs = useTemplateRef('items')
 ```
 
-👉 After mount:
-
+After mount:
 ```js
 console.log(itemRefs.value) // array of elements
 ```
-
-<br>
-
-⚠️ Order may not always match array
-
-<br>
-
-#### Function refs (advanced)
-
-Instead of string:
-
-```html
-<input :ref="(el) => myRef = el" />
-```
-
-👉 Gives full control
-
-<br>
-
-**Simple understanding**
-
-* `ref="input"` → mark element 🏷️
-* `useTemplateRef()` → get it in JS 🎯
-
-<br>
-
-**Real example**
-
-```html
-<input ref="input" />
-<button @click="focusInput">Focus</button>
-```
-
-```js
-const input = useTemplateRef('input')
-
-function focusInput() {
-  input.value.focus()
-}
-```
-
 <br>
 
 > ### Keep in mind, props passed to child are immutable in nature by child, but if it is nested object then it can be modified.
