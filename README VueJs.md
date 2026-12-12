@@ -3597,6 +3597,186 @@ Now it only changes when `filters.active` changes.
 
 ------------------------------------------VUE 3-----------------------------------------
 
+> ### What are the new features introduced in vue 3
+
+| #  | Feature                   | What changed?                                               |
+| -- | ------------------------- | ----------------------------------------------------------- |
+| 1  | Composition API           | Organize logic using `setup()`, `ref()`, `reactive()` , composable also introduced      |
+| 2  | `<script setup>`          | Simplified Composition API syntax                           |
+| 3  | Multiple root elements    | Components can have multiple root nodes (Fragments)         |
+| 4  | Teleport                  | Render components outside their parent DOM hierarchy        |
+| 5  | Suspense                  | Handle asynchronous component loading                       |
+| 6  | Multiple v-model          | Use multiple `v-model` bindings in one component            |
+
+
+#### 1. Composition API
+
+This is the biggest change. Instead of organizing code by Options API properties (`data`, `methods`, `computed`, `mounted`), we can organize code by functionality.
+
+<details>
+
+```vue
+<script setup>
+import { ref, computed } from 'vue'
+
+const count = ref(0)
+
+const doubleCount = computed(() => count.value * 2)
+
+const increment = () => {
+  count.value++
+}
+</script>
+
+<template>
+  <button @click="increment">
+    {{ count }} - {{ doubleCount }}
+  </button>
+</template>
+```
+
+</details>
+
+<br>
+
+
+#### 2. `<script setup>`
+
+A simplified syntax for using Composition API.
+
+<details>
+
+Vue 2 / traditional approach:
+
+```js
+export default {
+  setup() {
+    const message = 'Hello Vue'
+
+    return { message }
+  }
+}
+```
+
+Vue 3:
+
+```vue
+<script setup>
+const message = 'Hello Vue'
+</script>
+
+<template>
+  <h1>{{ message }}</h1>
+</template>
+```
+
+
+No need to explicitly return variables from `setup()`.
+
+</details>
+
+<br>
+
+#### 3. Teleport
+
+Teleport allows us to render a component outside its parent DOM hierarchy.
+
+**Real-world example:** Modal, popup, notification.
+
+<details>
+
+```js
+<template>
+  <div>
+    <h2>Dashboard</h2>
+
+    <Teleport to="body">
+      <div class="modal">
+        This is a modal
+      </div>
+    </Teleport>
+  </div>
+</template>
+```
+
+Although the modal is written inside the component, Vue renders it inside the `body` element.
+
+</details>
+
+<br>
+
+#### 4. Fragments / Multiple root elements
+
+In Vue 2, a component template generally required one root element.
+
+<details>
+
+Vue 2:
+
+```js
+<template>
+  <div>
+    <h1>Hello</h1>
+    <p>Welcome</p>
+  </div>
+</template>
+```
+
+Vue 3:
+
+```js
+<template>
+  <h1>Hello</h1>
+  <p>Welcome</p>
+</template>
+```
+</details>
+
+No unnecessary wrapper `div` is required.
+
+<br>
+
+#### 5. Multiple v-model
+
+Vue 3 allows multiple `v-model` bindings on a component.
+
+```js
+<template>
+  <UserForm
+    v-model:name="userName"
+    v-model:email="userEmail"
+  />
+</template>
+```
+
+This is useful when multiple values need two-way binding between parent and child components.
+
+<br>
+
+#### 6. Emits option
+
+Vue 3 allows us to explicitly declare custom events using `emits`.
+
+```vue
+<template>
+  <button @click="updateUser">
+    Update User
+  </button>
+</template>
+
+<script setup>
+const emit = defineEmits(['userUpdated'])
+
+const updateUser = () => {
+  emit('userUpdated', 'Pradeep')
+}
+</script>
+```
+
+It improves event clarity and component maintainability.
+
+<br>
+
 > ### In Vue 3 we do not have the filters, we can use the computed or methods.
 
 <br>
@@ -3762,6 +3942,68 @@ Behavior:
 > ### Lifecyce hooks in vue 2 vue 3
 
 - In vue 2, in single component we have the single lifecycle hook of single type, in vue 3 we can have many hook of same type
+
+
+Vue 3 Composition API provides **8 commonly used lifecycle hooks**:
+
+| Lifecycle hook    | When it executes                           |
+| ----------------- | ------------------------------------------ |
+| `onBeforeMount`   | Before component is mounted to DOM         |
+| `onMounted`       | After component is mounted to DOM          |
+| `onBeforeUpdate`  | Before DOM updates due to reactive changes |
+| `onUpdated`       | After DOM updates                          |
+| `onBeforeUnmount` | Before component is removed                |
+| `onUnmounted`     | After component is removed                 |
+| `onActivated`     | When a cached component becomes active     |
+| `onDeactivated`   | When a cached component becomes inactive   |
+
+
+```vue
+<template>
+  <div>
+    <h2>Count: {{ count }}</h2>
+    <button @click="count++">Increment</button>
+  </div>
+</template>
+
+<script setup>
+import {
+  ref,
+  onBeforeMount,
+  onMounted,
+  onBeforeUpdate,
+  onUpdated,
+  onBeforeUnmount,
+  onUnmounted
+} from 'vue'
+
+const count = ref(0)
+
+onBeforeMount(() => {
+  console.log('Before Mount')
+})
+
+onMounted(() => {
+  console.log('Component Mounted')
+})
+
+onBeforeUpdate(() => {
+  console.log('Before Update')
+})
+
+onUpdated(() => {
+  console.log('Component Updated')
+})
+
+onBeforeUnmount(() => {
+  console.log('Before Unmount')
+})
+
+onUnmounted(() => {
+  console.log('Component Unmounted')
+})
+</script>
+```
 
 <br>
 <br>

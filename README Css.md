@@ -25,6 +25,41 @@ In real-world applications, I don't consider Grid and Flexbox competitors. I oft
 <br>
 
 
+
+In CSS, both **Flexbox and Grid are layout systems** used to arrange elements on a webpage. However, the major difference is how they handle layout dimensions.
+
+- **Flexbox:** One-dimensional layout (either row OR column).
+    - In flexbox we have flex direction, we can select the row or column at a time means 1 D only
+- **Grid:** Two-dimensional layout (both rows AND columns simultaneously).
+    - In grid we have the grid-tempate-column and grid-tempate-row, through which we can define the row and column in same grid thats why 2D.
+
+
+
+**Example 1: Navbar - flexbox**
+
+![Header UI designs, themes, templates and downloadable graphic elements on Dribbble](https://images.openai.com/static-rsc-4/Cgv0zdewA81kBvtTwNN_ZWKBN8VCv6uF47EdWhqr6aL_RmTBWzU7qez4DWK6hxmn1yo4VSyjPl4HTMOcyBb3BdvFSye16lyk17G3JkFQKPpPGjbcCmkgNpRFcXiHRrqy-mI-hwaW0xgl90hhPwoHXrcihav7OcvJy0VhmSkfE8U?purpose=inline)
+
+<br>
+
+**Example 1: Dashboard layout - Grid**
+
+![Boron - Neubrutalism PHP Admin & Dashboard Template](https://images.openai.com/static-rsc-4/EgQ7ULAhJYV1l5Vn8RZ7eYpI1a7BpDOdlK8zDASMRzNdKoRjNaSOzIDHZUtElVODt4_07A4ARQjARBFdTKJ02pgJZyoQV8NgXOr1j0TzO_tQdNm2A9U9_-aPcTmjW1-z9g8nxobMTx9nmExQMQYCRct9bGNu5NRAacLIzhsVwKE?purpose=inline)
+
+
+```css
+.dashboard {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  grid-template-rows: 70px 1fr;
+  gap: 16px;
+}
+```
+
+grid-tempate-column :200px 200px 200px is equivalent to repeat(3,200px) means there will be 3 column with each width 200px 
+grid-tempate-column :1fr 2fr 1fr, means 1 & 3rd column will be width of 25% and 2nd column will be width of 50%
+grid-tempate-row: repeat(3,200px) we want 3 rows whole height will be 200px
+
+
 > ### CSS Attribute Selectors
 
 CSS [attribute] Selector\

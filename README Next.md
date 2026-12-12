@@ -837,20 +837,6 @@ Modern frameworks like **Next.js, Nuxt, Remix** allow mixing per route.
 
 <br>
 
-> ### SSR vs CSR – The Core Difference
-
-| Aspect                         | **SSR (Server Side Rendering)**                   | **CSR (Client Side Rendering)**                             |
-| ------------------------------ | ------------------------------------------------- | ----------------------------------------------------------- |
-| **Where HTML is Rendered**     | **On the server** before sending to browser       | **In the browser** using JavaScript                         |
-| **First Response from Server** | Fully formed HTML (ready to display)              | Almost empty HTML + JS bundle                               |
-| **SEO**                        | **Great** (HTML already contains content)         | **Poor** if not handled with hydration (bots may see blank) |
-| **Initial Load Time**          | **Faster first paint** (content visible early)    | **Slower first paint** (needs to load JS first)             |
-| **Subsequent Navigation**      | Might re-render from server again depending       | Very fast (SPA-like smooth transitions)                     |
-| **Server Load**                | **Higher** – server has to render on each request | **Low** – server just serves static JS files                |
-| **Use Case**                   | Dynamic content + SEO needed                      | Logged-in apps, dashboards, internal tools                  |
-
-<br>
-
 ### How They Work Technically
 
 **1. SSR (Server Side Rendering)**

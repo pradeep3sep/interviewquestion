@@ -1,3 +1,110 @@
+> ### Suppose there is scenario where user is using it, as the time passes it is getting slower, what could be the reason and how you will resolve it
+
+#### 1. Memory leak
+
+- Event listeners are continuously registered but never removed.
+- `setInterval` or `setTimeout` keeps running.
+- Subscriptions are not cleaned up.
+- Components are retaining unnecessary references.
+- Detached DOM elements are still referenced in JavaScript.
+
+
+**How to resolve:**
+
+- Properly `clean up event listeners`.
+- `Clear intervals and timeouts`.
+- Unsubscribe from observables and subscriptions.
+- Use `Chrome DevTools Memory` tab.
+- Take `heap snapshots` and `compare memory usage`.
+
+<br>
+
+#### 2. Excessive DOM manipulation
+
+Suppose you are continuously rendering thousands of DOM elements.
+
+For example:
+
+- Large tables.
+- Infinite scrolling without removing old records.
+- Too many components.
+- Unnecessary DOM updates.
+
+**How to resolve:**
+
+- Implement virtualization using `react-window` or an equivalent library.
+- Implement pagination.
+
+<br>
+
+#### 3. Unnecessary re-renders
+
+In React, unnecessary re-renders can increase as application state becomes more complex.
+
+<br>
+
+
+1. **Check Chrome DevTools Performance**
+
+   Record a performance profile and inspect long tasks, scripting, rendering and painting.
+2. **Check Memory tab**
+
+   Take heap snapshots at the beginning and after prolonged usage. Look for continuously growing retained memory.
+3. **Check Network tab**
+
+   Identify duplicate API calls, slow responses, large payloads and unnecessary polling.
+4. **Check React Profiler**
+
+   Identify components that render unnecessarily or take excessive time to render.
+
+
+<br>
+<br>
+
+> ### When will you choose the SSR over the CSR
+1. It generates the html on server side and that part gets loaded instanly instead of loading state in csr, which gives faster effect to user
+2. Good for SEO
+3. Provide the folder based routing, instaed of creating the router in csr
+4. Automatic route based code splitting
+4. It provide the server componen by default, means if we have called the api on server side its not gonna visible likewise we can see the api in csr.
+5. It provide many rendering strategies like static, ISR, SSR, CSR
+6. Built in Image optimization component
+
+<br>
+
+> ### When you will choose the csr over ssr
+1. SEO is unnecessary
+2. Highly interactive
+3. Analytics dashboard - Dynamic charts, filters and real-time updates
+4. Authenticated CRM - means every page need authentication
+
+<br>
+
+> ### SSR vs CSR – The Core Difference
+
+| Aspect                         | **SSR (Server Side Rendering)**                   | **CSR (Client Side Rendering)**                             |
+| ------------------------------ | ------------------------------------------------- | ----------------------------------------------------------- |
+| **Where HTML is Rendered**     | **On the server** before sending to browser       | **In the browser** using JavaScript                         |
+| **First Response from Server** | Fully formed HTML (ready to display)              | Almost empty HTML + JS bundle                               |
+| **SEO**                        | **Great** (HTML already contains content)         | **Poor** if not handled with hydration (bots may see blank) |
+| **Initial Load Time**          | **Faster first paint** (content visible early)    | **Slower first paint** (needs to load JS first)             |
+| **Subsequent Navigation**      | Might re-render from server again depending       | Very fast (SPA-like smooth transitions)                     |
+| **Server Load**                | **Higher** – server has to render on each request | **Low** – server just serves static JS files                |
+| **Use Case**                   | Dynamic content + SEO needed                      | Logged-in apps, dashboards, internal tools                  |
+
+<br>
+
+> ### Suppose there is an api which is calling multiple time, what could be the reason
+
+In react - check the dependency of useEffect, parent re-rendering, useState update,
+
+In vue - due to watch
+
+<br>
+
+
+
+
 > ### we are calling multiple api in try catch block, if any fails then it will directly go to catch block, if api is successful we have to validate the response through ZOD validation, if validation fails then we have to throw error in try block, which will be handled by catch block.
 
 <br>

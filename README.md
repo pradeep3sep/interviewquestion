@@ -480,8 +480,9 @@ mapActions
     - stop watching
     - immediate and deep
 
-
-
+- Vue 2 vs Vue 3. What are the things which were introduced in the vue 3
+- Difference between the ref and reactive
+- reactivity of vue 3
 
 <br>
 
@@ -526,6 +527,7 @@ watchQuery
 - Obj vs map - 4
 - Higher order function
 - reduce function 2 cases
+- What is the difference between null and undefined - 2
 - Puri ek class banao and extend karo with static and private
 
 ------------- HTML-------------
@@ -534,7 +536,7 @@ watchQuery
 - How to make table
 - box model or box sizing in css
 - adjacent and general sibling in css sign and work
-- when we will choose grid and flex box
+- What is the difference between the flexbox and grid,when we will choose grid and flex box. How you gonna define its usablity
 
 ———Misc———
 - Can you give an example of an @media property other than screen
@@ -544,6 +546,11 @@ watchQuery
 - Polyfill of flat,shift,unshift
 
 ———S.Design——
+- Defer means end
+- Suppose there is scenario where user is using it, as the time passes it is getting slower, what could be the reason and how you will resolve it - 3
+- When will you choose the SSR over the CSR - 6
+- When you will choose the csr over ssr - 4
+- CSR vs SSR - 7
 - Design of light/dark mode and theme
 - Handle token refresh and concurrent api request when got the 401 error
 - microfrontend and package (Module federation)

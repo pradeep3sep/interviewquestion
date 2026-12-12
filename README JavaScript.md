@@ -5620,9 +5620,7 @@ console.log(firstFooBar);
 
 ```
 
-
 <br>
- 
 
 > ### What are the differences between cookie, local storage and session storage
 Below are some of the differences between cookie, local storage and session storage,
@@ -5634,10 +5632,8 @@ Lifetime |	As configured using Expires option |	until deleted |	until tab is clo
 SSL support |	Supported |	Not supported |	Not supported
 Maximum data size |	4KB	| 5 MB |	5MB
 
-
 <br>
  
-
 > ### What is the purpose of double exclamation
 The double exclamation or negation(!!) ensures the resulting type is a boolean. If it was falsey (e.g. 0, null, undefined, etc.), it will be false, otherwise, true. For example, you can test IE version using this expression as below,
 ```js

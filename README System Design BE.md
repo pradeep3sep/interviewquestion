@@ -3393,3 +3393,85 @@ For a real ticketing platform, I would additionally implement:
 3. **Reservation expiry:** Release the ticket if payment fails or the reservation expires.
 4. **Idempotency:** Prevent duplicate bookings if the client retries the same request.
 5. **Database transactions:** Keep ticket inventory and booking records consistent.
+
+
+<br>
+
+# System design end to end
+
+
+<br>
+
+> ### 1. Design a url shortner
+
+1. Gather Requirements
+2. API Design / Database Design
+3. High Level design
+4. Deep Dives
+
+
+#### Functional Requirements (basically website kaise behave karegi aur uske features kya honge)
+
+1. URL Shortning - Get UNIQUE url
+  - Optionally support custom alias
+  - optionally support an expiration time
+2. URL Redirection
+3. Link Analytics
+
+
+#### Non-functional Requirements - kind of scalabity feature
+
+1. Minimize redirect latency (~200ms)
+2. 100 Million daily average user
+3. 1 billion reads per day ie 10 thounds rates per second
+4. 1 to 5 Billion lifetime urls
+5. Unique url generated
+
+
+
+Lets Design it
+
+1. Use the CAP theorem, we have to choose b/w C and A, we will choose A because it matches, and below will be the schema of data
+  ```
+  short_url
+  long_url
+  user_id
+  ```
+
+2. Now we design the api. We can see that there is two core functional requirement so we will create two api.
+
+**To short the url**
+POST /urls -> shortUrl
+{
+  long_url,
+  alisa?,
+  expirationTime
+}
+
+
+**Redirection**
+GET {short_url} -> Redirect to OriginalUrl 
+
+
+
+3. Considering the generated url string to be base64 ie it contains a-z,A-Z,0-9 only. It is more human readable
+4. Since we have the 1-5 Billion lifetime url store in the DB, we will be string length to be 6, because it choose 2 then it will be 64^2 ie 4096, 64^6 ie 68,719,476,736 ie 68 Billion which satisfy the requirement
+
+```
+1,000             -> Thousand
+1,000,000         -> Million
+1,000,000,000     -> Billion
+```
+
+5. Now the challenge comes that how we generate the unique url. We will manage a counter in redis lets say 500 now the new request comes then it will be 501 then we will convert the 501 in base64 ie NTAx
+
+6. Now if the user hits the GET url, then we have two options
+  - 301 permanent redirection -> in case this it will be cached in browser the targeted url, so next time hits then it do not goes to server, it gets from cache and redirect
+  - 302 temporary redirection -> hits the server everytime
+
+  Since we are taking the analytics so we prefer the 302.
+
+7. So now when we hit the geturl, we need to get data from DB master faster
+    - we can do is indexing
+    - we can add the redis befor checking the DB
+  
