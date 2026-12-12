@@ -481,6 +481,7 @@ mapActions
     - immediate and deep
 
 - Vue 2 vs Vue 3. What are the things which were introduced in the vue 3
+- What is the difference between the Options API and Composition API
 - Difference between the ref and reactive
 - reactivity of vue 3
 

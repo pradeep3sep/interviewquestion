@@ -3611,11 +3611,17 @@ Now it only changes when `filters.active` changes.
 
 #### 1. Composition API
 
-This is the biggest change. Instead of organizing code by Options API properties (`data`, `methods`, `computed`, `mounted`), we can organize code by functionality.
+This is the biggest change. Instead of organizing code by Options API properties (`data`, `methods`, `computed`, `mounted`), we can `organize code by functionality`.
 
 <details>
 
 ```vue
+<template>
+  <button @click="increment">
+    {{ count }} - {{ doubleCount }}
+  </button>
+</template>
+
 <script setup>
 import { ref, computed } from 'vue'
 
@@ -3627,12 +3633,6 @@ const increment = () => {
   count.value++
 }
 </script>
-
-<template>
-  <button @click="increment">
-    {{ count }} - {{ doubleCount }}
-  </button>
-</template>
 ```
 
 </details>
@@ -3776,175 +3776,61 @@ const updateUser = () => {
 It improves event clarity and component maintainability.
 
 <br>
+<br>
+
+> ### What is the difference between the Options API and Composition API?
+
+In Vue.js, both **Options API and Composition API** are ways to `organize component logic`. The major difference is how we structure and reuse the component's code.
+
+#### 1. Options API
+
+Options API organizes component logic into predefined options such as:
+
+- `data()` – for reactive state.
+- `methods` – for functions.
+- `computed` – for computed properties.
+- `watch` – for watching reactive changes.
+- Lifecycle hooks – for component lifecycle management.
+
+<br>
+
+#### 2. Composition API
+
+Composition API organizes component logic based on functionality rather than predefined options.
+
+It provides APIs such as:
+
+- `ref()` – for primitive reactive values.
+- `reactive()` – for reactive objects.
+- `computed()` – for computed values.
+- `watch()` – for watching changes.
+- Lifecycle hooks like `onMounted()`.
+
+<br>
+
+#### Key differences
+
+| Options API                                 | Composition API                                       |
+| ------------------------------------------- | ----------------------------------------------------- |
+| Organizes code by options                   | Organizes code by functionality                       |
+| Uses `data`, `methods`, `computed`          | Uses `ref`, `reactive`, `computed`                    |
+| Uses `this` to access component properties  | No `this` required                                    |
+| Logic can be spread across multiple options | Related logic can stay together                       |
+| Reusability through mixins and components   | Reusability through composables                       |
+| Easier for beginners                        | Better suited for complex logic                       |
+| Supported in Vue 2 and Vue 3                | Officially introduced in Vue 3 (with Vue 2.7 support) |
+
+<br>
+<br>
 
 > ### In Vue 3 we do not have the filters, we can use the computed or methods.
-
-<br>
-
-> ### Watch
-
-In Vue 2
-
-<details>
-
-```js
-
-export default {
-  data() {
-    return {
-      count: 0
-    }
-  },
-  watch: {
-    count(newVal, oldVal) {
-      console.log(newVal, oldVal)
-    }
-  }
-}
-```
-also
-
-```js
-watch: {
-  user: {
-    handler(val) {
-      console.log(val)
-    },
-    deep: true,
-    immediate: true
-  }
-}
-```
-</details>
-
-<br>
-
-In Vue 3
-```vue
-<template>
-  <button @click="count++">Count: {{ count }}</button>
-</template>
-
-<script setup>
-import { ref, watch } from "vue"
-
-const count = ref(0)
-
-watch(count, (newVal, oldVal) => {
-  console.log(newVal, oldVal)
-})
-</script>
-```
-
-<br>
-
-1. **Watch Multiple Sources**
-
-```js
-watch([count, name], ([newCount, newName]) => {
-  console.log(newCount, newName)
-})
-```
-
-
-2. **Watch Getter Functions**
-
-```js
-watch(() => count.value * 2, (val) => {
-  console.log(val)
-})
-```
-
-
-3. **Cleanup / Side Effects Control**
-
-```js
-watch(count, (newVal, oldVal, onInvalidate) => {
-  const timer = setTimeout(() => {
-    console.log(newVal)
-  }, 1000)
-
-  onInvalidate(() => {
-    clearTimeout(timer)
-  })
-})
-// Not possible in vue 2
-```
-
-4. **Stop Watching**
-
-```js
-const stop = watch(count, () => {})
-stop() // stops watcher
-```
-
-5. **Immediate & Deep (Same but cleaner)**
-
-```js
-watch(count, callback, {
-  immediate: true,
-  deep: true
-})
-```
-
-<br>
-
-> ### Watch on object
-
-```js
-// In vue2
-export default {
-  data() {
-    return {
-      user: {
-        name: "John",
-        age: 25
-      }
-    }
-  },
-  watch: {
-    user(newVal, oldVal) {
-      console.log("changed", newVal)
-    }
-  }
-}
-```
-<br>
-
-In vue 3
-
-**Case 1: Watching Reactive Object**
-
-```js
-import { reactive, watch } from 'vue'
-
-const user = reactive({
-  name: "John",
-  age: 25
-})
-
-watch(user, (newVal, oldVal) => {
-  console.log("changed", newVal)
-})
-watch(user.name, (newVal, oldVal) => {
-  console.log("changed", newVal)
-})
-```
-
-
-Behavior:
-- Automatically deep watches
-- No need for deep: true
 
 <br>
 <br>
 
 > ### Lifecyce hooks in vue 2 vue 3
 
-- In vue 2, in single component we have the single lifecycle hook of single type, in vue 3 we can have many hook of same type
-
-
-Vue 3 Composition API provides **8 commonly used lifecycle hooks**:
+Vue 3 Composition API provides **3 main phase**
 
 | Lifecycle hook    | When it executes                           |
 | ----------------- | ------------------------------------------ |
@@ -3954,8 +3840,6 @@ Vue 3 Composition API provides **8 commonly used lifecycle hooks**:
 | `onUpdated`       | After DOM updates                          |
 | `onBeforeUnmount` | Before component is removed                |
 | `onUnmounted`     | After component is removed                 |
-| `onActivated`     | When a cached component becomes active     |
-| `onDeactivated`   | When a cached component becomes inactive   |
 
 
 ```vue
@@ -4006,6 +3890,402 @@ onUnmounted(() => {
 ```
 
 <br>
+
+
+### Keep in mind setup in vue 3 can be used as directly the created and beforeCreated phase of vue 2
+
+```vue
+<template>
+  <h1>Hello</h1>
+  <h2>{{data}}</h2>
+</template>
+
+<script setup>
+  import {ref} from 'vue'
+  console.log("This is creation phase")
+
+  const data = ref('say it')
+</script>
+```
+
+<br>
+<br>
+
+> ### ref() - 1 way to consume and 2 way to update
+
+```vue
+<template>
+  <div>
+    {{ count }}
+  </div>
+
+  <!-- you can update directly -->
+  <p @click="count++">Direct Update</p>
+
+  <!-- while updating through function then we need the .value -->
+  <p @click="counHandler">Update by function</p>
+
+</template>
+
+<script setup>
+import { ref, watch } from 'vue'
+
+const count = ref(0)
+
+function counHandler(){
+  count.value++
+}
+
+</script>
+```
+
+<br>
+
+> ### Deep Reactivity of ref
+
+Refs can hold any value type, including deeply nested objects, arrays, or JavaScript built-in data structures like Map.
+
+
+```js
+import { ref } from 'vue'
+
+const obj = ref({
+  nested: { count: 0 },
+  arr: ['foo', 'bar']
+})
+
+function mutateDeeply() {
+  // Keep in mind value k baad milta h.
+  obj.value.nested.count++
+  obj.value.arr.push('baz')
+}
+```
+<br>
+
+> ### reactive()
+
+reactive() is designed `specifically` for `objects and arrays`.
+
+```js
+<button @click="state.count++">
+  {{ state.count }}
+</button>
+
+import { reactive } from 'vue'
+
+const state = reactive({ count: 0 })
+```
+
+<br>
+
+> ### Difference between the ref and reactive
+
+**The main difference is:**
+
+- `ref()` can store primitive values as well as objects.
+- `reactive()` is designed specifically for objects and arrays.
+
+| Feature              | ref()    | reactive()    |
+| -------------------- | -------- | ------------- |
+| Primitive values     | Yes      | No            |
+| Objects & Arrays            | Yes      | Yes           |
+| Access in JS         | `.value` | Direct access |
+| Replace entire value | Yes      | Not directly  |
+
+<br>
+
+> ### Reactive Proxy vs. Original
+
+**1. `reactive()` returns a Proxy (not the original object)**
+
+When you use `reactive()`, Vue wraps your object in a **Proxy** (a special wrapper).
+
+
+```js
+// Example:
+
+const raw = {}
+const proxy = reactive(raw)
+
+console.log(proxy === raw) // ❌ false
+```
+
+👉 Means:
+
+* `raw` → original object
+* `proxy` → reactive version (tracked by Vue)
+* They are **NOT the same**
+
+<br>
+
+**2. Only the proxy is reactive**
+
+
+```js
+// Problem:
+raw.count = 1 // ❌ Vue won't track this
+
+//Correct:
+proxy.count = 1 // ✅ Vue tracks this
+```
+
+Rule: Always use **proxy**, not original object
+
+<br>
+
+**3. Vue always returns the SAME proxy**
+
+Vue is smart — it doesn’t create multiple proxies for the same object.
+
+
+```js
+// Example:
+
+const raw = {}
+const proxy = reactive(raw)
+
+console.log(reactive(raw) === proxy) // ✅ true
+console.log(reactive(proxy) === proxy) // ✅ true
+```
+
+Means:
+* Same object → same proxy
+* Passing proxy again → returns itself
+
+<br>
+
+**4. Nested objects are ALSO proxies (deep reactivity)**
+
+Vue makes everything inside reactive too.
+
+
+```js
+// Example:
+
+const proxy = reactive({})
+const raw = {}
+
+proxy.nested = raw
+
+console.log(proxy.nested === raw) // ❌ false
+```
+
+Why?
+* `proxy.nested` becomes a **new proxy**
+* So it's not equal to original `raw`
+
+<br>
+
+#### Think like this:
+
+* `raw` = normal object 🧱
+* `proxy` = smart object with tracking 👀
+
+Vue says: “I only watch the smart version (proxy), not the raw one”
+
+<br>
+
+Quick Example (Real-world)
+```js
+const user = { name: "Aman" }
+
+const state = reactive(user)
+
+// ❌ Wrong
+user.name = "Rahul" // UI won't update
+
+// ✅ Correct
+state.name = "Rahul" // UI updates
+```
+
+<br>
+<br>
+
+> ### Points while use of reactive()
+
+**1. Destructuring breaks reactivity**
+
+When you extract values, Vue loses tracking.
+
+
+```js
+// Problem:
+const state = reactive({ count: 0 })
+
+let { count } = state
+
+count++ // ❌ does NOT update state.count
+```
+
+👉 Now:
+
+* `count` is just a normal number
+* No connection to `state.count`
+
+Correct way - Use directly:
+```js
+state.count++
+```
+<br>
+
+
+### OR use `toRefs()` (advanced fix):
+
+```js
+const { count } = toRefs(state)
+
+count.value++ // ✅ reactive
+```
+
+<br>
+
+**2. Passing value to function loses reactivity**
+
+```js
+// Problem:
+callSomeFunction(state.count)
+```
+
+👉 Inside function:
+
+* It only gets a **number**
+* No reactivity tracking
+
+
+Fix - Pass full object:
+
+```js
+callSomeFunction(state)
+```
+
+OR pass a ref:
+
+```js
+callSomeFunction(toRef(state, 'count'))
+```
+
+<br>
+
+> ### Why Vue recommends `ref()` more
+
+Because `ref()`:
+
+* ✅ works with primitives
+* ✅ easier to pass around
+* ✅ doesn’t break on destructuring (if handled properly)
+
+<br>
+
+> ### Additional Ref Unwrapping Details
+
+**1. Ref inside a reactive object (auto unwrap)**
+
+When you put a `ref` inside a `reactive` object, Vue **automatically removes `.value` for you**.
+
+```js
+const count = ref(0)
+
+const state = reactive({
+  count
+})
+
+console.log(state.count) // ✅ 0 (no .value needed)
+state.count = 5
+
+console.log(count.value) // ✅ 5 (both are linked)
+```
+
+👉 Think of it like:
+
+* `state.count` and `count.value` are **connected**
+* Updating one updates the other
+
+<br>
+
+**2. Replacing the ref breaks the link**
+
+```js
+const count = ref(0)
+
+const state = reactive({ count })
+
+const otherCount = ref(10)
+
+state.count = otherCount
+
+console.log(state.count)     // 10
+console.log(count.value)     // ❗ still 0 (disconnected)
+```
+
+👉 Now:
+
+* `state.count` → points to `otherCount`
+* `count` → old ref, no longer linked
+
+<br>
+
+**3. Important: No unwrapping in arrays or Map**
+
+Vue **does NOT unwrap refs inside arrays or Map**
+
+Array example:
+```js
+const books = reactive([ref('Vue Guide')])
+
+console.log(books[0].value) // ✅ must use .value
+```
+
+<br>
+
+Map example:
+```js
+const map = reactive(new Map([
+  ['count', ref(0)]
+]))
+
+console.log(map.get('count').value) // ✅ need .value
+```
+
+👉 Rule:
+
+* Objects → auto unwrap
+* Arrays / Map → ❌ no unwrap
+
+<br>
+<br>
+
+> ### Computed Properties
+
+```vue
+<template>
+  <div>
+    <input v-model="firstName" placeholder="First Name" />
+    <input v-model="lastName" placeholder="Last Name" />
+
+    <p>Full Name: {{ fullName }}</p>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed } from 'vue'
+
+const firstName = ref('Pradeep')
+const lastName = ref('Kumar')
+
+const fullName = computed(() => {
+  return firstName.value + ' ' + lastName.value
+})
+</script>
+```
+
+<br>
+<br>
+
+> ### Computed vs Method (IMPORTANT INTERVIEW)
+
+The difference is same as in vue 2, keep in mind in vue 2 we write functions in methods, here we can directly write the function
+
+<br>
 <br>
 
 > ### Router in vue 2 vs vue 3
@@ -4040,8 +4320,8 @@ export default {
 
 > ### Template ref in vue 2 vs vue 3
 
+In Vue 2
 ```js
-// In Vue 2
 <input ref="inputRef" />
 
 export default {
@@ -4050,9 +4330,10 @@ export default {
   }
 }
 ```
+<br>
 
+In vue 3
 ```vue
-// In vue 3
 <template>
   <input ref="inputRef" />
 </template>
@@ -4105,8 +4386,8 @@ export default {
 
 <br>
 
-```js
-// Vue 3
+In Vue 3
+```vue
 <template>
   <div>
     <p ref="textRef">{{ count }}</p>
@@ -4168,9 +4449,10 @@ defineProps({
 </script>
 ```
 
+<br>
 
-```js
-// Vue 3
+Vue 3
+```vue
 <script setup>
 const props = defineProps({
   title: String
@@ -4999,6 +5281,536 @@ const vDemo = {
 
 Note: Pinia is default store in vue 3. So learn pinia also
 Note: defineExpose in vue 3 
+
+
+------------------------------ vue 3 -------------------------------
+
+
+> ### Class and Style Bindings
+
+Direct class based on boolean value
+
+```html
+<div :class="{ active: isActive, 'text-danger': hasError }"></div>
+```
+<br>
+
+Using object from JS (cleaner)
+```js
+const classObject = reactive({
+  active: true,
+  'text-danger': false
+})
+```
+
+```html
+<div :class="classObject"></div>
+```
+
+This will render:
+
+```html
+<div class="active"></div>
+```
+
+<br>
+
+Using computed (BEST PRACTICE 🔥)
+
+```js
+const classObject = computed(() => ({
+  active: isActive.value,
+  'text-danger': error.value
+}))
+
+<div :class="classObject"></div>
+```
+
+<br>
+
+Binding classes using ARRAY
+
+```js
+const activeClass = ref('active')
+const errorClass = ref('error')
+```
+
+```html
+<div :class="[activeClass, errorClass]"></div>
+```
+
+👉 Output:
+
+```html
+<div class="active error"></div>
+```
+
+<br>
+
+Conditional inside array:
+```html
+<div :class="[isActive ? 'active' : '', 'error']"></div>
+```
+
+<br>
+
+Better (mix object + array):
+```html
+<div :class="[{ active: isActive }, 'error']"></div>
+```
+
+<br>
+<br>
+
+> ### v-if on `<template>` is same as vue 2
+
+```vue
+<template v-if="ok">
+  <h1>Title</h1>
+  <p>Paragraph 1</p>
+  <p>Paragraph 2</p>
+</template>
+```
+
+<br>
+
+> ### Watch
+
+In Vue 2
+
+<details>
+
+```js
+
+export default {
+  data() {
+    return {
+      count: 0
+    }
+  },
+  watch: {
+    count(newVal, oldVal) {
+      console.log(newVal, oldVal)
+    }
+  }
+}
+```
+also
+
+```js
+watch: {
+  user: {
+    handler(val) {
+      console.log(val)
+    },
+    deep: true,
+    immediate: true
+  }
+}
+```
+</details>
+
+<br>
+
+In Vue 3
+```vue
+<template>
+  <button @click="count++">Count: {{ count }}</button>
+</template>
+
+<script setup>
+import { ref, watch } from "vue"
+
+const count = ref(0)
+
+watch(count, (newVal, oldVal) => {
+  console.log(newVal, oldVal)
+})
+</script>
+```
+
+<br>
+
+1. **Watch Multiple Sources**
+
+```js
+watch([count, name], ([newCount, newName]) => {
+  console.log(newCount, newName)
+})
+```
+
+
+2. **Watch Getter Functions**
+
+```js
+watch(() => count.value * 2, (val) => {
+  console.log(val)
+})
+```
+
+
+3. **Cleanup / Side Effects Control**
+
+```js
+watch(count, (newVal, oldVal, onInvalidate) => {
+  const timer = setTimeout(() => {
+    console.log(newVal)
+  }, 1000)
+
+  onInvalidate(() => {
+    clearTimeout(timer)
+  })
+})
+// Not possible in vue 2
+```
+
+4. **Stop Watching**
+
+```js
+const stop = watch(count, () => {})
+stop() // stops watcher
+```
+
+5. **Immediate & Deep (Same but cleaner)**
+
+```js
+watch(count, callback, {
+  immediate: true,
+  deep: true
+})
+```
+
+<br>
+
+> ### Watch on object
+
+```js
+// In vue2
+export default {
+  data() {
+    return {
+      user: {
+        name: "John",
+        age: 25
+      }
+    }
+  },
+  watch: {
+    user(newVal, oldVal) {
+      console.log("changed", newVal)
+    }
+  }
+}
+```
+<br>
+
+In vue 3
+
+**Case 1: Watching Reactive Object**
+
+```js
+import { reactive, watch } from 'vue'
+
+const user = reactive({
+  name: "John",
+  age: 25
+})
+
+watch(user, (newVal, oldVal) => {
+  console.log("changed", newVal)
+})
+watch(user.name, (newVal, oldVal) => {
+  console.log("changed", newVal)
+})
+```
+
+
+Behavior:
+- Automatically deep watches
+- No need for deep: true
+
+
+> ### Watchers
+
+Basic example
+
+```js
+const count = ref(0)
+
+watch(count, (newVal, oldVal) => {
+  console.log("Changed:", newVal)
+})
+```
+
+2. Watch Source Types
+
+Sources can be a ref (including computed refs), a reactive object, a getter function, or an array of multiple sources:
+
+```js
+const x = ref(0)
+const y = ref(0)
+
+// single ref
+watch(x, (newX) => {
+  console.log(`x is ${newX}`)
+})
+
+// getter
+watch(
+  () => x.value + y.value,
+  (sum) => {
+    console.log(`sum of x + y is: ${sum}`)
+  }
+)
+
+// array of multiple sources
+watch([x, () => y.value], ([newX, newY]) => {
+  console.log(`x is ${newX} and y is ${newY}`)
+})
+```
+
+
+Do note that you can't watch a property of a reactive object like this:
+
+```js
+const obj = reactive({ count: 0 })
+
+// this won't work because we are passing a number to watch()
+watch(obj.count, (count) => {
+  console.log(`Count is: ${count}`)
+})
+```
+
+Instead, use a getter:
+
+```js
+// instead, use a getter:
+watch(
+  () => obj.count,
+  (count) => {
+    console.log(`Count is: ${count}`)
+  }
+)
+```
+
+
+3. Eager Watchers
+
+watch is lazy by default: the callback won't be called until the watched source has changed. Sometimes we may want to fetch some initial data, and then re-fetch the data whenever relevant state changes.
+
+```js
+watch(
+  source,
+  (newValue, oldValue) => {
+    // executed immediately, then again when `source` changes
+  },
+  { immediate: true }
+)
+```
+
+4. Once Watchers
+
+If you want the callback to trigger only once when the source changes, use the once: true option.
+
+```js
+watch(
+  source,
+  (newValue, oldValue) => {
+    // when `source` changes, triggers only once
+  },
+  { once: true }
+)
+```
+
+6. Side Effect Cleanup
+
+```js
+watch(id, (newId) => {
+  fetch(`/api/${newId}`).then(() => {
+    // callback logic
+  })
+})
+```
+
+id changes before the request completes? When the previous request completes, it will still fire the callback with an ID value that is already stale. Ideally, we want to be able to cancel the stale request when id changes to a new value.
+
+We can use the onWatcherCleanup()  API to register a cleanup function that will be called when the watcher is invalidated and is about to re-run:
+
+```js
+import { watch, onWatcherCleanup } from 'vue'
+
+watch(id, (newId) => {
+  const controller = new AbortController()
+
+  fetch(`/api/${newId}`, { signal: controller.signal }).then(() => {
+    // callback logic
+  })
+
+  onWatcherCleanup(() => {
+    // abort stale request
+    controller.abort()
+  })
+})
+```
+
+Note that onWatcherCleanup is only supported in Vue 3.5+
+
+Alternatively, an `onCleanup` function is also passed to watcher callbacks as the 3rd argument, and to the watchEffect effect function as the first argument:
+
+```js
+watch(id, (newId, oldId, onCleanup) => {
+  // ...
+  onCleanup(() => {
+    // cleanup logic
+  })
+})
+
+watchEffect((onCleanup) => {
+  // ...
+  onCleanup(() => {
+    // cleanup logic
+  })
+})
+```
+
+7. Timing (advanced)
+
+Default:
+- runs before DOM update
+
+After DOM update:
+```js
+watch(source, callback, { flush: 'post' })
+```
+
+Run instantly (sync):
+```js
+watch(source, callback, { flush: 'sync' })
+```
+⚠️ Can be expensive
+
+
+8. Stopping watcher
+
+```js
+const stop = watchEffect(() => {})
+
+stop() // stop watcher
+```
+👉 Usually not needed (auto cleanup)
+
+<br>
+<br>
+
+> ### watchEffect 
+
+- Vue `automatically detects` `reactive dependencies` used inside the callback.
+- Here, the callback will run immediately, there's no need to specify immediate: true.
+
+```vue
+<template>
+  <button @click="count++">Increment {{ count }}</button>
+</template>
+
+<script setup>
+import { ref, watchEffect, watch } from 'vue'
+
+const count = ref(0)
+
+watch(count,(newVal, prevVal)=>{
+  console.log("newVal",newVal)
+  console.log("prevVal",prevVal)
+})
+
+watchEffect(() => {
+  console.log('Count:', count.value)
+})
+</script>
+```
+
+#### Key differences
+
+| Feature               | watch        | watchEffect   |
+| --------------------- | ------------ | ------------- |
+| Dependency            | Explicit     | Automatic     |
+| Initial execution     | Lazy         | Immediate     |
+| New value & Old value             | Available    | Not available |
+
+<br>
+<br>
+
+> ###  Template Ref
+
+It gives you **direct access to a DOM element or component**
+
+```js
+<template>
+  <input ref="my-input" />
+</template>
+
+
+import { useTemplateRef, onMounted } from 'vue'
+
+const input = useTemplateRef('my-input')
+
+onMounted(() => {
+  input.value.focus()
+})
+```
+
+After mount: `input.value` = actual DOM element
+
+<br>
+
+#### Important rule
+
+❗ You can only use refs **after component is mounted**
+
+```js
+console.log(input.value) // ❌ null before mount
+```
+
+<br>
+
+#### 1. Ref on COMPONENT
+
+```html
+<Child ref="child" />
+```
+
+```js
+const child = useTemplateRef('child')
+
+onMounted(() => {
+  console.log(child.value)
+})
+```
+
+👉 `child.value` = component instance
+
+<br>
+
+#### 2. Refs inside `v-for`
+
+```html
+<li v-for="item in list" ref="items">
+  {{ item }}
+</li>
+```
+
+```js
+const itemRefs = useTemplateRef('items')
+```
+
+After mount:
+```js
+console.log(itemRefs.value) // array of elements
+```
+<br>
+
+
+
+
 
 
 
@@ -6686,775 +7498,16 @@ If you want next level, I can show:
 * or how big companies structure plugins (auth, logging, analytics)
 
 
------------------------------- vue 3 -------------------------------
 
-> ### Dynamic Arguments
 
-```vue
-<!--
-Note that there are some constraints to the argument expression,
-as explained in the "Dynamic Argument Value Constraints" and "Dynamic Argument Syntax Constraints" sections below.
--->
-<a v-bind:[attributeName]="url"> ... </a>
 
-<!-- shorthand -->
-<a :[attributeName]="url"> ... </a>
-```
 
-```vue
-<a v-on:[eventName]="doSomething"> ... </a>
 
-<!-- shorthand -->
-<a @[eventName]="doSomething"> ... </a>
-```
-<br>
 
-> ### Declaring Reactive State
 
-<br>
 
-### ref() - 1 way to consume and 2 way to update
 
-```vue
-<template>
-  <div>
-    {{ count }}
-  </div>
 
-  <!-- you can update directly -->
-  <p @click="count++">Direct Update</p>
-
-  <!-- while updating through function then we need the .value -->
-  <p @click="counHandler">Update by function</p>
-
-</template>
-
-<script setup>
-import { ref, watch } from 'vue'
-
-const count = ref(0)
-
-function counHandler(){
-  count.value++
-}
-
-</script>
-```
-
-<br>
-
-> ### Deep Reactivity of ref
-
-Refs can hold any value type, including deeply nested objects, arrays, or JavaScript built-in data structures like Map.
-
-
-```js
-import { ref } from 'vue'
-
-const obj = ref({
-  nested: { count: 0 },
-  arr: ['foo', 'bar']
-})
-
-function mutateDeeply() {
-  // Keep in mind value k baad milta h.
-  obj.value.nested.count++
-  obj.value.arr.push('baz')
-}
-```
-<br>
-
-> ### reactive()
-
-reactive() is designed `specifically` for `objects and arrays`.
-
-```js
-import { reactive } from 'vue'
-
-const state = reactive({ count: 0 })
-
-
-<button @click="state.count++">
-  {{ state.count }}
-</button>
-```
-
-<br>
-
-> ### Difference between the ref and reactive
-
-**The main difference is:**
-
-- `ref()` can store primitive values as well as objects.
-- `reactive()` is designed specifically for objects and arrays.
-
-| Feature              | ref()    | reactive()    |
-| -------------------- | -------- | ------------- |
-| Primitive values     | Yes      | No            |
-| Objects & Arrays            | Yes      | Yes           |
-| Access in JS         | `.value` | Direct access |
-| Replace entire value | Yes      | Not directly  |
-
-<br>
-
-> ### Reactive Proxy vs. Original
-
-**1. `reactive()` returns a Proxy (not the original object)**
-
-When you use `reactive()`, Vue wraps your object in a **Proxy** (a special wrapper).
-
-
-```js
-// Example:
-
-const raw = {}
-const proxy = reactive(raw)
-
-console.log(proxy === raw) // ❌ false
-```
-
-👉 Means:
-
-* `raw` → original object
-* `proxy` → reactive version (tracked by Vue)
-* They are **NOT the same**
-
-<br>
-
-**2. Only the proxy is reactive**
-
-
-```js
-// Problem:
-raw.count = 1 // ❌ Vue won't track this
-
-//Correct:
-proxy.count = 1 // ✅ Vue tracks this
-```
-
-Rule: Always use **proxy**, not original object
-
-<br>
-
-**3. Vue always returns the SAME proxy**
-
-Vue is smart — it doesn’t create multiple proxies for the same object.
-
-
-```js
-// Example:
-
-const raw = {}
-const proxy = reactive(raw)
-
-console.log(reactive(raw) === proxy) // ✅ true
-console.log(reactive(proxy) === proxy) // ✅ true
-```
-
-Means:
-* Same object → same proxy
-* Passing proxy again → returns itself
-
-<br>
-
-**4. Nested objects are ALSO proxies (deep reactivity)**
-
-Vue makes everything inside reactive too.
-
-
-```js
-// Example:
-
-const proxy = reactive({})
-const raw = {}
-
-proxy.nested = raw
-
-console.log(proxy.nested === raw) // ❌ false
-```
-
-Why?
-* `proxy.nested` becomes a **new proxy**
-* So it's not equal to original `raw`
-
-<br>
-
-#### Think like this:
-
-* `raw` = normal object 🧱
-* `proxy` = smart object with tracking 👀
-
-Vue says: “I only watch the smart version (proxy), not the raw one”
-
-<br>
-
-Quick Example (Real-world)
-```js
-const user = { name: "Aman" }
-
-const state = reactive(user)
-
-// ❌ Wrong
-user.name = "Rahul" // UI won't update
-
-// ✅ Correct
-state.name = "Rahul" // UI updates
-```
-
-<br>
-<br>
-
-> ### Points while use of reactive()
-
-**1. Destructuring breaks reactivity**
-
-When you extract values, Vue loses tracking.
-
-
-```js
-// Problem:
-const state = reactive({ count: 0 })
-
-let { count } = state
-
-count++ // ❌ does NOT update state.count
-```
-
-👉 Now:
-
-* `count` is just a normal number
-* No connection to `state.count`
-
-Correct way - Use directly:
-```js
-state.count++
-```
-<br>
-
-
-### OR use `toRefs()` (advanced fix):
-
-```js
-const { count } = toRefs(state)
-
-count.value++ // ✅ reactive
-```
-
-<br>
-
-**2. Passing value to function loses reactivity**
-
-```js
-// Problem:
-callSomeFunction(state.count)
-```
-
-👉 Inside function:
-
-* It only gets a **number**
-* No reactivity tracking
-
-
-Fix - Pass full object:
-
-```js
-callSomeFunction(state)
-```
-
-OR pass a ref:
-
-```js
-callSomeFunction(toRef(state, 'count'))
-```
-
-<br>
-
-> ### Why Vue recommends `ref()` more
-
-Because `ref()`:
-
-* ✅ works with primitives
-* ✅ easier to pass around
-* ✅ doesn’t break on destructuring (if handled properly)
-
-<br>
-
-> ### Additional Ref Unwrapping Details
-
-**1. Ref inside a reactive object (auto unwrap)**
-
-When you put a `ref` inside a `reactive` object, Vue **automatically removes `.value` for you**.
-
-```js
-const count = ref(0)
-
-const state = reactive({
-  count
-})
-
-console.log(state.count) // ✅ 0 (no .value needed)
-state.count = 5
-
-console.log(count.value) // ✅ 5 (both are linked)
-```
-
-👉 Think of it like:
-
-* `state.count` and `count.value` are **connected**
-* Updating one updates the other
-
-<br>
-
-**2. Replacing the ref breaks the link**
-
-```js
-const count = ref(0)
-
-const state = reactive({ count })
-
-const otherCount = ref(10)
-
-state.count = otherCount
-
-console.log(state.count)     // 10
-console.log(count.value)     // ❗ still 0 (disconnected)
-```
-
-👉 Now:
-
-* `state.count` → points to `otherCount`
-* `count` → old ref, no longer linked
-
-<br>
-
-**3. Important: No unwrapping in arrays or Map**
-
-Vue **does NOT unwrap refs inside arrays or Map**
-
-Array example:
-```js
-const books = reactive([ref('Vue Guide')])
-
-console.log(books[0].value) // ✅ must use .value
-```
-
-<br>
-
-Map example:
-```js
-const map = reactive(new Map([
-  ['count', ref(0)]
-]))
-
-console.log(map.get('count').value) // ✅ need .value
-```
-
-👉 Rule:
-
-* Objects → auto unwrap
-* Arrays / Map → ❌ no unwrap
-
-<br>
-<br>
-
-> ### Computed Properties
-
-```vue
-<template>
-  <div>
-    <input v-model="firstName" placeholder="First Name" />
-    <input v-model="lastName" placeholder="Last Name" />
-
-    <p>Full Name: {{ fullName }}</p>
-  </div>
-</template>
-
-<script setup>
-import { ref, computed } from 'vue'
-
-const firstName = ref('Pradeep')
-const lastName = ref('Kumar')
-
-const fullName = computed(() => {
-  return firstName.value + ' ' + lastName.value
-})
-</script>
-```
-
-<br>
-
-> ### Computed vs Method (IMPORTANT INTERVIEW)
-
-The difference is same as in vue 2, keep in mind in vue 2 we write functions in methods, here we can directly write the function
-
-
-<br>
-
-> ### Class and Style Bindings
-
-Direct class based on boolean value
-
-```html
-<div :class="{ active: isActive, 'text-danger': hasError }"></div>
-```
-<br>
-
-Using object from JS (cleaner)
-```js
-const classObject = reactive({
-  active: true,
-  'text-danger': false
-})
-```
-
-```html
-<div :class="classObject"></div>
-```
-
-This will render:
-
-```html
-<div class="active"></div>
-```
-
-<br>
-
-Using computed (BEST PRACTICE 🔥)
-
-```js
-const classObject = computed(() => ({
-  active: isActive.value,
-  'text-danger': error.value
-}))
-
-<div :class="classObject"></div>
-```
-
-<br>
-
-Binding classes using ARRAY
-
-```js
-const activeClass = ref('active')
-const errorClass = ref('error')
-```
-
-```html
-<div :class="[activeClass, errorClass]"></div>
-```
-
-👉 Output:
-
-```html
-<div class="active error"></div>
-```
-
-<br>
-
-Conditional inside array:
-```html
-<div :class="[isActive ? 'active' : '', 'error']"></div>
-```
-
-<br>
-
-Better (mix object + array):
-```html
-<div :class="[{ active: isActive }, 'error']"></div>
-```
-
-<br>
-<br>
-
-> ### v-if on `<template>` is same as vue 2
-
-```vue
-<template v-if="ok">
-  <h1>Title</h1>
-  <p>Paragraph 1</p>
-  <p>Paragraph 2</p>
-</template>
-```
-
-<br>
-
-> ### Watchers
-
-Basic example
-
-```js
-const count = ref(0)
-
-watch(count, (newVal, oldVal) => {
-  console.log("Changed:", newVal)
-})
-```
-
-2. Watch Source Types
-
-Sources can be a ref (including computed refs), a reactive object, a getter function, or an array of multiple sources:
-
-```js
-const x = ref(0)
-const y = ref(0)
-
-// single ref
-watch(x, (newX) => {
-  console.log(`x is ${newX}`)
-})
-
-// getter
-watch(
-  () => x.value + y.value,
-  (sum) => {
-    console.log(`sum of x + y is: ${sum}`)
-  }
-)
-
-// array of multiple sources
-watch([x, () => y.value], ([newX, newY]) => {
-  console.log(`x is ${newX} and y is ${newY}`)
-})
-```
-
-
-Do note that you can't watch a property of a reactive object like this:
-
-```js
-const obj = reactive({ count: 0 })
-
-// this won't work because we are passing a number to watch()
-watch(obj.count, (count) => {
-  console.log(`Count is: ${count}`)
-})
-```
-
-Instead, use a getter:
-
-```js
-// instead, use a getter:
-watch(
-  () => obj.count,
-  (count) => {
-    console.log(`Count is: ${count}`)
-  }
-)
-```
-
-
-3. Eager Watchers
-
-watch is lazy by default: the callback won't be called until the watched source has changed. Sometimes we may want to fetch some initial data, and then re-fetch the data whenever relevant state changes.
-
-```js
-watch(
-  source,
-  (newValue, oldValue) => {
-    // executed immediately, then again when `source` changes
-  },
-  { immediate: true }
-)
-```
-
-4. Once Watchers
-
-If you want the callback to trigger only once when the source changes, use the once: true option.
-
-```js
-watch(
-  source,
-  (newValue, oldValue) => {
-    // when `source` changes, triggers only once
-  },
-  { once: true }
-)
-```
-
-6. Side Effect Cleanup
-
-```js
-watch(id, (newId) => {
-  fetch(`/api/${newId}`).then(() => {
-    // callback logic
-  })
-})
-```
-
-id changes before the request completes? When the previous request completes, it will still fire the callback with an ID value that is already stale. Ideally, we want to be able to cancel the stale request when id changes to a new value.
-
-We can use the onWatcherCleanup()  API to register a cleanup function that will be called when the watcher is invalidated and is about to re-run:
-
-```js
-import { watch, onWatcherCleanup } from 'vue'
-
-watch(id, (newId) => {
-  const controller = new AbortController()
-
-  fetch(`/api/${newId}`, { signal: controller.signal }).then(() => {
-    // callback logic
-  })
-
-  onWatcherCleanup(() => {
-    // abort stale request
-    controller.abort()
-  })
-})
-```
-
-Note that onWatcherCleanup is only supported in Vue 3.5+
-
-Alternatively, an `onCleanup` function is also passed to watcher callbacks as the 3rd argument, and to the watchEffect effect function as the first argument:
-
-```js
-watch(id, (newId, oldId, onCleanup) => {
-  // ...
-  onCleanup(() => {
-    // cleanup logic
-  })
-})
-
-watchEffect((onCleanup) => {
-  // ...
-  onCleanup(() => {
-    // cleanup logic
-  })
-})
-```
-
-7. Timing (advanced)
-
-Default:
-- runs before DOM update
-
-After DOM update:
-```js
-watch(source, callback, { flush: 'post' })
-```
-
-Run instantly (sync):
-```js
-watch(source, callback, { flush: 'sync' })
-```
-⚠️ Can be expensive
-
-
-8. Stopping watcher
-
-```js
-const stop = watchEffect(() => {})
-
-stop() // stop watcher
-```
-👉 Usually not needed (auto cleanup)
-
-<br>
-<br>
-
-> ### watchEffect 
-
-- Vue `automatically detects` `reactive dependencies` used inside the callback.
-- Here, the callback will run immediately, there's no need to specify immediate: true.
-
-```vue
-<template>
-  <button @click="count++">Increment {{ count }}</button>
-</template>
-
-<script setup>
-import { ref, watchEffect, watch } from 'vue'
-
-const count = ref(0)
-
-watch(count,(newVal, prevVal)=>{
-  console.log("newVal",newVal)
-  console.log("prevVal",prevVal)
-})
-
-watchEffect(() => {
-  console.log('Count:', count.value)
-})
-</script>
-```
-
-#### Key differences
-
-| Feature               | watch        | watchEffect   |
-| --------------------- | ------------ | ------------- |
-| Dependency            | Explicit     | Automatic     |
-| Initial execution     | Lazy         | Immediate     |
-| New value & Old value             | Available    | Not available |
-
-<br>
-<br>
-
-> ###  Template Ref
-
-It gives you **direct access to a DOM element or component**
-
-```js
-<template>
-  <input ref="my-input" />
-</template>
-
-
-import { useTemplateRef, onMounted } from 'vue'
-
-const input = useTemplateRef('my-input')
-
-onMounted(() => {
-  input.value.focus()
-})
-```
-
-After mount: `input.value` = actual DOM element
-
-<br>
-
-#### Important rule
-
-❗ You can only use refs **after component is mounted**
-
-```js
-console.log(input.value) // ❌ null before mount
-```
-
-<br>
-
-#### 1. Ref on COMPONENT
-
-```html
-<Child ref="child" />
-```
-
-```js
-const child = useTemplateRef('child')
-
-onMounted(() => {
-  console.log(child.value)
-})
-```
-
-👉 `child.value` = component instance
-
-<br>
-
-#### 2. Refs inside `v-for`
-
-```html
-<li v-for="item in list" ref="items">
-  {{ item }}
-</li>
-```
-
-```js
-const itemRefs = useTemplateRef('items')
-```
-
-After mount:
-```js
-console.log(itemRefs.value) // array of elements
-```
-<br>
 
 > ### Keep in mind, props passed to child are immutable in nature by child, but if it is nested object then it can be modified.
 
