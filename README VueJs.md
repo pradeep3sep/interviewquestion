@@ -3603,7 +3603,7 @@ Now it only changes when `filters.active` changes.
 | -- | ------------------------- | ----------------------------------------------------------- |
 | 1  | Composition API           | Organize logic using `setup()`, `ref()`, `reactive()` , composable also introduced      |
 | 2  | `<script setup>`          | Simplified Composition API syntax                           |
-| 3  | Multiple root elements    | Components can have multiple root nodes (Fragments)         |
+| 3  | Fragments                 | Components can have multiple root nodes (Fragments)         |
 | 4  | Teleport                  | Render components outside their parent DOM hierarchy        |
 | 5  | Suspense                  | Handle asynchronous component loading                       |
 | 6  | Multiple v-model          | Use multiple `v-model` bindings in one component            |
@@ -3738,42 +3738,132 @@ No unnecessary wrapper `div` is required.
 
 #### 5. Multiple v-model
 
-Vue 3 allows multiple `v-model` bindings on a component.
 
-```js
-<template>
-  <UserForm
-    v-model:name="userName"
-    v-model:email="userEmail"
-  />
-</template>
-```
-
-This is useful when multiple values need two-way binding between parent and child components.
+In Vue 3, **Multiple&#x20;**`v-model`**&#x20;bindings allow us to bind multiple independent properties between a parent and child component using different&#x20;**`v-model`**&#x20;arguments.**
 
 <br>
 
-#### 6. Emits option
+**1. Example: Multiple v-model bindings**
 
-Vue 3 allows us to explicitly declare custom events using `emits`.
+Suppose we have a user form with two fields: `firstName` and `lastName`.
+
+**ParentComponent.vue**
 
 ```vue
 <template>
-  <button @click="updateUser">
-    Update User
-  </button>
+  <UserForm
+    v-model:firstName="firstName"
+    v-model:lastName="lastName"
+  />
+
+  <p>{{ firstName }} {{ lastName }}</p>
 </template>
 
-<script setup>
-const emit = defineEmits(['userUpdated'])
 
-const updateUser = () => {
-  emit('userUpdated', 'Pradeep')
-}
+<script setup>
+import { ref } from 'vue';
+import UserForm from './UserForm.vue';
+
+const firstName = ref('Pradeep');
+const lastName = ref('Kumar');
 </script>
 ```
 
-It improves event clarity and component maintainability.
+<br>
+
+**UserForm.vue**
+```vue
+<template>
+  <input
+    :value="firstName"
+    @input="emit('update:firstName', $event.target.value)"
+  />
+
+  <input
+    :value="lastName"
+    @input="emit('update:lastName', $event.target.value)"
+  />
+</template>
+
+<script setup>
+defineProps(['firstName', 'lastName']);
+
+const emit = defineEmits([
+  'update:firstName',
+  'update:lastName'
+]);
+</script>
+```
+
+Here:
+
+- `v-model:firstName` binds the first name.
+- `v-model:lastName` binds the last name.
+- Each binding has its own update event.
+
+<br>
+
+#### 6. Suspense
+
+
+In Vue 3, `<Suspense>`**&#x20;is a built-in component used to handle asynchronous dependencies in components.**
+
+It allows us to display fallback content (such as a loading indicator) while a component is waiting for its asynchronous dependencies to resolve.
+
+<details>
+
+**UserProfile.vue**
+```vue
+<template>
+  <div>
+    <h2>{{ users.name }}</h2>
+  </div>
+</template>
+
+
+<script setup>
+const response = await fetch('/api/users');
+const users = await response.json();
+</script>
+```
+
+Because we are using top-level `await` inside `<script setup>`, this component has an asynchronous dependency.
+
+<br>
+
+**App.vue**
+```vue
+<template>
+  <Suspense>
+    <template #default>
+      <UserProfile />
+    </template>
+
+    <template #fallback>
+      <h2>Loading user data...</h2>
+    </template>
+  </Suspense>
+</template>
+```
+
+**How it works:**
+
+1. Vue starts rendering `UserProfile`.
+2. It encounters the asynchronous dependency.
+3. Suspense displays the fallback content.
+4. Once the async dependency resolves, Vue renders the actual component.
+5. The loading content is replaced with the component's content.
+
+<br>
+
+#### 2. Suspense has two slots
+
+| Slot     | Purpose                                                 |
+| -------- | ------------------------------------------------------- |
+| default  | Contains the component with async dependencies          |
+| fallback | Displays loading content while dependencies are pending |
+
+</details>
 
 <br>
 <br>
@@ -3782,49 +3872,16 @@ It improves event clarity and component maintainability.
 
 In Vue.js, both **Options API and Composition API** are ways to `organize component logic`. The major difference is how we structure and reuse the component's code.
 
-#### 1. Options API
-
-Options API organizes component logic into predefined options such as:
-
-- `data()` – for reactive state.
-- `methods` – for functions.
-- `computed` – for computed properties.
-- `watch` – for watching reactive changes.
-- Lifecycle hooks – for component lifecycle management.
-
-<br>
-
-#### 2. Composition API
-
-Composition API organizes component logic based on functionality rather than predefined options.
-
-It provides APIs such as:
-
-- `ref()` – for primitive reactive values.
-- `reactive()` – for reactive objects.
-- `computed()` – for computed values.
-- `watch()` – for watching changes.
-- Lifecycle hooks like `onMounted()`.
-
-<br>
-
-#### Key differences
-
 | Options API                                 | Composition API                                       |
 | ------------------------------------------- | ----------------------------------------------------- |
 | Organizes code by options                   | Organizes code by functionality                       |
 | Uses `data`, `methods`, `computed`          | Uses `ref`, `reactive`, `computed`                    |
 | Uses `this` to access component properties  | No `this` required                                    |
-| Logic can be spread across multiple options | Related logic can stay together                       |
 | Reusability through mixins and components   | Reusability through composables                       |
-| Easier for beginners                        | Better suited for complex logic                       |
-| Supported in Vue 2 and Vue 3                | Officially introduced in Vue 3 (with Vue 2.7 support) |
 
 <br>
 
 > ### What is reactivity in vue 3
-
-**Reactivity in Vue 3** is a mechanism that automatically tracks changes in JavaScript data and updates the DOM whenever that data changes.
 
 In simple terms, **when a reactive variable changes, Vue automatically updates all the components or DOM elements that depend on that variable.** We don't need to manually manipulate the DOM.
 
@@ -3849,17 +3906,15 @@ Vue 3 provides several APIs for managing reactive data.
 
 **How does Vue 3 internally track reactivity?**
 
-Vue 3's reactivity system primarily works through three operations:
-
-1. Track - **Dependency tracking**
+- 1. Track - **Dependency tracking**
 
 When a reactive property is accessed, Vue tracks which effect depends on that property.
 
-2. Trigger - **Dependency triggering**
+- 2. Trigger - **Dependency triggering**
 
 When the property changes, Vue identifies the dependent effects that need to run again.
 
-3. Update - **DOM update**
+- 3. Update - **DOM update**
 
 Vue schedules component updates and efficiently patches the DOM.
 
@@ -3898,6 +3953,10 @@ Vue 3 Composition API provides **3 main phase**
 | onUnmounted     | After component is removed                 |
 
 <br>
+
+Below is the code for
+
+<details>
 
 ```vue
 <template>
@@ -3945,6 +4004,8 @@ onUnmounted(() => {
 })
 </script>
 ```
+
+</details>
 
 <br>
 
@@ -4009,11 +4070,6 @@ NO
 
 <br>
 
-
-
-<br>
-<br>
-
 > ### ref() - 1 way to consume and 2 way to update
 
 ```vue
@@ -4044,27 +4100,6 @@ function counHandler(){
 
 <br>
 
-> ### Deep Reactivity of ref
-
-Refs can hold any value type, including deeply nested objects, arrays, or JavaScript built-in data structures like Map.
-
-
-```js
-import { ref } from 'vue'
-
-const obj = ref({
-  nested: { count: 0 },
-  arr: ['foo', 'bar']
-})
-
-function mutateDeeply() {
-  // Keep in mind value k baad milta h.
-  obj.value.nested.count++
-  obj.value.arr.push('baz')
-}
-```
-<br>
-
 > ### reactive()
 
 reactive() is designed `specifically` for `objects and arrays`.
@@ -4093,16 +4128,16 @@ const state = reactive({ count: 0 })
 | Primitive values     | Yes      | No            |
 | Objects & Arrays            | Yes      | Yes           |
 | Access in JS         | `.value` | Direct access |
-| Replace entire value | Yes      | Not directly  |
 
 <br>
 
-> ### Reactive Proxy vs. Original
+> ### Reactive - Proxy vs. Original
 
 **1. `reactive()` returns a Proxy (not the original object)**
 
 When you use `reactive()`, Vue wraps your object in a **Proxy** (a special wrapper).
 
+<details>
 
 ```js
 // Example:
@@ -4119,10 +4154,13 @@ console.log(proxy === raw) // ❌ false
 * `proxy` → reactive version (tracked by Vue)
 * They are **NOT the same**
 
+</details>
+
 <br>
 
 **2. Only the proxy is reactive**
 
+<details>
 
 ```js
 // Problem:
@@ -4133,6 +4171,7 @@ proxy.count = 1 // ✅ Vue tracks this
 ```
 
 Rule: Always use **proxy**, not original object
+</details>
 
 <br>
 
@@ -4140,6 +4179,7 @@ Rule: Always use **proxy**, not original object
 
 Vue is smart — it doesn’t create multiple proxies for the same object.
 
+<details>
 
 ```js
 // Example:
@@ -4155,12 +4195,15 @@ Means:
 * Same object → same proxy
 * Passing proxy again → returns itself
 
+</details>
+
 <br>
 
 **4. Nested objects are ALSO proxies (deep reactivity)**
 
 Vue makes everything inside reactive too.
 
+<details>
 
 ```js
 // Example:
@@ -4177,6 +4220,8 @@ Why?
 * `proxy.nested` becomes a **new proxy**
 * So it's not equal to original `raw`
 
+</details>
+
 <br>
 
 #### Think like this:
@@ -4184,7 +4229,6 @@ Why?
 * `raw` = normal object 🧱
 * `proxy` = smart object with tracking 👀
 
-Vue says: “I only watch the smart version (proxy), not the raw one”
 
 <br>
 
@@ -4208,8 +4252,8 @@ state.name = "Rahul" // UI updates
 
 **1. Destructuring breaks reactivity**
 
-When you extract values, Vue loses tracking. if we destructure the ref or reactive it will lost the reactivity. If we want to destructure it then we need to use the `toRefs`
-
+- if we `destructure` the `ref or reactive` it will `lost the reactivity`.
+- If we want to destructure it then we need to use the `toRefs`
 
 ```js
 // Problem:
@@ -4220,17 +4264,7 @@ let { count } = state
 count++ // ❌ does NOT update state.count
 ```
 
-👉 Now:
-
-* `count` is just a normal number
-* No connection to `state.count`
-
-Correct way - Use directly:
-```js
-state.count++
-```
 <br>
-
 
 ### OR use `toRefs()` (advanced fix):
 
@@ -4266,16 +4300,6 @@ OR pass a ref:
 ```js
 callSomeFunction(toRef(state, 'count'))
 ```
-
-<br>
-
-> ### Why Vue recommends `ref()` more
-
-Because `ref()`:
-
-* ✅ works with primitives
-* ✅ easier to pass around
-* ✅ doesn’t break on destructuring (if handled properly)
 
 <br>
 
@@ -4389,34 +4413,6 @@ const fullName = computed(() => {
 
 **We use&#x20;**`toRefs()`**&#x20;primarily when destructuring a reactive object because normal destructuring can break reactivity.**
 
-**1. Problem without&#x20;**`toRefs()`
-
-Consider this example:
-
-```js
-import { reactive } from 'vue';
-
-const state = reactive({
-  name: 'Pradeep',
-  age: 28
-});
-
-// Destructuring
-const { name, age } = state;
-
-state.name = 'Rahul';
-
-console.log(name); // Pradeep
-```
-
-Why?
-
-Because destructuring extracts the current primitive values into independent JavaScript variables. They are no longer connected to the original reactive object.
-
-<br>
-
-**2. Solution using&#x20;**`toRefs()`
-
 ```js
 import { reactive, toRefs } from 'vue';
 
@@ -4434,65 +4430,13 @@ console.log(name.value); // Rahul
 
 <br>
 
-**3. Practical use case: Composables**
-
-This is one of the most common use cases in real-world Vue applications.
-
-Suppose we have a composable:
-
-```js
-// useUser.js
-import { reactive, toRefs } from 'vue';
-
-export function useUser() {
-  const state = reactive({
-    name: 'Pradeep',
-    age: 28
-  });
-
-  function updateName(newName) {
-    state.name = newName;
-  }
-
-  return {
-    ...toRefs(state),
-    updateName
-  };
-}
-```
-
-Now we can use it inside a component:
-
-```vue
-<template>
-  <h2>{{ name }}</h2>
-  <h2>{{ age }}</h2>
-
-  <button @click="updateName('Rahul')">
-    Update Name
-  </button>
-</template>
-
-<script setup>
-import { useUser } from './useUser';
-
-const { name, age, updateName } = useUser();
-</script>
-```
-
-We can destructure the returned properties without losing reactivity.
-
-<br>
-
-**Difference between&#x20;**`toRef()`**&#x20;and&#x20;**`toRefs()`
+> ### Difference between toRef() and toRefs()
 
 | `toRef()`                        | `toRefs()`                                   |
 | -------------------------------- | -------------------------------------------- |
 | Converts one property into a ref | Converts all enumerable properties into refs |
 | Takes an object and property key | Takes a reactive object                      |
-| Useful for individual properties | Useful for destructuring multiple properties |
 
-Example:
 
 ```js
 import { reactive, toRef, toRefs } from 'vue';
@@ -4510,98 +4454,6 @@ const { name: userName, age } = toRefs(state);
 ```
 
 <br>
-
-> ### what is the use of toRef()
-
-`toRef()` is a Vue 3 utility function used to create a **ref linked to a specific property of a reactive object**.
-
-Unlike `toRefs()`, which converts all properties, `toRef()` converts only one property.
-
-<br>
-
-**1. Why do we use&#x20;**`toRef()`**?**
-
-Suppose we have a reactive object:
-
-```js
-import { reactive, toRef } from 'vue';
-
-const state = reactive({
-  name: 'Pradeep',
-  age: 28
-});
-
-// Create a ref for a single property
-const name = toRef(state, 'name');
-
-console.log(name.value); // Pradeep
-```
-
-Now, if we update the original object:
-
-```js
-state.name = 'Rahul';
-
-console.log(name.value); // Rahul
-```
-
-And if we update the ref:
-
-```js
-name.value = 'Amit';
-
-console.log(state.name); // Amit
-```
-
-Both remain synchronized because `toRef()` maintains a connection with the original property.
-
-<br>
-
-**2. Practical use case: Composables**
-
-Suppose we have a composable that receives a reactive object, but we only need one property.
-
-```js
-import { toRef } from 'vue';
-
-function useUser(user) {
-  const name = toRef(user, 'name');
-
-  return {
-    name
-  };
-}
-```
-
-Usage:
-
-```js
-import { reactive } from 'vue';
-
-const user = reactive({
-  name: 'Pradeep',
-  age: 28
-});
-
-const { name } = useUser(user);
-```
-
-Now `name` remains reactive and synchronized with `user.name`.
-
-<br>
-
-**3. Difference between&#x20;**`toRef()`**&#x20;and&#x20;**`toRefs()`
-
-| toRef()                            | toRefs()                                    |
-| ---------------------------------- | ------------------------------------------- |
-| Converts one property              | Converts all existing enumerable properties |
-| Takes object and property key      | Takes reactive object                       |
-| Useful when one property is needed | Useful when multiple properties are needed  |
-| Returns a single ref               | Returns an object containing refs           |
-
-<br>
-
-**4. Important:&#x20;**`toRef()`**&#x20;vs&#x20;**`ref()`
 
 This is also a common interview question.
 
@@ -4862,10 +4714,8 @@ this.$emit('update', value)
 
 > ### What is a Composable?
 
-A **Composable** is simply a **reusable function that uses Vue’s Composition API** to share logic across components.
-
-Think of it like: “Custom hooks” (similar to React hooks)
-
+- A **Composable** is simply a **reusable function that uses Vue’s Composition API** to share logic across components.
+- Think of it like: “Custom hooks” (similar to React hooks)
 - start with "use".
 
 <br>
@@ -4919,10 +4769,9 @@ Vue 2 used **mixins**, which had problems:
 
 <br>
 
-### Real Example (API Fetch)
+> ### Real Example of composable (API Fetch)
 
-#### `useFetch.js`
-
+In useFetch.js
 ```js
 import { ref, onMounted } from 'vue'
 
@@ -4944,8 +4793,7 @@ export function useFetch(url) {
 
 <br>
 
-#### Use in Component
-
+Use in Component
 ```vue
 <template>
   <div v-if="loading">Loading...</div>
@@ -4960,6 +4808,61 @@ const { data, loading } = useFetch('https://api.example.com')
 ```
 
 <br>
+<br>
+
+
+> #### Implement a debounce search using Composition API
+
+useDebounce.js
+```js
+
+import { ref, watch } from 'vue';
+
+export function useDebounce(source, delay = 500) {
+  const debouncedValue = ref(source.value);
+
+  let timer;
+
+  watch(source, (newValue) => {
+    clearTimeout(timer);
+
+    timer = setTimeout(() => {
+      debouncedValue.value = newValue;
+    }, delay);
+  });
+
+  return debouncedValue;
+}
+
+```
+
+<br>
+
+in component
+```vue
+<template>
+  <input v-model="search" placeholder="Search..." />
+</template>
+
+<script setup>
+import { ref, watch } from 'vue';
+import { useDebounce } from './useDebounce';
+
+const search = ref('');
+
+const debouncedSearch = useDebounce(search, 500);
+
+watch(debouncedSearch, (value) => {
+  console.log('API call:', value);
+});
+</script>
+```
+
+<br>
+
+> ### Api call and show data in the table
+
+
 <br>
 
 
@@ -5317,23 +5220,17 @@ return reactive({ x, y });
 
 > ### Composable state vs vuex vs pinia
 
-Here’s a **clear comparison of Composable state vs Vuex vs Pinia**, explained using **Vue 3 `<script setup>` style** 👇
-
-
-### 🔁 Core Idea
-
 All three are used for **state management**, but at different scales:
 
-* **Composable state** → local/shared logic
+* **Composable state** → local/shared logic -> we have to use the ref outside, below is the example
 * **Vuex** → centralized global store (Vue 2 style)
 * **Pinia** → modern global store (Vue 3 recommended)
 
 <br>
 
-### 1. Composable State (Lightweight)
+#### 1. Composable State (Lightweight)
 
-### `useCounter.js`
-
+useCounter.js
 ```js
 import { ref } from 'vue'
 
@@ -5348,8 +5245,7 @@ export function useCounter() {
 
 <br>
 
-### Use in Component
-
+in Component
 ```vue
 <template>
   <button @click="increment">{{ count }}</button>
@@ -5364,276 +5260,6 @@ const { count, increment } = useCounter()
 
 <br>
 
-### Characteristics
-
-* ✅ Simple & fast
-* ✅ Great for small apps / features
-* ❌ No devtools, no strict structure
-* ❌ Hard to scale for large apps
-
-<br>
-
-### Vuex (Vue 2 Style)
-
-
-In Store (Concept)
-
-```js
-const store = new Vuex.Store({
-  state: { count: 0 },
-  mutations: {
-    increment(state) {
-      state.count++
-    }
-  }
-})
-```
-
-<br>
-
-Problems we face
-* Too much boilerplate
-* Mutations + actions = verbose
-* Not Composition API friendly
-
-<br>
-
-#### Status
-Vuex is now **mostly replaced by Pinia**
-
-<br>
-
-### Pinia (Vue 3 Recommended)
-
-In `store/counter.js`
-```js
-import { defineStore } from 'pinia'
-import { ref } from 'vue'
-
-export const useCounterStore = defineStore('counter', () => {
-  const count = ref(0)
-
-  const increment = () => count.value++
-
-  return { count, increment }
-})
-```
-
-<br>
-
-#### Use in Component
-
-```vue
-<template>
-  <button @click="store.increment()">
-    {{ store.count }}
-  </button>
-</template>
-
-<script setup>
-import { useCounterStore } from './store/counter'
-
-const store = useCounterStore()
-</script>
-```
-
-<br>
-
-Key Differences
-
-| Feature          | Composable | Vuex      | Pinia     |
-| ---------------- | ---------- | --------- | --------- |
-| Setup complexity | very low | high    | low     |
-| Boilerplate      | none     | heavy   | minimal |
-| Global state     | manual  | ✅         | ✅         |
-| Devtools         | ❌          | ✅         | ✅         |
-| TypeScript       | manual  | meh     | great   |
-| Vue 3 support    | ✅          | legacy | best    |
-| Learning curve   | easy     | hard    | easy    |
-
-<br>
-
-### When to Use What
-
-#### Use Composable when:
-* Small feature-level state
-* Reusable logic (e.g. form, API)
-* No need for global store
-
-<br>
-
-#### Avoid Vuex (new projects)
-* Only for legacy Vue 2 apps
-
-<br>
-
-### Use Pinia when:
-
-* Global shared state (auth, cart, user)
-* Medium to large apps
-* Need devtools & structure
-
-<br>
-
-### Real-World Insight
-
-Most modern Vue 3 apps use:
-* **Composable** → for logic
-* **Pinia** → for global state
-
-They are often used **together**, not as alternatives.
-
-
-> ### Alos see the case
-```js
-import { ref } from 'vue'
-
-const count = ref(0) // shared if outside function
-
-export function useCounter() {
-  const increment = () => count.value++
-
-  return { count, increment }
-}
-
-```
-
-```js
-import { ref } from 'vue'
-
-export function useCounter() {
-  const count = ref(0) 
-
-  const increment = () => count.value++
-
-  return { count, increment }
-}
-```
-
-
-> ### computed in vue 2 vs vue 3
-
-```js
-export default {
-  data() {
-    return {
-      firstName: "John",
-      lastName: "Doe"
-    }
-  },
-  computed: {
-    fullName() {
-      return this.firstName + " " + this.lastName
-    }
-  }
-}
-```
-
-```vue
-<template>
-  <h1>{{ fullName }}</h1>
-</template>
-
-<script setup>
-import { ref, computed } from "vue"
-
-const firstName = ref("John")
-const lastName = ref("Doe")
-
-const fullName = computed(() => {
-  return firstName.value + " " + lastName.value
-})
-</script>
-```
-
-
-```vue
-<script setup>
-import { ref, computed } from "vue"
-
-const firstName = ref("John")
-const lastName = ref("Doe")
-
-const fullName = computed({
-  get: () => firstName.value + " " + lastName.value,
-  set: (value) => {
-    const [f, l] = value.split(" ")
-    firstName.value = f
-    lastName.value = l
-  }
-})
-</script>
-```
-
-<br>
-
-> ### custom directives in vue 2 vs vue 3 using locally in component
-
-```js
-<input v-focus />
-
-export default {
-  directives: {
-    focus: {
-      inserted(el) {
-        el.focus()
-      }
-    }
-  }
-}
-```
-
-
-```vue
-<template>
-  <input v-focus />
-</template>
-
-<script setup>
-const vFocus = {  // it should start with v
-  mounted(el) {
-    el.focus()
-  }
-}
-</script>
-```
-
-Full Lifecycle Example Comparison
-```js
-directives: {
-  demo: {
-    bind(el) {},
-    inserted(el) {},
-    update(el) {},
-    componentUpdated(el) {},
-    unbind(el) {}
-  }
-}
-```
-
-
-```vue
-<script setup>
-const vDemo = {
-  beforeMount(el) {},
-  mounted(el) {},
-  beforeUpdate(el) {},
-  updated(el) {},
-  beforeUnmount(el) {},
-  unmounted(el) {}
-}
-</script>
-```
-
-
-
-Note: Pinia is default store in vue 3. So learn pinia also
-Note: defineExpose in vue 3 
-
-
------------------------------- vue 3 -------------------------------
-
-
 > ### Class and Style Bindings
 
 Direct class based on boolean value
@@ -5642,6 +5268,8 @@ Direct class based on boolean value
 <div :class="{ active: isActive, 'text-danger': hasError }"></div>
 ```
 <br>
+
+<details>
 
 Using object from JS (cleaner)
 ```js
@@ -5706,6 +5334,8 @@ Better (mix object + array):
 ```html
 <div :class="[{ active: isActive }, 'error']"></div>
 ```
+
+</details>
 
 <br>
 <br>
@@ -5877,48 +5507,9 @@ Behavior:
 - Automatically deep watches
 - No need for deep: true
 
+<br>
 
-> ### Watchers
-
-Basic example
-
-```js
-const count = ref(0)
-
-watch(count, (newVal, oldVal) => {
-  console.log("Changed:", newVal)
-})
-```
-
-2. Watch Source Types
-
-Sources can be a ref (including computed refs), a reactive object, a getter function, or an array of multiple sources:
-
-```js
-const x = ref(0)
-const y = ref(0)
-
-// single ref
-watch(x, (newX) => {
-  console.log(`x is ${newX}`)
-})
-
-// getter
-watch(
-  () => x.value + y.value,
-  (sum) => {
-    console.log(`sum of x + y is: ${sum}`)
-  }
-)
-
-// array of multiple sources
-watch([x, () => y.value], ([newX, newY]) => {
-  console.log(`x is ${newX} and y is ${newY}`)
-})
-```
-
-
-Do note that you can't watch a property of a reactive object like this:
+#### Do note that you can't watch a property of a reactive object like this:
 
 ```js
 const obj = reactive({ count: 0 })
@@ -5940,112 +5531,6 @@ watch(
   }
 )
 ```
-
-
-3. Eager Watchers
-
-watch is lazy by default: the callback won't be called until the watched source has changed. Sometimes we may want to fetch some initial data, and then re-fetch the data whenever relevant state changes.
-
-```js
-watch(
-  source,
-  (newValue, oldValue) => {
-    // executed immediately, then again when `source` changes
-  },
-  { immediate: true }
-)
-```
-
-4. Once Watchers
-
-If you want the callback to trigger only once when the source changes, use the once: true option.
-
-```js
-watch(
-  source,
-  (newValue, oldValue) => {
-    // when `source` changes, triggers only once
-  },
-  { once: true }
-)
-```
-
-6. Side Effect Cleanup
-
-```js
-watch(id, (newId) => {
-  fetch(`/api/${newId}`).then(() => {
-    // callback logic
-  })
-})
-```
-
-id changes before the request completes? When the previous request completes, it will still fire the callback with an ID value that is already stale. Ideally, we want to be able to cancel the stale request when id changes to a new value.
-
-We can use the onWatcherCleanup()  API to register a cleanup function that will be called when the watcher is invalidated and is about to re-run:
-
-```js
-import { watch, onWatcherCleanup } from 'vue'
-
-watch(id, (newId) => {
-  const controller = new AbortController()
-
-  fetch(`/api/${newId}`, { signal: controller.signal }).then(() => {
-    // callback logic
-  })
-
-  onWatcherCleanup(() => {
-    // abort stale request
-    controller.abort()
-  })
-})
-```
-
-Note that onWatcherCleanup is only supported in Vue 3.5+
-
-Alternatively, an `onCleanup` function is also passed to watcher callbacks as the 3rd argument, and to the watchEffect effect function as the first argument:
-
-```js
-watch(id, (newId, oldId, onCleanup) => {
-  // ...
-  onCleanup(() => {
-    // cleanup logic
-  })
-})
-
-watchEffect((onCleanup) => {
-  // ...
-  onCleanup(() => {
-    // cleanup logic
-  })
-})
-```
-
-7. Timing (advanced)
-
-Default:
-- runs before DOM update
-
-After DOM update:
-```js
-watch(source, callback, { flush: 'post' })
-```
-
-Run instantly (sync):
-```js
-watch(source, callback, { flush: 'sync' })
-```
-⚠️ Can be expensive
-
-
-8. Stopping watcher
-
-```js
-const stop = watchEffect(() => {})
-
-stop() // stop watcher
-```
-👉 Usually not needed (auto cleanup)
 
 <br>
 
@@ -6153,7 +5638,7 @@ Let's compare all three.
 
 Suppose we have:
 
-```
+```js
 const count = ref(0);
 
 watch(count, () => {
@@ -6182,7 +5667,7 @@ The watcher runs later in the same microtask scheduling cycle, before the compon
 
 Consider the same example:
 
-```
+```js
 const count = ref(0);
 
 watch(
@@ -6223,7 +5708,7 @@ Only after the watcher finishes does JavaScript execute the next statement.
 
 This is where `sync` becomes particularly important.
 
-```
+```js
 const count = ref(0);
 
 watch(
@@ -6256,7 +5741,7 @@ The watcher executes three times because every mutation triggers it immediately.
 
 Now let's use the default `pre` timing:
 
-```
+```js
 const count = ref(0);
 
 watch(count, (newValue, oldValue) => {
@@ -6280,79 +5765,6 @@ Watcher: 3
 Here, Vue batches the synchronous updates and executes the watcher once.
 
 This is the biggest practical difference.
-
-## **4. Visual comparison**
-
-**Sync – Immediate execution**
-
-1. count = 1
-2. Immediately
-
-   Watcher executes
-3. count = 2
-4. Immediately
-
-   Watcher executes again
-5. count = 3
-6. Immediately
-
-   Watcher executes again
-
-**Pre – Batched execution**
-
-1. count = 1
-2. count = 2
-3. count = 3
-4. Once after batching
-
-   Watcher executes with latest value (3)
-
-## **5. When should we use sync?**
-
-In real-world frontend applications, we generally avoid `sync` unless there is a specific requirement.
-
-For example:
-
-- When we need an immediate reaction to a reactive state mutation.
-- When working with a simple reactive boolean flag.
-- When we don't want the watcher to wait for Vue's normal batching.
-
-Avoid using it for frequently changing arrays or objects because multiple synchronous mutations can trigger multiple watcher executions and affect performance.
-
-## **6. Interview-ready answer**
-
-"`flush: sync` means the watcher callback executes synchronously as soon as its reactive dependency changes.
-
-Unlike pre and post watchers, it doesn't wait for Vue's normal scheduler and batching mechanism.
-
-For example, if I update a reactive variable three times synchronously, a sync watcher will execute three times, whereas a pre watcher will generally execute only once with the latest value because Vue batches the updates.
-
-We should use sync carefully because it bypasses batching and can cause unnecessary executions and performance issues."
-
-## **Quick knowledge check**
-
-Let's check whether you've understood the difference.
-
-**Suppose we have a sync watcher and execute the following code:**
-
-```
-count.value = 1;
-count.value = 2;
-count.value = 3;
-```
-
-How many times will the watcher execute?
-
-Once, because Vue batches all updates.
-
-Three times, because every mutation triggers it immediately.
-
-Twice, because Vue skips the first update.
-
-It depends on the DOM update.
-
-Check answer
-
 
 <br>
 <br>
@@ -6474,6 +5886,8 @@ Here:
 - Changing `user.value.age` does not trigger reactivity.
 - Replacing the entire `user.value` object triggers reactivity.
 
+<br>
+
 #### 3. Difference between `ref()` and `shallowRef()`
 
 | Feature                  | ref()                         | shallowRef()                  |
@@ -6483,16 +5897,6 @@ Here:
 | Deep reactivity          | Yes                           | No                            |
 | Performance overhead     | Higher for deeply nested data | Lower                         |
 | Best for                 | Normal reactive state         | Large objects, external state |
-
-
-#### 4. When should we use `shallowRef()`
-
-Consider these scenarios:
-
-1. When working with large objects where deep reactivity is unnecessary.
-2. When integrating third-party libraries.
-3. When working with external state management systems.
-4. When you want to control reactivity manually.
 
 
 #### 5. How to trigger reactivity manually?
@@ -6618,7 +6022,7 @@ user2.name = 'Rahul';
 
 `markRaw()` is a Vue 3 API that allows us to **mark an object as non-reactive**, meaning Vue will not convert that object into a reactive proxy.
 
-In simple words, it tells Vue: "Don't make this object reactive, even if I use it inside a reactive object."
+In simple words, it tells Vue: **Don't make this object reactive, even if I use it inside a reactive object.**
 
 
 ```js
@@ -6644,23 +6048,6 @@ Here:
 - `user.name` is reactive.
 - `user.address` remains a raw, non-reactive object.
 - Changes inside `address` won't trigger Vue reactivity.
-
-
-#### 4. Difference between `shallowReactive()` and `markRaw()`
-
-| Feature              | shallowReactive()         | markRaw()                        |
-| -------------------- | ------------------------- | -------------------------------- |
-| Top-level properties | Reactive                  | Not reactive                     |
-| Nested properties    | Not reactive              | Not reactive                     |
-| Returns              | Reactive object           | Original raw object              |
-| Purpose              | Enable shallow reactivity | Completely opt out of reactivity |
-
-Also remember these three:
-
-- `shallowRef()` → Only `.value` replacement is reactive.
-- `shallowReactive()` → Only first-level properties are reactive.
-- `markRaw()` → The marked object is excluded from reactivity.
-
 
 <br>
 
@@ -6692,27 +6079,6 @@ Here:
 - `user` is a reactive proxy.
 - `originalUser` is the original JavaScript object.
 - `toRaw()` removes the proxy layer and returns the original object.
-
-<br>
-
-**4. Difference between&#x20;**`markRaw()`**&#x20;and&#x20;**`toRaw()`
-
-| Feature    | markRaw()                | toRaw()                    |
-| ---------- | ------------------------ | -------------------------- |
-| Purpose    | Prevent proxy conversion | Retrieve original object   |
-| Input      | Normal object            | Reactive proxy             |
-| Output     | Same raw object          | Original raw object        |
-| Reactivity | Opts object out          | Bypasses proxy temporarily |
-
-
-#### **Quick revision of all four APIs**
-
-| API                 | What it does                                        |
-| ------------------- | --------------------------------------------------- |
-| `shallowRef()`      | Tracks only `.value` replacement                    |
-| `shallowReactive()` | Tracks only first-level properties                  |
-| `markRaw()`         | Prevents an object from becoming reactive           |
-| `toRaw()`           | Retrieves the original object from a reactive proxy |
 
 <br>
 <br>
@@ -6784,248 +6150,15 @@ After mount:
 ```js
 console.log(itemRefs.value) // array of elements
 ```
-<br>
-
 
 <br>
 <br>
-
-> ### What is Suspense in Vue 3
-
-In Vue 3, `<Suspense>`**&#x20;is a built-in component used to handle asynchronous dependencies in components.**
-
-It allows us to display fallback content (such as a loading indicator) while a component is waiting for its asynchronous dependencies to resolve.
-
-Think of it like this: if a component needs to fetch data or perform an asynchronous operation before rendering its content, Suspense can display a loading UI until that operation completes.
-
-## **1. Basic example**
-
-Suppose we have a component that fetches user data using `async setup()`.
-
-**UserProfile.vue**
-
-```
-<script setup>
-const response = await fetch('/api/users');
-const users = await response.json();
-</script>
-
-<template>
-  <div>
-    <h2>{{ users.name }}</h2>
-  </div>
-</template>
-```
-
-Because we are using top-level `await` inside `<script setup>`, this component has an asynchronous dependency.
-
-**App.vue**
-
-```
-<template>
-  <Suspense>
-    <template #default>
-      <UserProfile />
-    </template>
-
-    <template #fallback>
-      <h2>Loading user data...</h2>
-    </template>
-  </Suspense>
-</template>
-```
-
-**How it works:**
-
-1. Vue starts rendering `UserProfile`.
-2. It encounters the asynchronous dependency.
-3. Suspense displays the fallback content.
-4. Once the async dependency resolves, Vue renders the actual component.
-5. The loading content is replaced with the component's content.
-
-## **2. Suspense has two slots**
-
-| Slot     | Purpose                                                 |
-| -------- | ------------------------------------------------------- |
-| default  | Contains the component with async dependencies          |
-| fallback | Displays loading content while dependencies are pending |
-
-## **3. Real-world use cases**
-
-- Loading components that fetch data during async setup.
-- Lazy-loaded components using `defineAsyncComponent()`.
-- Handling asynchronous component dependencies.
-- Displaying loading states while waiting for components.
-
-## **4. Suspense vs KeepAlive**
-
-These two components solve different problems.
-
-| Suspense                        | KeepAlive                           |
-| ------------------------------- | ----------------------------------- |
-| Handles async dependencies      | Preserves component instances       |
-| Displays fallback content       | Avoids destroying cached components |
-| Manages pending async rendering | Manages component caching           |
-
-## **5. Interview-ready answer**
-
-If an interviewer asks, **"What is Suspense in Vue 3?"**, you can answer:
-
-"Suspense is a built-in component in Vue 3 that helps us handle asynchronous dependencies during component rendering.
-
-It provides two slots: default and fallback. The default slot contains the component with asynchronous dependencies, while the fallback slot contains the loading UI.
-
-When Vue encounters an asynchronous dependency, Suspense displays the fallback content. Once all the relevant dependencies are resolved, it renders the actual component.
-
-We commonly use it with async setup, top-level await in script setup, and lazy-loaded components."
-
-Senior-level interview point
-
-**Important:** Vue 3 Suspense is still experimental, so its API may evolve. Also, it does not automatically detect every API call made inside `onMounted()` or an ordinary `fetch()` function. It handles supported async dependencies such as async setup and async components.
-
-
-<br>
-<br>
-
-> ### What are multiple v-model bindings
-
-In Vue 3, **Multiple&#x20;**`v-model`**&#x20;bindings allow us to bind multiple independent properties between a parent and child component using different&#x20;**`v-model`**&#x20;arguments.**
-
-Before Vue 3, we generally had one default `v-model` binding per component. Vue 3 allows multiple named `v-model` bindings on the same component.
-
-### **1. Example: Multiple v-model bindings**
-
-Suppose we have a user form with two fields: `firstName` and `lastName`.
-
-**ParentComponent.vue**
-
-```
-<script setup>
-import { ref } from 'vue';
-import UserForm from './UserForm.vue';
-
-const firstName = ref('Pradeep');
-const lastName = ref('Kumar');
-</script>
-
-<template>
-  <UserForm
-    v-model:firstName="firstName"
-    v-model:lastName="lastName"
-  />
-
-  <p>{{ firstName }} {{ lastName }}</p>
-</template>
-```
-
-**UserForm.vue**
-
-```
-<script setup>
-defineProps(['firstName', 'lastName']);
-
-const emit = defineEmits([
-  'update:firstName',
-  'update:lastName'
-]);
-</script>
-
-<template>
-  <input
-    :value="firstName"
-    @input="emit('update:firstName', $event.target.value)"
-  />
-
-  <input
-    :value="lastName"
-    @input="emit('update:lastName', $event.target.value)"
-  />
-</template>
-```
-
-Here:
-
-- `v-model:firstName` binds the first name.
-- `v-model:lastName` binds the last name.
-- Each binding has its own update event.
-
-### **2. How does it work internally?**
-
-Vue 3 converts:
-
-```
-<UserForm v-model:firstName="firstName" />
-```
-
-Conceptually into:
-
-```
-<UserForm
-  :firstName="firstName"
-  @update:firstName="firstName = $event"
-/>
-```
-
-So, `v-model` is essentially syntactic sugar for passing props and listening to update events.
-
-### **3. Using defineModel() in Vue 3.4+**
-
-Vue 3.4 introduced the `defineModel()` macro, which makes this implementation simpler.
-
-**UserForm.vue**
-
-```
-<script setup>
-const firstName = defineModel('firstName');
-const lastName = defineModel('lastName');
-</script>
-
-<template>
-  <input v-model="firstName" />
-  <input v-model="lastName" />
-</template>
-```
-
-Now Vue automatically handles the prop and update event synchronization.
-
-### **4. Interview-ready answer**
-
-If an interviewer asks, **"What are multiple v-model bindings in Vue 3?"**, you can answer:
-
-"Multiple v-model bindings allow us to establish two-way data binding for multiple independent properties between parent and child components.
-
-In Vue 3, we can use named v-model bindings, such as `v-model:firstName` and `v-model:lastName`, on the same child component.
-
-Internally, each binding is converted into a prop and a corresponding update event, such as `update:firstName`.
-
-Additionally, from Vue 3.4 onwards, we can use the `defineModel()` macro to simplify the implementation."
-
-**Important interview point:** Default `v-model` uses the `modelValue` prop and `update:modelValue` event, whereas named `v-model` uses the corresponding named prop and `update:` event.
-
-
-
-<br>
-
 
 > ### What is v-memo
 
 In Vue 3, `v-memo`**&#x20;is a built-in directive used to memoize a part of the template and skip unnecessary re-rendering when its dependencies haven't changed.**
 
-It is primarily a performance optimization feature, especially useful when dealing with large lists or complex UI structures.
-
-### **1. Basic example**
-
-```
-<script setup>
-import { ref } from 'vue';
-
-const count = ref(0);
-const user = ref({
-  name: 'Pradeep',
-  age: 28
-});
-</script>
-
+```vue
 <template>
   <div v-memo="[user.name, user.age]">
     <h2>{{ user.name }}</h2>
@@ -7036,6 +6169,16 @@ const user = ref({
     Increment: {{ count }}
   </button>
 </template>
+
+<script setup>
+import { ref } from 'vue';
+
+const count = ref(0);
+const user = ref({
+  name: 'Pradeep',
+  age: 28
+});
+</script>
 ```
 
 **How it works:**
@@ -7046,11 +6189,13 @@ const user = ref({
 
 For example, updating `count` won't require re-rendering the memoized section because `count` isn't included in its dependency array.
 
+
+
 ### **2. Real-world example: Large lists**
 
 Suppose we have thousands of products, and we want to optimize rendering.
 
-```
+```vue
 <template>
   <div
     v-for="product in products"
@@ -7067,133 +6212,37 @@ Here, Vue can skip updating list items whose memo dependencies haven't changed.
 
 This is particularly useful when only the selected item changes.
 
-### **3. v-memo vs v-once**
+<br>
 
-This is an important interview question.
-
-| Feature             | v-memo                             | v-once              |
-| ------------------- | ---------------------------------- | ------------------- |
-| Purpose             | Conditional rendering optimization | Render only once    |
-| Updates             | When dependencies change           | Never updates       |
-| Dependency tracking | Explicit dependency array          | No dependency array |
-| Use case            | Large lists and complex UI         | Static content      |
+- **Normal Vue reactivity:** Vue component ko re-render karta hai, phir virtual DOM comparison (patching) ke through sirf changed DOM nodes update karta hai.
+- **v-memo:** Agar memoized subtree ki dependencies change nahi hui hain, toh Vue us subtree ka virtual DOM comparison aur patching process hi skip kar sakta hai.
 
 Example:
 
-```
-<!-- Never updates after initial render -->
-<div v-once>
-  {{ message }}
-</div>
-
-<!-- Updates only when dependencies change -->
-<div v-memo="[message]">
-  {{ message }}
+```html
+<div v-memo="[user.name, user.age]">
+  <h2>{{ user.name }}</h2>
+  <p>{{ user.age }}</p>
 </div>
 ```
 
-### **4. Interview-ready answer**
+Ab maan lo component kisi unrelated state, jaise `count`, ke change hone par re-render hota hai.
 
-If an interviewer asks, **"What is v-memo in Vue 3?"**, you can answer:
-
-"`v-memo` is a performance optimization directive introduced in Vue 3.2.
-
-It allows us to memoize a portion of the template based on an array of dependencies.
-
-When none of the specified dependencies change, Vue skips updating that portion of the template and reuses the previously rendered VNode.
-
-It is particularly useful when working with large lists or complex UI structures where unnecessary updates can impact performance.
-
-Unlike `v-once`, which renders content only once, `v-memo` allows updates whenever its specified dependencies change."
-
-Senior-level interview point
-
-**One important thing:** Don't use `v-memo` everywhere. Vue's compiler already performs several rendering optimizations. Use it only when profiling indicates unnecessary updates are causing a performance problem.
-
+- Without `v-memo`: Vue subtree ko process karega aur determine karega ki kuch change nahi hua.
+- With `v-memo`: Vue dependencies compare karega. Agar same hain, toh poora subtree skip kar dega.
 
 <br>
-
-> #### Implement a debounce search using Composition API
-
-Got it. You want a simple reusable Vue 3 composable (`useDebounce`).
-
-### `useDebounce.js`
-
-```
-
-import { ref, watch } from 'vue';
-
-export function useDebounce(source, delay = 500) {
-  const debouncedValue = ref(source.value);
-
-  let timer;
-
-  watch(source, (newValue) => {
-    clearTimeout(timer);
-
-    timer = setTimeout(() => {
-      debouncedValue.value = newValue;
-    }, delay);
-  });
-
-  return debouncedValue;
-}
-
-```
-
-### **Usage in component**
-
-```
-
-<script setup>
-import { ref, watch } from 'vue';
-import { useDebounce } from './useDebounce';
-
-const search = ref('');
-
-const debouncedSearch = useDebounce(search, 500);
-
-watch(debouncedSearch, (value) => {
-  console.log('API call:', value);
-});
-</script>
-
-<template>
-  <input v-model="search" placeholder="Search..." />
-</template>
-
-```
-
-**How it works:**
-
-- `search` updates immediately.
-- `useDebounce` waits 500ms after the last change.
-- `debouncedSearch` updates only after the delay.
-- API calls happen when `debouncedSearch` changes.
-
-This is a reusable composable that you can use across multiple components.
-
-
 <br>
-
-> ### Api hook will be similar to react hook
-
-> ### Api call and show data in the table
-
-
-
 
 -------------------------------- Pinia ---------------------------
 
-# 🚀 Step 1: Install Pinia
-
+**Step 1: Install Pinia**
 ```bash
 npm install pinia
 ```
-
 <br>
 
-# 🚀 Step 2: Connect Pinia to your Vue app
+**Step 2: Connect Pinia to your Vue app**
 
 Go to `main.js` or `main.ts`
 
@@ -7210,8 +6259,9 @@ app.use(pinia)
 app.mount('#app')
 ```
 
+<br>
 
-# 🚀 Step 3: Create your first store
+**Step 3: Create your first store**
 
 Create folder:
 
@@ -7227,7 +6277,9 @@ src/store/permiss.ts
 src/store/sidebar.ts
 ```
 
-## Option 1 (Recommended): Setup Store (modern style)
+<br>
+
+**Option 1 (Recommended): Setup Store (modern style)**
 
 ```js
 import { defineStore } from 'pinia'
@@ -7250,9 +6302,9 @@ export const useUserStore = defineStore('user', () => {
 })
 ```
 
-**Note:** Note that you must return all state properties in setup stores for Pinia to pick them up as state. In other words, you cannot have private state properties in stores. Not returning all state properties or making them readonly will break SSR, devtools, and other plugins.
+<br>
 
-## Option 2: Options API style (older but still used)
+**Option 2: Options API style (older but still used)**
 
 ```js
 import { defineStore } from 'pinia'
@@ -7284,22 +6336,7 @@ export const useUserStore = defineStore('user', {
 })
 ```
 
-
-Note:
-
-**Passing arguments to getters**
-Getters are just computed properties behind the scenes, so it's not possible to pass any parameters to them. However, you can return a function from the getter to accept any arguments:
-
-
-```js
-export const useStore = defineStore('main', {
-  getters: {
-    getUserById: (state) => {
-      return (userId) => state.users.find((user) => user.id === userId)
-    },
-  },
-})
-```
+<br>
 
 ```vue
 <script setup>
@@ -7417,10 +6454,10 @@ export const useSettingsStore = defineStore('settings', {
 })
 ```
 
+<br>
 
 
-
-# 🚀 Step 4: Use store in component
+**Step 4: Use store in component**
 
 ```vue
 <script setup>
@@ -7497,9 +6534,10 @@ Yes, this means no verbose wrappers like in Vuex, you can directly bind that to 
 <input v-model="store.count" type="number" />
 ```
 
+<br>
 
 
-# 🚀 Step 5: Async actions (API calls)
+**Step 5: Async actions (API calls)**
 
 ```js
 async function fetchUser() {
@@ -7551,7 +6589,7 @@ store.incrementAge()
 
 <br>
 
-# 🚀 Step 8: Persist data (VERY common requirement)
+**Step 8: Persist data (VERY common requirement)**
 
 Install plugin:
 
@@ -7585,7 +6623,7 @@ export const useUserStore = defineStore('user', () => {
 
 <br>
 
-# 🚀 Step 9: Reset store
+**Step 9: Reset store**
 
 
 1. In `Option Stores`, you can reset the state to its initial value by calling the `$reset()` method on the store:
@@ -7615,7 +6653,7 @@ export const useCounterStore = defineStore('counter', () => {
 
 <br>
 
-# 🚀 Step 10: Watch store changes
+**Step 10: Watch store changes**
 
 ```js
 import { watch } from 'vue'
@@ -7627,7 +6665,7 @@ watch(() => store.age, (newVal) => {
 
 <br>
 
-# 🚀 Step 11: Subscribe to store globally
+**Step 11: Subscribe to store globally**
 
 You can watch the state and its changes through the `$subscribe()` method of a store, similar to `Vuex's subscribe method`. The advantage of using `$subscribe()` over a regular `watch()` is that subscriptions will trigger only once after patches (e.g. when using the function version from above).
 
@@ -7658,10 +6696,10 @@ watch(
 )
 ```
 
+<br>
 
 
-
-# 🚀 Step 12: Devtools (debugging)
+**Step 12: Devtools (debugging)**
 
 * Pinia integrates with Vue DevTools automatically
 * You can:
@@ -7672,7 +6710,7 @@ watch(
 
 <br>
 
-# 🚀 Step 13: Best folder structure (production)
+**Step 13: Best folder structure (production)**
 
 ```
 src/
@@ -7687,109 +6725,6 @@ src/
 ```
 
 <br>
-
-# 🔥 Pro Tips (this is where seniors stand out)
-
-### ✅ 1. Keep stores clean
-
-* No DOM logic
-* No UI logic
-
-<br>
-
-### ✅ 2. Use TypeScript (if possible)
-
-Pinia is **TS-friendly**
-
-<br>
-
-### ✅ 3. Avoid overusing global state
-
-👉 Not everything belongs in Pinia
-
-<br>
-
-### ✅ 4. Use composables + Pinia together
-
-* Pinia = global state
-* composables = reusable logic
-
-<br>
-
-### ✅ 5. Lazy load stores
-
-```js
-const store = useUserStore()
-```
-
-👉 Only loads when used
-
-<br>
-
-### ✅ 6. Naming convention
-
-* `useXStore`
-* Example: `useAuthStore`, `useCartStore`
-
-<br>
-
-### ✅ 7. Use getters for derived state
-
-```js
-const fullName = computed(() => firstName.value + ' ' + lastName.value)
-```
-
-<br>
-
-### ✅ 8. Never mutate state outside store (bad practice)
-
-<br>
-
-# 🧨 Common mistakes juniors make
-
-* ❌ Direct destructuring (breaks reactivity)
-* ❌ Putting everything in one store
-* ❌ API calls in components
-* ❌ Not handling async errors
-* ❌ Forgetting `$reset` on logout
-
-<br>
-
-# 🧠 Mental Model
-
-Think of Pinia like:
-
-```
-Store = Brain
-Component = UI
-```
-
-<br>
-
-# 🚀 Final Advice (from 10 YOE dev)
-
-If you follow only this:
-
-1. Use **setup stores**
-2. Use **storeToRefs**
-3. Keep stores **small & focused**
-4. Put **API logic inside stores**
-
-👉 You’ll already be ahead of most developers.
-
-<br>
-
-If you want next level:
-I can teach you:
-
-* Pinia + TypeScript (advanced typing)
-* SSR with Pinia
-* Real-world auth system using Pinia
-* Performance optimization patterns
-
-Just tell me 👍
-
-
 
 > ### how to use the getters in component
 

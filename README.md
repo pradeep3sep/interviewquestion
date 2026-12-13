@@ -474,24 +474,48 @@ mapActions
 - provide/inject used in parent/child respectively
 
 -----vue3----
+
+- What are the things which were introduced in the vue 3 - 6
+- What is the difference between the Options API and Composition API - 4
+- What is reactivity in vue 3
+    - Defination
+    - main thing
+    - Internally
+- Lifecycle in vue 3
+- Can we use Options API and Composition API together?
+- What is the difference between app.use(), app.component(), and app.directive()
+- Can we access `this` keyword inside the setup function?
+- ref() - 1 way to consume and 2 way to update
+- Difference between the ref and reactive - 2
+- Proxy of reactive - 4
+- Destructurig of reactive - problem and solution
+- When the reactivity gets lost of reactive data - 2 ways
+- Keep in mind, destructing toRefs we have to update through .value
+- Additional case of ref passed in reactive
+- Computed syntex
+- What is the use of toRefs
+- Difference between toRef() and toRefs() - 2
+- Router in vue 2 vs vue 3
+- Props and emit in vue 3 ie defineprops and defineemits
+- What is a Composable and main one thing
+- Ek debounce, fetch composable and api called table
+- Keep in mind we can use the compose as state sharing by keep it outside
+
 - Watch
     - normal watch
     - watching on two
     - stop watching
     - immediate and deep
-
-- Vue 2 vs Vue 3. What are the things which were introduced in the vue 3
-- What is the difference between the Options API and Composition API
-- Can we use Options API and Composition API together?
-- What is the difference between app.use(), app.component(), and app.directive()
-- Can we access `this` keyword inside the setup function?
-- Difference between the ref and reactive
-- What happens when we destructure a reactive object, solution to it
-- what is the use of toRef() and toRefs()
-- Difference between watch() and watchEffect()
-- What are the different flush timings in Vue watchers
+    - flush timings
+- Difference between watch() and watchEffect() - 3
 - We can stop the watch and watcheffect in same way
-- reactivity of vue 3
+- readonly
+- shallowRef, how to trigger manually
+- ref vs shallowred - 1
+- shallowReactive
+- Difference between shallowRef() and shallowReactive()
+- markRaw() and toRaw()
+- Suspense, v-memo
 
 <br>
 
