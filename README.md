@@ -489,6 +489,8 @@ mapActions
 - What happens when we destructure a reactive object, solution to it
 - what is the use of toRef() and toRefs()
 - Difference between watch() and watchEffect()
+- What are the different flush timings in Vue watchers
+- We can stop the watch and watcheffect in same way
 - reactivity of vue 3
 
 <br>

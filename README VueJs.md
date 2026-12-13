@@ -3821,6 +3821,62 @@ It provides APIs such as:
 | Supported in Vue 2 and Vue 3                | Officially introduced in Vue 3 (with Vue 2.7 support) |
 
 <br>
+
+> ### What is reactivity in vue 3
+
+**Reactivity in Vue 3** is a mechanism that automatically tracks changes in JavaScript data and updates the DOM whenever that data changes.
+
+In simple terms, **when a reactive variable changes, Vue automatically updates all the components or DOM elements that depend on that variable.** We don't need to manually manipulate the DOM.
+
+Vue 3 uses **JavaScript Proxies** to implement reactivity for reactive objects.
+
+<br>
+
+**Reactivity APIs in Vue 3**
+
+Vue 3 provides several APIs for managing reactive data.
+
+| API             | Purpose                                                   |
+| --------------- | --------------------------------------------------------- |
+| `ref()`         | Creates reactive values, including primitives and objects |
+| `reactive()`    | Creates a reactive object using Proxy                     |
+| `computed()`    | Creates a derived reactive value                          |
+| `watch()`       | Watches specific reactive sources                         |
+| `watchEffect()` | Automatically tracks reactive dependencies                |
+| `readonly()`    | Creates a read-only reactive proxy                        |
+
+<br>
+
+**How does Vue 3 internally track reactivity?**
+
+Vue 3's reactivity system primarily works through three operations:
+
+1. Track - **Dependency tracking**
+
+When a reactive property is accessed, Vue tracks which effect depends on that property.
+
+2. Trigger - **Dependency triggering**
+
+When the property changes, Vue identifies the dependent effects that need to run again.
+
+3. Update - **DOM update**
+
+Vue schedules component updates and efficiently patches the DOM.
+
+<br>
+
+**Vue 2 vs Vue 3 reactivity**
+
+| Vue 2                                        | Vue 3                             |
+| -------------------------------------------- | --------------------------------- |
+| Uses `Object.defineProperty()`               | Uses `Proxy`                      |
+| Cannot directly detect new object properties | Can detect new properties         |
+| Cannot directly detect array index changes   | Can detect array index changes    |
+| Requires `Vue.set()` in certain cases        | No `Vue.set()` required           |
+| More limitations with nested objects         | Better support for nested objects |
+
+
+<br>
 <br>
 
 > ### In Vue 3 we do not have the filters, we can use the computed or methods.
@@ -5992,6 +6048,313 @@ stop() // stop watcher
 👉 Usually not needed (auto cleanup)
 
 <br>
+
+> ### What are the different flush timings in Vue watchers
+
+In Vue 3, **flush timing determines when a watcher callback executes relative to the component's DOM update cycle.**
+
+Vue provides three flush timings:
+
+1. `pre` (default)
+2. `post`
+3. `sync`
+
+<br>
+
+#### flush: 'pre' – Before DOM update
+
+This is the default flush timing for watchers.
+
+- The watcher callback executes after reactive state changes.
+- It executes before the owner component's DOM is updated.
+- Useful when we need to perform some logic before the DOM gets updated.
+
+```js
+import { ref, watch } from 'vue';
+
+const count = ref(0);
+
+watch(
+  count,
+  (newValue, oldValue) => {
+    console.log('Watcher executed');
+  },
+  { flush: 'pre' }
+);
+```
+
+<br>
+
+#### 2. flush: 'post' – After DOM update
+
+- The watcher callback executes after the owner component's DOM has been updated.
+- Useful when we need to access updated DOM elements.
+- Commonly used for DOM manipulation, measuring element dimensions, or focusing inputs.
+
+```js
+import { ref, watch } from 'vue';
+
+const count = ref(0);
+
+watch(
+  count,
+  (newValue, oldValue) => {
+    console.log(document.querySelector('#count').textContent);
+  },
+  { flush: 'post' }
+);
+```
+
+For example, if `count` changes from 0 to 1, the DOM will already display 1 when the watcher executes.
+
+<br>
+
+#### 3. flush: 'sync' – Immediately after state mutation
+
+- The watcher executes synchronously when the reactive dependency changes.
+- It doesn't wait for Vue's normal batching and scheduling.
+- Useful for specific cases where immediate execution is required.
+- Should be used carefully because it bypasses batching.
+
+```js
+import { ref, watch } from 'vue';
+
+const count = ref(0);
+
+watch(
+  count,
+  (newValue, oldValue) => {
+    console.log('Watcher executed immediately');
+  },
+  { flush: 'sync' }
+);
+```
+
+If we update the count multiple times synchronously, the watcher can execute multiple times.
+
+#### **4. Comparison**
+
+| Feature    | pre                 | post             | sync                   |
+| ---------- | ------------------- | ---------------- | ---------------------- |
+| Execution  | Before DOM update   | After DOM update | Immediately            |
+| Default    | Yes                 | No               | No                     |
+| Batching   | Yes                 | Yes              | No                     |
+| DOM access | Old DOM             | Updated DOM      | Not guaranteed updated |
+| Common use | State-related logic | DOM manipulation | Immediate reactions    |
+
+
+<br>
+
+`sync`**&#x20;means the watcher executes immediately when the reactive value changes, without waiting for Vue's scheduler or batching mechanism.**
+
+Let's compare all three.
+
+## **1. First, understand the normal execution**
+
+Suppose we have:
+
+```
+const count = ref(0);
+
+watch(count, () => {
+  console.log('Watcher executed');
+}); // Default: pre
+
+count.value = 1;
+
+console.log('Count updated');
+```
+
+The output will be:
+
+```
+Count updated
+Watcher executed
+```
+
+Why?
+
+Because Vue schedules the watcher callback instead of executing it immediately.
+
+The watcher runs later in the same microtask scheduling cycle, before the component's DOM update.
+
+## **2. Now let's understand sync**
+
+Consider the same example:
+
+```
+const count = ref(0);
+
+watch(
+  count,
+  () => {
+    console.log('Watcher executed');
+  },
+  { flush: 'sync' }
+);
+
+count.value = 1;
+
+console.log('Count updated');
+```
+
+Output:
+
+```
+Watcher executed
+Count updated
+```
+
+**Why is the output different?**
+
+Because as soon as this statement executes:
+
+```
+count.value = 1;
+```
+
+Vue immediately triggers the watcher callback.
+
+It doesn't put the watcher into the normal asynchronous scheduler queue.
+
+Only after the watcher finishes does JavaScript execute the next statement.
+
+## **3. Let's understand with multiple updates**
+
+This is where `sync` becomes particularly important.
+
+```
+const count = ref(0);
+
+watch(
+  count,
+  (newValue, oldValue) => {
+    console.log('Watcher:', newValue);
+  },
+  { flush: 'sync' }
+);
+
+count.value = 1;
+count.value = 2;
+count.value = 3;
+
+console.log('Finished');
+```
+
+Output:
+
+```
+Watcher: 1
+Watcher: 2
+Watcher: 3
+Finished
+```
+
+Notice something?
+
+The watcher executes three times because every mutation triggers it immediately.
+
+Now let's use the default `pre` timing:
+
+```
+const count = ref(0);
+
+watch(count, (newValue, oldValue) => {
+  console.log('Watcher:', newValue);
+});
+
+count.value = 1;
+count.value = 2;
+count.value = 3;
+
+console.log('Finished');
+```
+
+Output:
+
+```
+Finished
+Watcher: 3
+```
+
+Here, Vue batches the synchronous updates and executes the watcher once.
+
+This is the biggest practical difference.
+
+## **4. Visual comparison**
+
+**Sync – Immediate execution**
+
+1. count = 1
+2. Immediately
+
+   Watcher executes
+3. count = 2
+4. Immediately
+
+   Watcher executes again
+5. count = 3
+6. Immediately
+
+   Watcher executes again
+
+**Pre – Batched execution**
+
+1. count = 1
+2. count = 2
+3. count = 3
+4. Once after batching
+
+   Watcher executes with latest value (3)
+
+## **5. When should we use sync?**
+
+In real-world frontend applications, we generally avoid `sync` unless there is a specific requirement.
+
+For example:
+
+- When we need an immediate reaction to a reactive state mutation.
+- When working with a simple reactive boolean flag.
+- When we don't want the watcher to wait for Vue's normal batching.
+
+Avoid using it for frequently changing arrays or objects because multiple synchronous mutations can trigger multiple watcher executions and affect performance.
+
+## **6. Interview-ready answer**
+
+"`flush: sync` means the watcher callback executes synchronously as soon as its reactive dependency changes.
+
+Unlike pre and post watchers, it doesn't wait for Vue's normal scheduler and batching mechanism.
+
+For example, if I update a reactive variable three times synchronously, a sync watcher will execute three times, whereas a pre watcher will generally execute only once with the latest value because Vue batches the updates.
+
+We should use sync carefully because it bypasses batching and can cause unnecessary executions and performance issues."
+
+## **Quick knowledge check**
+
+Let's check whether you've understood the difference.
+
+**Suppose we have a sync watcher and execute the following code:**
+
+```
+count.value = 1;
+count.value = 2;
+count.value = 3;
+```
+
+How many times will the watcher execute?
+
+Once, because Vue batches all updates.
+
+Three times, because every mutation triggers it immediately.
+
+Twice, because Vue skips the first update.
+
+It depends on the DOM update.
+
+Check answer
+
+
+<br>
 <br>
 
 > ### watchEffect 
@@ -6027,6 +6390,329 @@ watchEffect(() => {
 | Dependency            | Explicit     | Automatic     |
 | Initial execution     | Lazy         | Immediate     |
 | New value & Old value             | Available    | Not available |
+
+<br>
+<br>
+
+> ### What is readonly()?
+
+In Vue 3, `readonly()`**&#x20;is a utility function that creates a read-only reactive proxy of an object.**
+
+It allows us to read the data but prevents us from modifying it through the readonly reference.
+
+```js
+import { reactive, readonly } from 'vue';
+
+const state = reactive({
+  name: 'Pradeep',
+  age: 28
+});
+
+const readonlyState = readonly(state);
+
+console.log(readonlyState.name); // Pradeep
+
+readonlyState.name = 'Rahul';
+// Warning: Set operation failed
+```
+
+Here:
+
+- `state` is mutable.
+- `readonlyState` is read-only.
+- Changes made to the original `state` are reflected in `readonlyState`.
+
+**Important:** `readonly()` doesn't freeze the original object. It creates a read-only proxy. The original reactive object can still be modified.
+
+<br>
+
+> ### What is shallowRef()?
+
+`shallowRef()` is a Vue 3 Composition API function that creates a reactive reference but **only tracks changes to its&#x20;**`.value`**&#x20;property, not changes inside nested objects.**
+
+In simple words, it provides **shallow reactivity instead of deep reactivity.**
+
+#### 1. Example using `ref()`
+
+```js
+import { ref } from 'vue';
+
+const user = ref({
+  name: 'Pradeep',
+  age: 28
+});
+
+user.value.age = 30; // Reactive
+```
+
+With `ref()`, Vue deeply converts nested objects into reactive proxies.
+
+So, when `user.value.age` changes, Vue tracks that change and updates the UI.
+
+<br>
+
+#### 2. Example using `shallowRef()`
+
+```js
+import { shallowRef } from 'vue';
+
+const user = shallowRef({
+  name: 'Pradeep',
+  age: 28
+});
+
+user.value.age = 30; // NOT reactive
+
+user.value = {
+  name: 'Pradeep',
+  age: 30
+}; // Reactive
+```
+
+Here:
+
+- Changing `user.value.age` does not trigger reactivity.
+- Replacing the entire `user.value` object triggers reactivity.
+
+#### 3. Difference between `ref()` and `shallowRef()`
+
+| Feature                  | ref()                         | shallowRef()                  |
+| ------------------------ | ----------------------------- | ----------------------------- |
+| `.value` tracking        | Yes                           | Yes                           |
+| Nested property tracking | Yes                           | No                            |
+| Deep reactivity          | Yes                           | No                            |
+| Performance overhead     | Higher for deeply nested data | Lower                         |
+| Best for                 | Normal reactive state         | Large objects, external state |
+
+
+#### 4. When should we use `shallowRef()`
+
+Consider these scenarios:
+
+1. When working with large objects where deep reactivity is unnecessary.
+2. When integrating third-party libraries.
+3. When working with external state management systems.
+4. When you want to control reactivity manually.
+
+
+#### 5. How to trigger reactivity manually?
+
+Vue provides `triggerRef()`.
+
+```js
+import { shallowRef, triggerRef } from 'vue';
+
+const user = shallowRef({
+  name: 'Pradeep',
+  age: 28
+});
+
+user.value.age = 30;
+
+// Manually trigger dependent effects
+triggerRef(user);
+```
+
+Now Vue triggers effects that depend on `user`.
+
+<br>
+
+> ### What is shallowReactive()?
+
+`shallowReactive()` is a Vue 3 Composition API function that creates a reactive object but **only tracks changes to its first-level properties, not nested properties.**
+
+<br>
+
+**1. Example using&#x20;**`reactive()`
+
+```js
+import { reactive } from 'vue';
+
+const user = reactive({
+  name: 'Pradeep',
+  address: {
+    city: 'Delhi'
+  }
+});
+
+user.name = 'Rahul'; // Reactive
+user.address.city = 'Noida'; // Reactive
+```
+
+With `reactive()`, Vue makes both top-level and nested properties reactive.
+
+<br>
+
+**2. Example using&#x20;**`shallowReactive()`
+
+```js
+import { shallowReactive } from 'vue';
+
+const user = shallowReactive({
+  name: 'Pradeep',
+  address: {
+    city: 'Delhi'
+  }
+});
+
+user.name = 'Rahul'; // Reactive
+
+user.address.city = 'Noida'; // NOT reactive
+```
+
+Here:
+
+- Changing `user.name` triggers reactivity.
+- Changing `user.address.city` does not trigger reactivity.
+- Replacing `user.address` itself triggers reactivity.
+
+```js
+user.address = {
+  city: 'Mumbai'
+}; // Reactive
+```
+
+<br>
+
+**4. Difference between&#x20;**`shallowRef()`**&#x20;and&#x20;**`shallowReactive()`
+
+This is an important interview question.
+
+| Feature           | shallowRef()         | shallowReactive()            |
+| ----------------- | -------------------- | ---------------------------- |
+| Returns           | Ref object           | Reactive object              |
+| Access            | `.value`             | Direct property access       |
+| Tracks            | `.value` replacement | First-level property changes |
+| Nested properties | Not reactive         | Not reactive                 |
+
+**Example:**
+
+```js
+import { shallowRef, shallowReactive } from 'vue';
+
+const user1 = shallowRef({
+  name: 'Pradeep'
+});
+
+const user2 = shallowReactive({
+  name: 'Pradeep'
+});
+
+// shallowRef
+user1.value = { name: 'Rahul' };
+
+// shallowReactive
+user2.name = 'Rahul';
+```
+
+**Remember this simple distinction:**
+
+- `ref()` → Deep reactivity for values.
+- `reactive()` → Deep reactivity for objects.
+- `shallowRef()` → Only `.value` replacement is reactive.
+- `shallowReactive()` → Only first-level properties are reactive.
+
+<br>
+
+> ### What is markRaw()?
+
+`markRaw()` is a Vue 3 API that allows us to **mark an object as non-reactive**, meaning Vue will not convert that object into a reactive proxy.
+
+In simple words, it tells Vue: "Don't make this object reactive, even if I use it inside a reactive object."
+
+
+```js
+import { reactive, markRaw } from 'vue';
+
+const address = markRaw({
+  city: 'Delhi'
+});
+
+const user = reactive({
+  name: 'Pradeep',
+  address
+});
+
+user.name = 'Rahul'; // Reactive
+
+user.address.city = 'Mumbai'; // NOT reactive
+```
+
+Here:
+
+- `user` is reactive.
+- `user.name` is reactive.
+- `user.address` remains a raw, non-reactive object.
+- Changes inside `address` won't trigger Vue reactivity.
+
+
+#### 4. Difference between `shallowReactive()` and `markRaw()`
+
+| Feature              | shallowReactive()         | markRaw()                        |
+| -------------------- | ------------------------- | -------------------------------- |
+| Top-level properties | Reactive                  | Not reactive                     |
+| Nested properties    | Not reactive              | Not reactive                     |
+| Returns              | Reactive object           | Original raw object              |
+| Purpose              | Enable shallow reactivity | Completely opt out of reactivity |
+
+Also remember these three:
+
+- `shallowRef()` → Only `.value` replacement is reactive.
+- `shallowReactive()` → Only first-level properties are reactive.
+- `markRaw()` → The marked object is excluded from reactivity.
+
+
+<br>
+
+> ### What is toRaw()?
+
+`toRaw()` is a Vue 3 API that allows us to **get the original object from a reactive proxy**.
+
+In simple words, when Vue converts an object into a reactive proxy using `reactive()`, `toRaw()` gives us access to the original, non-proxy object.
+
+
+```js
+import { reactive, toRaw } from 'vue';
+
+const user = reactive({
+  name: 'Pradeep',
+  age: 28
+});
+
+const originalUser = toRaw(user);
+
+console.log(user === originalUser); // false
+
+console.log(originalUser); 
+// { name: 'Pradeep', age: 28 }
+```
+
+Here:
+
+- `user` is a reactive proxy.
+- `originalUser` is the original JavaScript object.
+- `toRaw()` removes the proxy layer and returns the original object.
+
+<br>
+
+**4. Difference between&#x20;**`markRaw()`**&#x20;and&#x20;**`toRaw()`
+
+| Feature    | markRaw()                | toRaw()                    |
+| ---------- | ------------------------ | -------------------------- |
+| Purpose    | Prevent proxy conversion | Retrieve original object   |
+| Input      | Normal object            | Reactive proxy             |
+| Output     | Same raw object          | Original raw object        |
+| Reactivity | Opts object out          | Bypasses proxy temporarily |
+
+
+#### **Quick revision of all four APIs**
+
+| API                 | What it does                                        |
+| ------------------- | --------------------------------------------------- |
+| `shallowRef()`      | Tracks only `.value` replacement                    |
+| `shallowReactive()` | Tracks only first-level properties                  |
+| `markRaw()`         | Prevents an object from becoming reactive           |
+| `toRaw()`           | Retrieves the original object from a reactive proxy |
 
 <br>
 <br>
@@ -6101,8 +6787,398 @@ console.log(itemRefs.value) // array of elements
 <br>
 
 
+<br>
+<br>
+
+> ### What is Suspense in Vue 3
+
+In Vue 3, `<Suspense>`**&#x20;is a built-in component used to handle asynchronous dependencies in components.**
+
+It allows us to display fallback content (such as a loading indicator) while a component is waiting for its asynchronous dependencies to resolve.
+
+Think of it like this: if a component needs to fetch data or perform an asynchronous operation before rendering its content, Suspense can display a loading UI until that operation completes.
+
+## **1. Basic example**
+
+Suppose we have a component that fetches user data using `async setup()`.
+
+**UserProfile.vue**
+
+```
+<script setup>
+const response = await fetch('/api/users');
+const users = await response.json();
+</script>
+
+<template>
+  <div>
+    <h2>{{ users.name }}</h2>
+  </div>
+</template>
+```
+
+Because we are using top-level `await` inside `<script setup>`, this component has an asynchronous dependency.
+
+**App.vue**
+
+```
+<template>
+  <Suspense>
+    <template #default>
+      <UserProfile />
+    </template>
+
+    <template #fallback>
+      <h2>Loading user data...</h2>
+    </template>
+  </Suspense>
+</template>
+```
+
+**How it works:**
+
+1. Vue starts rendering `UserProfile`.
+2. It encounters the asynchronous dependency.
+3. Suspense displays the fallback content.
+4. Once the async dependency resolves, Vue renders the actual component.
+5. The loading content is replaced with the component's content.
+
+## **2. Suspense has two slots**
+
+| Slot     | Purpose                                                 |
+| -------- | ------------------------------------------------------- |
+| default  | Contains the component with async dependencies          |
+| fallback | Displays loading content while dependencies are pending |
+
+## **3. Real-world use cases**
+
+- Loading components that fetch data during async setup.
+- Lazy-loaded components using `defineAsyncComponent()`.
+- Handling asynchronous component dependencies.
+- Displaying loading states while waiting for components.
+
+## **4. Suspense vs KeepAlive**
+
+These two components solve different problems.
+
+| Suspense                        | KeepAlive                           |
+| ------------------------------- | ----------------------------------- |
+| Handles async dependencies      | Preserves component instances       |
+| Displays fallback content       | Avoids destroying cached components |
+| Manages pending async rendering | Manages component caching           |
+
+## **5. Interview-ready answer**
+
+If an interviewer asks, **"What is Suspense in Vue 3?"**, you can answer:
+
+"Suspense is a built-in component in Vue 3 that helps us handle asynchronous dependencies during component rendering.
+
+It provides two slots: default and fallback. The default slot contains the component with asynchronous dependencies, while the fallback slot contains the loading UI.
+
+When Vue encounters an asynchronous dependency, Suspense displays the fallback content. Once all the relevant dependencies are resolved, it renders the actual component.
+
+We commonly use it with async setup, top-level await in script setup, and lazy-loaded components."
+
+Senior-level interview point
+
+**Important:** Vue 3 Suspense is still experimental, so its API may evolve. Also, it does not automatically detect every API call made inside `onMounted()` or an ordinary `fetch()` function. It handles supported async dependencies such as async setup and async components.
 
 
+<br>
+<br>
+
+> ### What are multiple v-model bindings
+
+In Vue 3, **Multiple&#x20;**`v-model`**&#x20;bindings allow us to bind multiple independent properties between a parent and child component using different&#x20;**`v-model`**&#x20;arguments.**
+
+Before Vue 3, we generally had one default `v-model` binding per component. Vue 3 allows multiple named `v-model` bindings on the same component.
+
+### **1. Example: Multiple v-model bindings**
+
+Suppose we have a user form with two fields: `firstName` and `lastName`.
+
+**ParentComponent.vue**
+
+```
+<script setup>
+import { ref } from 'vue';
+import UserForm from './UserForm.vue';
+
+const firstName = ref('Pradeep');
+const lastName = ref('Kumar');
+</script>
+
+<template>
+  <UserForm
+    v-model:firstName="firstName"
+    v-model:lastName="lastName"
+  />
+
+  <p>{{ firstName }} {{ lastName }}</p>
+</template>
+```
+
+**UserForm.vue**
+
+```
+<script setup>
+defineProps(['firstName', 'lastName']);
+
+const emit = defineEmits([
+  'update:firstName',
+  'update:lastName'
+]);
+</script>
+
+<template>
+  <input
+    :value="firstName"
+    @input="emit('update:firstName', $event.target.value)"
+  />
+
+  <input
+    :value="lastName"
+    @input="emit('update:lastName', $event.target.value)"
+  />
+</template>
+```
+
+Here:
+
+- `v-model:firstName` binds the first name.
+- `v-model:lastName` binds the last name.
+- Each binding has its own update event.
+
+### **2. How does it work internally?**
+
+Vue 3 converts:
+
+```
+<UserForm v-model:firstName="firstName" />
+```
+
+Conceptually into:
+
+```
+<UserForm
+  :firstName="firstName"
+  @update:firstName="firstName = $event"
+/>
+```
+
+So, `v-model` is essentially syntactic sugar for passing props and listening to update events.
+
+### **3. Using defineModel() in Vue 3.4+**
+
+Vue 3.4 introduced the `defineModel()` macro, which makes this implementation simpler.
+
+**UserForm.vue**
+
+```
+<script setup>
+const firstName = defineModel('firstName');
+const lastName = defineModel('lastName');
+</script>
+
+<template>
+  <input v-model="firstName" />
+  <input v-model="lastName" />
+</template>
+```
+
+Now Vue automatically handles the prop and update event synchronization.
+
+### **4. Interview-ready answer**
+
+If an interviewer asks, **"What are multiple v-model bindings in Vue 3?"**, you can answer:
+
+"Multiple v-model bindings allow us to establish two-way data binding for multiple independent properties between parent and child components.
+
+In Vue 3, we can use named v-model bindings, such as `v-model:firstName` and `v-model:lastName`, on the same child component.
+
+Internally, each binding is converted into a prop and a corresponding update event, such as `update:firstName`.
+
+Additionally, from Vue 3.4 onwards, we can use the `defineModel()` macro to simplify the implementation."
+
+**Important interview point:** Default `v-model` uses the `modelValue` prop and `update:modelValue` event, whereas named `v-model` uses the corresponding named prop and `update:` event.
+
+
+
+<br>
+
+
+> ### What is v-memo
+
+In Vue 3, `v-memo`**&#x20;is a built-in directive used to memoize a part of the template and skip unnecessary re-rendering when its dependencies haven't changed.**
+
+It is primarily a performance optimization feature, especially useful when dealing with large lists or complex UI structures.
+
+### **1. Basic example**
+
+```
+<script setup>
+import { ref } from 'vue';
+
+const count = ref(0);
+const user = ref({
+  name: 'Pradeep',
+  age: 28
+});
+</script>
+
+<template>
+  <div v-memo="[user.name, user.age]">
+    <h2>{{ user.name }}</h2>
+    <p>{{ user.age }}</p>
+  </div>
+
+  <button @click="count++">
+    Increment: {{ count }}
+  </button>
+</template>
+```
+
+**How it works:**
+
+- Vue evaluates the dependencies provided in the `v-memo` array.
+- If none of those dependencies change, Vue reuses the previous VNode result.
+- If any dependency changes, Vue updates that part of the template.
+
+For example, updating `count` won't require re-rendering the memoized section because `count` isn't included in its dependency array.
+
+### **2. Real-world example: Large lists**
+
+Suppose we have thousands of products, and we want to optimize rendering.
+
+```
+<template>
+  <div
+    v-for="product in products"
+    :key="product.id"
+    v-memo="[product.id === selectedId]"
+  >
+    <h3>{{ product.name }}</h3>
+    <p>{{ product.price }}</p>
+  </div>
+</template>
+```
+
+Here, Vue can skip updating list items whose memo dependencies haven't changed.
+
+This is particularly useful when only the selected item changes.
+
+### **3. v-memo vs v-once**
+
+This is an important interview question.
+
+| Feature             | v-memo                             | v-once              |
+| ------------------- | ---------------------------------- | ------------------- |
+| Purpose             | Conditional rendering optimization | Render only once    |
+| Updates             | When dependencies change           | Never updates       |
+| Dependency tracking | Explicit dependency array          | No dependency array |
+| Use case            | Large lists and complex UI         | Static content      |
+
+Example:
+
+```
+<!-- Never updates after initial render -->
+<div v-once>
+  {{ message }}
+</div>
+
+<!-- Updates only when dependencies change -->
+<div v-memo="[message]">
+  {{ message }}
+</div>
+```
+
+### **4. Interview-ready answer**
+
+If an interviewer asks, **"What is v-memo in Vue 3?"**, you can answer:
+
+"`v-memo` is a performance optimization directive introduced in Vue 3.2.
+
+It allows us to memoize a portion of the template based on an array of dependencies.
+
+When none of the specified dependencies change, Vue skips updating that portion of the template and reuses the previously rendered VNode.
+
+It is particularly useful when working with large lists or complex UI structures where unnecessary updates can impact performance.
+
+Unlike `v-once`, which renders content only once, `v-memo` allows updates whenever its specified dependencies change."
+
+Senior-level interview point
+
+**One important thing:** Don't use `v-memo` everywhere. Vue's compiler already performs several rendering optimizations. Use it only when profiling indicates unnecessary updates are causing a performance problem.
+
+
+<br>
+
+> #### Implement a debounce search using Composition API
+
+Got it. You want a simple reusable Vue 3 composable (`useDebounce`).
+
+### `useDebounce.js`
+
+```
+
+import { ref, watch } from 'vue';
+
+export function useDebounce(source, delay = 500) {
+  const debouncedValue = ref(source.value);
+
+  let timer;
+
+  watch(source, (newValue) => {
+    clearTimeout(timer);
+
+    timer = setTimeout(() => {
+      debouncedValue.value = newValue;
+    }, delay);
+  });
+
+  return debouncedValue;
+}
+
+```
+
+### **Usage in component**
+
+```
+
+<script setup>
+import { ref, watch } from 'vue';
+import { useDebounce } from './useDebounce';
+
+const search = ref('');
+
+const debouncedSearch = useDebounce(search, 500);
+
+watch(debouncedSearch, (value) => {
+  console.log('API call:', value);
+});
+</script>
+
+<template>
+  <input v-model="search" placeholder="Search..." />
+</template>
+
+```
+
+**How it works:**
+
+- `search` updates immediately.
+- `useDebounce` waits 500ms after the last change.
+- `debouncedSearch` updates only after the delay.
+- API calls happen when `debouncedSearch` changes.
+
+This is a reusable composable that you can use across multiple components.
+
+
+<br>
+
+> ### Api hook will be similar to react hook
+
+> ### Api call and show data in the table
 
 
 
