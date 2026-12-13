@@ -3834,13 +3834,14 @@ Vue 3 Composition API provides **3 main phase**
 
 | Lifecycle hook    | When it executes                           |
 | ----------------- | ------------------------------------------ |
-| `onBeforeMount`   | Before component is mounted to DOM         |
-| `onMounted`       | After component is mounted to DOM          |
-| `onBeforeUpdate`  | Before DOM updates due to reactive changes |
-| `onUpdated`       | After DOM updates                          |
-| `onBeforeUnmount` | Before component is removed                |
-| `onUnmounted`     | After component is removed                 |
+| onBeforeMount   | Before component is mounted to DOM         |
+| onMounted       | After component is mounted to DOM          |
+| onBeforeUpdate  | Before DOM updates due to reactive changes |
+| onUpdated       | After DOM updates                          |
+| onBeforeUnmount | Before component is removed                |
+| onUnmounted     | After component is removed                 |
 
+<br>
 
 ```vue
 <template>
@@ -3907,6 +3908,52 @@ onUnmounted(() => {
   const data = ref('say it')
 </script>
 ```
+
+<br>
+<br>
+
+> ### Can we use Options API and Composition API together?
+
+Yes, below is the code
+
+```vue
+<template>
+  <h1>Hello</h1>
+  <h2>{{data}}</h2>
+</template>
+
+<script setup>
+  import {ref} from 'vue'
+  console.log("This is creation phase")
+
+  const data = ref('say it')
+</script>
+<script>
+  export default {
+    mounted(){
+      console.log("this is options api")
+    }
+  }
+</script>
+```
+
+<br>
+
+> ### What is the difference between app.use(), app.component(), and app.directive()?
+
+- `app.use()` is used to install plugins that provide application-wide functionality, such as Vue Router or Pinia.
+- `app.component()` is used to register components globally so that we can use them throughout the application without importing them repeatedly.
+- `app.directive()` is used to register custom directives globally when we need reusable DOM-level behavior.
+
+<br>
+
+> ### Can we access this inside the setup function?
+
+NO
+
+<br>
+
+
 
 <br>
 <br>
@@ -4105,7 +4152,7 @@ state.name = "Rahul" // UI updates
 
 **1. Destructuring breaks reactivity**
 
-When you extract values, Vue loses tracking.
+When you extract values, Vue loses tracking. if we destructure the ref or reactive it will lost the reactivity. If we want to destructure it then we need to use the `toRefs`
 
 
 ```js
@@ -4277,6 +4324,251 @@ const fullName = computed(() => {
 })
 </script>
 ```
+
+<br>
+
+> ### What is toRefs() and why do we use it?
+
+`toRefs()` is a utility function provided by Vue 3 that converts all properties of a reactive object into individual refs.
+
+**We use&#x20;**`toRefs()`**&#x20;primarily when destructuring a reactive object because normal destructuring can break reactivity.**
+
+**1. Problem without&#x20;**`toRefs()`
+
+Consider this example:
+
+```js
+import { reactive } from 'vue';
+
+const state = reactive({
+  name: 'Pradeep',
+  age: 28
+});
+
+// Destructuring
+const { name, age } = state;
+
+state.name = 'Rahul';
+
+console.log(name); // Pradeep
+```
+
+Why?
+
+Because destructuring extracts the current primitive values into independent JavaScript variables. They are no longer connected to the original reactive object.
+
+<br>
+
+**2. Solution using&#x20;**`toRefs()`
+
+```js
+import { reactive, toRefs } from 'vue';
+
+const state = reactive({
+  name: 'Pradeep',
+  age: 28
+});
+
+const { name, age } = toRefs(state);
+
+state.name = 'Rahul';
+
+console.log(name.value); // Rahul
+```
+
+<br>
+
+**3. Practical use case: Composables**
+
+This is one of the most common use cases in real-world Vue applications.
+
+Suppose we have a composable:
+
+```js
+// useUser.js
+import { reactive, toRefs } from 'vue';
+
+export function useUser() {
+  const state = reactive({
+    name: 'Pradeep',
+    age: 28
+  });
+
+  function updateName(newName) {
+    state.name = newName;
+  }
+
+  return {
+    ...toRefs(state),
+    updateName
+  };
+}
+```
+
+Now we can use it inside a component:
+
+```vue
+<template>
+  <h2>{{ name }}</h2>
+  <h2>{{ age }}</h2>
+
+  <button @click="updateName('Rahul')">
+    Update Name
+  </button>
+</template>
+
+<script setup>
+import { useUser } from './useUser';
+
+const { name, age, updateName } = useUser();
+</script>
+```
+
+We can destructure the returned properties without losing reactivity.
+
+<br>
+
+**Difference between&#x20;**`toRef()`**&#x20;and&#x20;**`toRefs()`
+
+| `toRef()`                        | `toRefs()`                                   |
+| -------------------------------- | -------------------------------------------- |
+| Converts one property into a ref | Converts all enumerable properties into refs |
+| Takes an object and property key | Takes a reactive object                      |
+| Useful for individual properties | Useful for destructuring multiple properties |
+
+Example:
+
+```js
+import { reactive, toRef, toRefs } from 'vue';
+
+const state = reactive({
+  name: 'Pradeep',
+  age: 28
+});
+
+// Single property
+const name = toRef(state, 'name');
+
+// All properties
+const { name: userName, age } = toRefs(state);
+```
+
+<br>
+
+> ### what is the use of toRef()
+
+`toRef()` is a Vue 3 utility function used to create a **ref linked to a specific property of a reactive object**.
+
+Unlike `toRefs()`, which converts all properties, `toRef()` converts only one property.
+
+<br>
+
+**1. Why do we use&#x20;**`toRef()`**?**
+
+Suppose we have a reactive object:
+
+```js
+import { reactive, toRef } from 'vue';
+
+const state = reactive({
+  name: 'Pradeep',
+  age: 28
+});
+
+// Create a ref for a single property
+const name = toRef(state, 'name');
+
+console.log(name.value); // Pradeep
+```
+
+Now, if we update the original object:
+
+```js
+state.name = 'Rahul';
+
+console.log(name.value); // Rahul
+```
+
+And if we update the ref:
+
+```js
+name.value = 'Amit';
+
+console.log(state.name); // Amit
+```
+
+Both remain synchronized because `toRef()` maintains a connection with the original property.
+
+<br>
+
+**2. Practical use case: Composables**
+
+Suppose we have a composable that receives a reactive object, but we only need one property.
+
+```js
+import { toRef } from 'vue';
+
+function useUser(user) {
+  const name = toRef(user, 'name');
+
+  return {
+    name
+  };
+}
+```
+
+Usage:
+
+```js
+import { reactive } from 'vue';
+
+const user = reactive({
+  name: 'Pradeep',
+  age: 28
+});
+
+const { name } = useUser(user);
+```
+
+Now `name` remains reactive and synchronized with `user.name`.
+
+<br>
+
+**3. Difference between&#x20;**`toRef()`**&#x20;and&#x20;**`toRefs()`
+
+| toRef()                            | toRefs()                                    |
+| ---------------------------------- | ------------------------------------------- |
+| Converts one property              | Converts all existing enumerable properties |
+| Takes object and property key      | Takes reactive object                       |
+| Useful when one property is needed | Useful when multiple properties are needed  |
+| Returns a single ref               | Returns an object containing refs           |
+
+<br>
+
+**4. Important:&#x20;**`toRef()`**&#x20;vs&#x20;**`ref()`
+
+This is also a common interview question.
+
+```js
+import { ref, reactive, toRef } from 'vue';
+
+const state = reactive({
+  count: 10
+});
+
+const count1 = ref(state.count);
+const count2 = toRef(state, 'count');
+
+state.count = 20;
+
+console.log(count1.value); // 10
+console.log(count2.value); // 20
+```
+
+**Why?**
+
+- `ref(state.count)` creates a new, independent ref initialized with the current value.
+- `toRef(state, 'count')` creates a ref linked to the original reactive property.
 
 <br>
 <br>

@@ -482,7 +482,13 @@ mapActions
 
 - Vue 2 vs Vue 3. What are the things which were introduced in the vue 3
 - What is the difference between the Options API and Composition API
+- Can we use Options API and Composition API together?
+- What is the difference between app.use(), app.component(), and app.directive()
+- Can we access `this` keyword inside the setup function?
 - Difference between the ref and reactive
+- What happens when we destructure a reactive object, solution to it
+- what is the use of toRef() and toRefs()
+- Difference between watch() and watchEffect()
 - reactivity of vue 3
 
 <br>
