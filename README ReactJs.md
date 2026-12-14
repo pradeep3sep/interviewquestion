@@ -1579,7 +1579,7 @@ There are **3 main phases** in the React component lifecycle:
 The three Hooks to remember are:
 1. useEffect() – Runs after the component commits and generally after the browser paints. it occurs after commit phase
 2. useLayoutEffect() – Runs after DOM mutations but before browser paint. It occurs in commit phase
-3. useInsertionEffect() – Runs before layout effects, primarily for dynamic CSS injection.
+3. useInsertionEffect() – Runs before layout effects, primarily for `dynamic CSS injection`.
 
 <br>
 
@@ -5555,7 +5555,7 @@ function Example() {
 * **Widespread usage:** Functional components have become the preferred choice for many React developers.
 * **Rich ecosystem:** A growing number of libraries and tools are designed to work seamlessly with functional components and Hooks.
 
-#### Key Differences
+#### Key Differences - functional vs class component
 
 | Feature          | Functional Component            | Class Component                 |
 | ---------------- | ------------------------------- | ------------------------------- |

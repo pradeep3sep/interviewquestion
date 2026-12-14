@@ -152,9 +152,9 @@ Based on the technologies we've discussed and the code you've shared:
 - How to handle CPU-intensive tasks
 - what is Worker Thread or child thread
 - Event driven programming in node js, eg fs
-- Fields we see in monitering node js
+- How can you monitor the performance of a Node.js app
 - Prevent memory leaks in node - 4
-- security best practices for Node.js - OWSAP - 7
+- security best practices for Node.js - OWSAP - basically FE + authenticate,autho + db hash + rate limiting
 - what is node js streams, and backpressure
 - handle errors in Node.js - 4
 - How do you optimize Node.js performance
@@ -183,7 +183,7 @@ Based on the technologies we've discussed and the code you've shared:
 
 --------------SQL------------
 
-- How will you check and optimize the SQL Query
+- How will you check and optimize the SQL Query - 1 and 2 respectively
 - difference between RANK(), DENSE_RANK(), and ROW_NUMBER() and its query
 - Filtering data (WHERE) - =><=, !=, AND, OR, IN
 - Sorting
@@ -394,7 +394,7 @@ ChangeEvent<HTMLInputElement>
 - functional vs class component - 5
 - flux
 - forward refs
-- redux persisst, localstorage and external package
+- redux persist, localstorage and external package
 - limitations of useRef - (4)
 - Custom hook for debounce, api calling pratice, some data, custom fetch
 - Other than useeffect, is there any other lifecycle method (details of 3rd hook, use & code & occur in which sequence)
@@ -475,7 +475,7 @@ mapActions
 
 -----vue3----
 
-- What are the things which were introduced in the vue 3 - 6
+- What are new features introduced in vue 3 - 6
 - What is the difference between the Options API and Composition API - 4
 - What is reactivity in vue 3
     - Defination
@@ -494,7 +494,7 @@ mapActions
 - Additional case of ref passed in reactive
 - Computed syntex
 - What is the use of toRefs
-- Difference between toRef() and toRefs() - 2
+- Difference between toRef() and toRefs(), coding synex because return value is differenr for each - 2
 - Router in vue 2 vs vue 3
 - Props and emit in vue 3 ie defineprops and defineemits
 - What is a Composable and main one thing
@@ -514,6 +514,7 @@ mapActions
 - ref vs shallowred - 1
 - shallowReactive
 - Difference between shallowRef() and shallowReactive()
+- Keep in mind in both of the above we assign new object in it
 - markRaw() and toRaw()
 - Suspense, v-memo
 

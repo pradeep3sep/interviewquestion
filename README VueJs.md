@@ -5417,15 +5417,34 @@ watch([count, name], ([newCount, newName]) => {
 })
 ```
 
+<br>
 
-2. **Watch Getter Functions**
+2. **Watch Getter Object**
 
+We can watch over whole reactive object
 ```js
-watch(() => count.value * 2, (val) => {
-  console.log(val)
+const dataReactive = reactive({
+  name: 'pradeep',
+  age: 29
+})
+
+watch(dataReactive, (newValue, oldValue) => {
+  console.log('New:', newValue)
+  console.log('Old:', oldValue)
 })
 ```
+<br>
 
+We can watch over specific key
+```js
+watch(() => dataReactive.name,
+  (newValue, oldValue) => {
+    console.log(newValue, oldValue)
+  }
+)
+```
+
+<br>
 
 3. **Cleanup / Side Effects Control**
 
@@ -5456,80 +5475,6 @@ watch(count, callback, {
   immediate: true,
   deep: true
 })
-```
-
-<br>
-
-> ### Watch on object
-
-```js
-// In vue2
-export default {
-  data() {
-    return {
-      user: {
-        name: "John",
-        age: 25
-      }
-    }
-  },
-  watch: {
-    user(newVal, oldVal) {
-      console.log("changed", newVal)
-    }
-  }
-}
-```
-<br>
-
-In vue 3
-
-**Case 1: Watching Reactive Object**
-
-```js
-import { reactive, watch } from 'vue'
-
-const user = reactive({
-  name: "John",
-  age: 25
-})
-
-watch(user, (newVal, oldVal) => {
-  console.log("changed", newVal)
-})
-watch(user.name, (newVal, oldVal) => {
-  console.log("changed", newVal)
-})
-```
-
-
-Behavior:
-- Automatically deep watches
-- No need for deep: true
-
-<br>
-
-#### Do note that you can't watch a property of a reactive object like this:
-
-```js
-const obj = reactive({ count: 0 })
-
-// this won't work because we are passing a number to watch()
-watch(obj.count, (count) => {
-  console.log(`Count is: ${count}`)
-})
-```
-
-Instead, use a getter:
-
-```js
-// instead, use a getter:
-watch(
-  () => obj.count,
-  (count) => {
-    console.log(`Count is: ${count}`)
-  }
-)
 ```
 
 <br>
