@@ -4641,10 +4641,22 @@ In system design interviews, discussing various communication techniques is esse
 
 ### 5. **Webhooks**
 
-   - **Description**: A `server-to-server` communication mechanism where the server sends data to a specific URL provided by another server whenever a specified event occurs.
-   - **Use Case**: Event-driven applications, like `triggering a notification when a payment is completed` or updating an external system when a user’s profile changes.
-   - **Pros**: Efficient for event-driven updates and reduces the need for polling.
-   - **Cons**: Client must handle security for incoming requests, and there’s no guarantee of delivery if the client server is down.
+   Now consider a different scenario.
+   - A customer completes a payment, and Razorpay successfully receives the payment.
+   - But how will our backend know that the payment was successful?
+   - We don't want our backend to continuously ask Razorpay:
+   - "Hey Razorpay, is the payment successful?"
+   - we will create the endpoint and share it to the razorpay. The api here is `called webhook`
+   - Once the payment is received, razorpay will call the api and we will update our DB.
+   - In terms of rzaorpay, it will be api and in our reference it is webhook.
+
+
+| API                                         | Webhook                                  |
+| ------------------------------------------- | ---------------------------------------- |
+| Usually triggered when we need something    | Triggered when an event occurs           |
+| We call an external endpoint                | An external system calls our endpoint    |
+| Example: Get payment details                | Example: Payment successful notification |
+
 
 </details>
 

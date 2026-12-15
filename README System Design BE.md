@@ -3252,6 +3252,31 @@ If the queue limit is reached, new requests may receive a connection acquisition
 
 <br>
 
+> ### Why you have considered the microservice instead of monolithic
+
+| Reason                 | Benefit                                                                   |
+| ---------------------- | ------------------------------------------------------------------------- |
+| Independent deployment | Deploy one service without deploying everything                           |
+| Independent scaling    | Scale only the heavily used services                                      |
+| Fault isolation        | One service failure doesn't necessarily bring down the entire application |
+| Technology flexibility | Different services can use different technologies                         |
+| Team independence      | Different teams can own different services                                |
+
+<br>
+
+#### When would you choose monolithic?
+
+Monolithic architecture is often better when:
+
+- You are building a small or medium-sized application.
+- Your development team is small.
+- Business requirements are changing frequently.
+- You don't need independent scaling.
+- You want simpler development, testing, deployment, and debugging.
+
+
+<br>
+
 > ### Suppose only 1 ticket left and it is visible to 100 person and 100 person request it at same time
 
 This is a very common **concurrency problem** in backend development. It is also known as a **Race Condition**.

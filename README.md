@@ -285,6 +285,7 @@ ON users.id = addresses.user_id;
     - batch processing
 - 10,000 concurrent database connections - 5
 - Suppose only 1 ticket left and it is visible to 100 person and 100 person request it at same time
+- Why you have considered the microservice instead of monolithic
 
 <br>
 
@@ -518,6 +519,12 @@ mapActions
 - markRaw() and toRaw()
 - Suspense, v-memo
 
+- Pinia 
+- folder structure of store, store file code - state,getters,
+- How to consume it, if we destructing it.
+- How to access one store in other store
+- Async operations in store
+
 <br>
 
 ————— Nuxt —————
@@ -636,6 +643,7 @@ Critical resource rendering
     - SMTP
     - FTP
 - Communication Technique - 5
+- What is webhook and what is the difference between the webhook and api
 - Normalization of data
 - How would you keep cache and database in sync
 

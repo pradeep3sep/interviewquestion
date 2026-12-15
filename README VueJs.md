@@ -6251,6 +6251,8 @@ export const useUserStore = defineStore('user', () => {
 
 **Option 2: Options API style (older but still used)**
 
+<details>
+
 ```js
 import { defineStore } from 'pinia'
 
@@ -6281,26 +6283,64 @@ export const useUserStore = defineStore('user', {
 })
 ```
 
+</details>
+
 <br>
 
 ```vue
-<script setup>
-import { storeToRefs } from 'pinia'
-import { useUserListStore } from './store'
-
-const userList = useUserListStore()
-const { getUserById } = storeToRefs(userList)
-// note you will have to use `getUserById.value` to access
-// the function within the <script setup>
-</script>
 
 <template>
-  <p>User 2: {{ getUserById(2) }}</p>
+  <div>
+    <h2>Name: {{ userStore.name }}</h2>
+    <h2>Age: {{ userStore.age }}</h2>
+    <h2>Adult: {{ userStore.isAdult }}</h2>
+
+    <button @click="userStore.incrementAge">
+      Increment Age
+    </button>
+  </div>
 </template>
+
+
+<script setup>
+import { useUserStore } from '@/stores/user'
+
+const userStore = useUserStore()
+
+// Access state
+console.log(userStore.name)
+console.log(userStore.age)
+
+// Access getter
+console.log(userStore.isAdult)
+
+// Call action
+userStore.incrementAge()
+</script>
 ```
 
+<br>
 
-**Accessing other stores getters**
+**If you want to destructure the store, You will lose reactivity for state and getters because destructuring breaks the reactive connection**
+
+
+#### Instead, use storeToRefs()
+
+```js
+import { storeToRefs } from 'pinia'
+import { useUserStore } from '@/stores/user'
+
+const userStore = useUserStore()
+
+const { name, age, isAdult } = storeToRefs(userStore)
+
+// Actions can be destructured directly
+const { incrementAge } = userStore
+```
+
+<br>
+
+#### Accessing other stores getters
 
 To use another store's getters, you can directly use it inside of the getter:
 
@@ -6329,143 +6369,88 @@ store.doubleCount // 6
 </script>
 ```
 
-
-**Actions**
-
-- Actions are the equivalent of methods in components
-- Like getters, actions get access to the whole store instance through `this`
-- Unlike getters, actions can be asynchronous, you can await inside of actions any API call or even other actions
-
-
-```js
-import { mande } from 'mande'
-
-const api = mande('/api/users')
-
-export const useUsers = defineStore('users', {
-  state: () => ({
-    userData: null,
-    // ...
-  }),
-
-  actions: {
-    async registerUser(login, password) {
-      try {
-        this.userData = await api.post({ login, password })
-        showTooltip(`Welcome back ${this.userData.name}!`)
-      } catch (error) {
-        showTooltip(error)
-        // let the form component display the error
-        return error
-      }
-    },
-  },
-})
-```
-
-```vue
-<script setup>
-const store = useCounterStore()
-// call the action as a method of the store
-store.randomizeCounter()
-</script>
-
-<template>
-  <!-- Even on the template -->
-  <button @click="store.randomizeCounter()">Randomize</button>
-</template>
-```
-
-**Accessing other stores actions**
-
-```js
-import { useAuthStore } from './auth-store'
-
-export const useSettingsStore = defineStore('settings', {
-  state: () => ({
-    preferences: null,
-    // ...
-  }),
-  actions: {
-    async fetchUserPreferences() {
-      const auth = useAuthStore()
-      if (auth.isAuthenticated) {
-        this.preferences = await fetchPreferences()
-      } else {
-        throw new Error('User must be authenticated')
-      }
-    },
-  },
-})
-```
-
 <br>
 
+#### Actions
 
-**Step 4: Use store in component**
+- Actions are the equivalent of methods in components
+- Unlike getters, `actions can be asynchronous`, you can `await` inside of actions any API call or even other actions
+
+
+```js
+import { defineStore } from 'pinia'
+import { ref } from 'vue'
+
+export const useUserStore = defineStore('user', () => {
+  const users = ref([])
+  const loading = ref(false)
+  const error = ref(null)
+
+  // Async action
+  async function fetchUsers() {
+    loading.value = true
+    error.value = null
+
+    try {
+      const response = await fetch('https://jsonplaceholder.typicode.com/users')
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch users')
+      }
+
+      users.value = await response.json()
+    } catch (err) {
+      error.value = err.message
+    } finally {
+      loading.value = false
+    }
+  }
+
+  return {
+    users,
+    loading,
+    error,
+    fetchUsers
+  }
+})
+```
 
 ```vue
-<script setup>
-import { useUserStore } from '@/stores/userStore'
-
-const userStore = useUserStore()
-</script>
 
 <template>
   <div>
-    <p>{{ userStore.name }}</p>
-    <p>{{ userStore.age }}</p>
-    <p>{{ userStore.isAdult }}</p>
+    <p v-if="userStore.loading">Loading...</p>
 
-    <button @click="userStore.incrementAge">Increase Age</button>
+    <p v-else-if="userStore.error">
+      {{ userStore.error }}
+    </p>
+
+    <ul v-else>
+      <li v-for="user in userStore.users" :key="user.id">
+        {{ user.name }}
+      </li>
+    </ul>
   </div>
 </template>
+
+<script setup>
+import { onMounted } from 'vue'
+import { useUserStore } from '@/stores/user'
+
+const userStore = useUserStore()
+
+onMounted(() => {
+  userStore.fetchUsers()
+})
+</script>
 ```
 
 <br>
 
-# ⚡ VERY IMPORTANT RULES (junior dev mistakes)
-
-### ❌ Don’t destructure directly
-
-```js
-// WRONG ❌
-const { name } = useUserStore()
-```
-
-### ✅ Use storeToRefs
-
-```js
-import { storeToRefs } from 'pinia'
-
-const store = useUserStore()
-const { name, age } = storeToRefs(store)
-```
-
-👉 Otherwise reactivity breaks.
-
-In order to extract properties from the store while keeping its reactivity, you need to use `storeToRefs()`. It will create refs for every reactive property. This is useful when you are only using state from the store but not calling any action. Note you can destructure actions directly from the store as they are bound to the store itself too:
-
-
-
-```vue
-<script setup>
-import { useCounterStore } from '@/stores/counter'
-import { storeToRefs } from 'pinia'
-
-const store = useCounterStore()
-// `name` and `doubleCount` are reactive refs
-// This will also extract refs for properties added by plugins
-// but skip any action or non reactive (non ref/reactive) property
-const { name, doubleCount } = storeToRefs(store)
-// the increment action can just be destructured
-const { increment } = store
-</script>
-```
 
 ### Updating the State
 
-By default, you can directly read from and write to the state by accessing it through the store instance:
+By default, you `can` `directly read from and write to the state` by accessing it through the store instance:
 
 ```js
 const store = useStore()
@@ -6481,95 +6466,7 @@ Yes, this means no verbose wrappers like in Vuex, you can directly bind that to 
 
 <br>
 
-
-**Step 5: Async actions (API calls)**
-
-```js
-async function fetchUser() {
-  try {
-    const res = await fetch('/api/user')
-    const data = await res.json()
-    name.value = data.name
-  } catch (err) {
-    console.error(err)
-  }
-}
-```
-
-### 🔑 Tips
-
-* Always handle errors
-* Keep API logic inside store (not components)
-
-<br>
-
-# 🚀 Step 6: Store splitting (scaling apps)
-
-Instead of one big store:
-
-```
-stores/
-  userStore.js
-  productStore.js
-  cartStore.js
-```
-
-👉 Each store = single responsibility
-
-<br>
-
-# 🚀 Step 7: Access store outside components
-
-```js
-import { useUserStore } from '@/stores/userStore'
-
-const store = useUserStore()
-store.incrementAge()
-```
-
-### ⚠️ Important
-
-* Works only AFTER app is initialized
-* In SSR → pass pinia instance manually
-
-<br>
-
-**Step 8: Persist data (VERY common requirement)**
-
-Install plugin:
-
-```bash
-npm install pinia-plugin-persistedstate
-```
-
-Setup:
-
-```js
-import { createPinia } from 'pinia'
-import persistedState from 'pinia-plugin-persistedstate'
-
-const pinia = createPinia()
-pinia.use(persistedState)
-```
-
-Use in store:
-
-```js
-export const useUserStore = defineStore('user', () => {
-  const name = ref('John')
-
-  return { name }
-}, {
-  persist: true
-})
-```
-
-👉 Now data stays after refresh
-
-<br>
-
-**Step 9: Reset store**
-
+### Reset store
 
 1. In `Option Stores`, you can reset the state to its initial value by calling the `$reset()` method on the store:
 
@@ -6592,13 +6489,9 @@ export const useCounterStore = defineStore('counter', () => {
 })
 ```
 
-
-
-👉 Useful for logout
-
 <br>
 
-**Step 10: Watch store changes**
+### Watch store changes
 
 ```js
 import { watch } from 'vue'
@@ -6610,41 +6503,7 @@ watch(() => store.age, (newVal) => {
 
 <br>
 
-**Step 11: Subscribe to store globally**
-
-You can watch the state and its changes through the `$subscribe()` method of a store, similar to `Vuex's subscribe method`. The advantage of using `$subscribe()` over a regular `watch()` is that subscriptions will trigger only once after patches (e.g. when using the function version from above).
-
-
-```js
-cartStore.$subscribe((mutation, state) => {
-  // import { MutationType } from 'pinia'
-  mutation.type // 'direct' | 'patch object' | 'patch function'
-  // same as cartStore.$id
-  mutation.storeId // 'cart'
-  // only available with mutation.type === 'patch object'
-  mutation.payload // patch object passed to cartStore.$patch()
-
-  // persist the whole state to the local storage whenever it changes
-  localStorage.setItem('cart', JSON.stringify(state))
-})
-```
-
-Tip: You can watch the whole state on the pinia instance with a single watch():
-```js
-watch(
-  pinia.state,
-  (state) => {
-    // persist the whole state to the local storage whenever it changes
-    localStorage.setItem('piniaState', JSON.stringify(state))
-  },
-  { deep: true }
-)
-```
-
-<br>
-
-
-**Step 12: Devtools (debugging)**
+### Devtools (debugging)
 
 * Pinia integrates with Vue DevTools automatically
 * You can:
@@ -6655,818 +6514,15 @@ watch(
 
 <br>
 
-**Step 13: Best folder structure (production)**
-
-```
-src/
- ├── stores/
- │    ├── user/
- │    │     ├── index.js
- │    │     ├── actions.js
- │    │     ├── getters.js
- │    │     └── state.js
- │    ├── cart/
- │    └── product/
-```
-
-<br>
-
-> ### how to use the getters in component
-
-Alright — let’s zoom in specifically on **how to use getters in a component**, like I’d explain to a junior on my team 👇
-
-<br>
-
-# 🧠 First: What is a Getter in Pinia?
-
-Getter = **derived state** (like computed)
-
-Example:
-
-```js
-const isAdult = computed(() => age.value >= 18)
-```
-
-👉 You NEVER mutate getters — only read them.
-
-<br>
-
-# 🚀 Case 1: Using getters WITHOUT destructuring (simplest way)
-
-```vue
-<script setup>
-import { useUserStore } from '@/stores/userStore'
-
-const store = useUserStore()
-</script>
-
-<template>
-  <p>{{ store.isAdult }}</p>
-</template>
-```
-
-### ✅ This works perfectly
-
-* No reactivity issues
-* Clean and simple
-
-<br>
-
-# 🚀 Case 2: Using getters WITH destructuring (IMPORTANT)
-
-This is where most juniors mess up.
-
-### ❌ Wrong way
-
-```js
-const { isAdult } = useUserStore()
-```
-
-👉 This breaks reactivity (getter won’t update)
-
-<br>
-
-### ✅ Correct way (use storeToRefs)
-
-```vue
-<script setup>
-import { useUserStore } from '@/stores/userStore'
-import { storeToRefs } from 'pinia'
-
-const store = useUserStore()
-const { isAdult } = storeToRefs(store)
-</script>
-
-<template>
-  <p>{{ isAdult }}</p>
-</template>
-```
-
-### 🔑 Why this works
-
-* `storeToRefs` keeps getters reactive
-* Converts them into refs
-
-<br>
-
-# 🚀 Case 3: Multiple getters
-
-```js
-const { isAdult, fullName } = storeToRefs(store)
-```
-
-<br>
-
-# 🚀 Case 4: Using getter inside script (JS logic)
-
-```js
-if (store.isAdult) {
-  console.log('User is adult')
-}
-```
-
-👉 You don’t need `.value` here if NOT using `storeToRefs`
-
-<br>
-
-# 🚀 Case 5: Using getter with storeToRefs in JS
-
-```js
-const { isAdult } = storeToRefs(store)
-
-if (isAdult.value) {
-  console.log('Adult')
-}
-```
-
-<br>
-
-# 🚀 Case 6: Getter depending on another getter
-
-Inside store:
-
-```js
-const isSenior = computed(() => age.value > 60)
-
-const category = computed(() => {
-  if (isSenior.value) return 'Senior'
-  if (isAdult.value) return 'Adult'
-  return 'Minor'
-})
-```
-
-Use in component same way 👇
-
-```vue
-<p>{{ store.category }}</p>
-```
-
-<br>
-
-# 🚀 Case 7: Getter with parameters (advanced)
-
-Pinia doesn’t support params directly like Vuex, but you can do this:
-
-```js
-const getUserById = (id) => {
-  return users.value.find(user => user.id === id)
-}
-```
-
-Use in component:
-
-```js
-store.getUserById(1)
-```
-
-👉 Treat it like a function, not a computed getter
-
-<br>
-
-# ⚡ Golden Rules (VERY IMPORTANT)
-
-### ✅ Rule 1: Prefer direct usage
-
-```js
-store.isAdult
-```
-
-<br>
-
-### ✅ Rule 2: Use `storeToRefs` only when destructuring
-
-<br>
-
-### ✅ Rule 3: Don’t overuse getters
-
-👉 If it's simple, compute in component
-
-<br>
-
-### ✅ Rule 4: Keep getters pure
-
-❌ No API calls
-❌ No side effects
-
-<br>
-
-# 🧨 Common mistakes
-
-### ❌ Using `.value` incorrectly
-
-```js
-store.isAdult.value // ❌ WRONG (without storeToRefs)
-```
-
-<br>
-
-### ❌ Treating getter like function
-
-```js
-store.isAdult() // ❌ WRONG
-```
-
-<br>
-
-### ❌ Heavy logic inside getters
-
-👉 Makes debugging painful
-
-<br>
-
-# 🧠 Senior Dev Insight
-
-👉 Use getters when:
-
-* Multiple components need same derived logic
-* Logic depends on store state
-
-👉 Don’t use getters when:
-
-* Logic is local to one component
-
-<br>
-
-# 🔥 Real-world example
-
-Store:
-
-```js
-const cartTotal = computed(() =>
-  cartItems.value.reduce((sum, item) => sum + item.price, 0)
-)
-```
-
-Component:
-
-```vue
-<p>Total: {{ store.cartTotal }}</p>
-```
-
-<br>
-
-# 🚀 One-line takeaway
-
-👉 **Getter = computed → use it like a property, not a function**
-
-
-
-> ### in vuex we have actions for async, what is used in pinia for the same
-
-Good question — and this is where Pinia simplifies things a lot.
-
-<br>
-
-# 🧠 Short Answer
-
-👉 In **Pinia**, you still use **actions** for async work
-👉 But unlike Vuex, **actions are much simpler (no commit, no dispatch)**
-
-<br>
-
-# ⚡ Key Difference
-
-In Vuex:
-
-```js
-actions: {
-  async fetchUser({ commit }) {
-    const data = await apiCall()
-    commit('setUser', data)
-  }
-}
-```
-
-In Pinia:
-
-```js
-actions: {
-  async fetchUser() {
-    const data = await apiCall()
-    this.user = data
-  }
-}
-```
-
-👉 No mutations
-👉 No commit
-👉 Direct state update
-
-<br>
-
-# 🚀 Step-by-step async in Pinia
-
-## 1. Define async action
-
-### Setup store style
-
-```js
-import { defineStore } from 'pinia'
-import { ref } from 'vue'
-
-export const useUserStore = defineStore('user', () => {
-  const user = ref(null)
-  const loading = ref(false)
-  const error = ref(null)
-
-  async function fetchUser() {
-    loading.value = true
-    error.value = null
-
-    try {
-      const res = await fetch('/api/user')
-      user.value = await res.json()
-    } catch (err) {
-      error.value = err
-    } finally {
-      loading.value = false
-    }
-  }
-
-  return { user, loading, error, fetchUser }
-})
-```
-
-<br>
-
-## 2. Use in component
-
-```vue
-<script setup>
-import { useUserStore } from '@/stores/userStore'
-
-const store = useUserStore()
-
-store.fetchUser()
-</script>
-
-<template>
-  <p v-if="store.loading">Loading...</p>
-  <p v-else>{{ store.user }}</p>
-</template>
-```
-
-<br>
-
-# ⚡ Important Concepts (Senior-level understanding)
-
-## ✅ 1. Actions are just functions
-
-* Sync or async — your choice
-* No special structure needed
-
-<br>
-
-## ✅ 2. You can return data
-
-```js
-async function fetchUser() {
-  const res = await fetch('/api/user')
-  const data = await res.json()
-  user.value = data
-  return data
-}
-```
-
-Component:
-
-```js
-const data = await store.fetchUser()
-```
-
-<br>
-
-## ✅ 3. You can call actions inside actions
-
-```js
-async function init() {
-  await fetchUser()
-  console.log('Initialized')
-}
-```
-
-<br>
-
-## ✅ 4. Error handling is manual (important)
-
-Pinia doesn’t enforce structure like Vuex — YOU manage it:
-
-```js
-try {
-  await store.fetchUser()
-} catch (e) {
-  console.log(e)
-}
-```
-
-<br>
-
-# 🔥 Best Practice Pattern (Production)
-
-Always keep these 3 states:
-
-```js
-loading
-error
-data
-```
-
-👉 This avoids UI bugs
-
-<br>
-
-# 🧨 Common mistakes
-
-### ❌ Trying to use mutations
-
-```js
-// Pinia DOES NOT HAVE THIS
-mutations: {}
-```
-
-<br>
-
-### ❌ Overcomplicating like Vuex
-
-👉 No need for:
-
-* commit
-* dispatch
-* separate mutation layer
-
-<br>
-
-### ❌ Doing API calls in components
-
-👉 Always prefer store
-
-<br>
-
-# 🧠 Mental Shift (VERY IMPORTANT)
-
-In Vuex:
-
-```js
-Action → Mutation → State
-```
-
-In Pinia:
-
-```js
-Action → State
-```
-
-👉 One less layer = cleaner code
-
-<br>
-
-# 🚀 Real-world example (cart)
-
-```js
-async function checkout() {
-  try {
-    loading.value = true
-    await api.checkout(cartItems.value)
-    cartItems.value = []
-  } catch (e) {
-    error.value = 'Checkout failed'
-  } finally {
-    loading.value = false
-  }
-}
-```
-
-<br>
-
-# 🧠 Final takeaway
-
-👉 **Pinia uses actions for async — but they are just normal functions with direct state mutation**
-
-
-
-> ### Give me table how you certain things in vuex vs pinia
-
-Here’s a **clear senior-level comparison table** of how you do common things in **Vuex vs Pinia**. This is the kind of mapping that helps you transition quickly 👇
-
-<br>
-
-# 🆚 Vuex vs Pinia (Side-by-side)
-
-| Task                                  | Vuex                                            | Pinia                                    |
-| ------------------------------------- | ----------------------------------------------- | ---------------------------------------- |
-| **Create Store**                      | `new Vuex.Store()`                              | `defineStore()`                          |
-| **State**                             | `state: { count: 0 }`                           | `state: () => ({ count: 0 })` OR `ref()` |
-| **Getters**                           | `getters: { double: state => state.count * 2 }` | `computed(() => count.value * 2)`        |
-| **Mutations**                         | ✅ Required                                      | ❌ Not needed                             |
-| **Actions**                           | Async + commit mutations                        | Just functions (sync/async)              |
-| **Update State**                      | `commit('increment')`                           | `this.count++` or `count.value++`        |
-| **Access State**                      | `this.$store.state.count`                       | `store.count`                            |
-| **Access Getter**                     | `this.$store.getters.double`                    | `store.double`                           |
-| **Call Action**                       | `dispatch('fetchUser')`                         | `store.fetchUser()`                      |
-| **Modules**                           | Nested modules config                           | Multiple stores (modular by default)     |
-| **Boilerplate**                       | High                                            | Very low                                 |
-| **TypeScript Support**                | Complex                                         | Excellent (built-in friendly)            |
-| **Devtools**                          | Supported                                       | Supported (better UX)                    |
-| **Persistence**                       | Plugin needed                                   | Plugin (simpler setup)                   |
-| **SSR Support**                       | Manual setup                                    | Built-in friendly                        |
-| **Reactivity Issue on Destructuring** | Less common                                     | Must use `storeToRefs`                   |
-
-<br>
-
-# 🔍 Code Comparison (Real Examples)
-
-<br>
-
-## 🧩 1. State
-
-### Vuex
-
-```js
-state: {
-  count: 0
-}
-```
-
-### Pinia
-
-```js
-const count = ref(0)
-```
-
-<br>
-
-## 🧩 2. Getter
-
-### Vuex
-
-```js
-getters: {
-  double: (state) => state.count * 2
-}
-```
-
-### Pinia
-
-```js
-const double = computed(() => count.value * 2)
-```
-
-<br>
-
-## 🧩 3. Mutation vs Direct Update
-
-### Vuex
-
-```js
-mutations: {
-  increment(state) {
-    state.count++
-  }
-}
-```
-
-Usage:
-
-```js
-store.commit('increment')
-```
-
-<br>
-
-### Pinia
-
-```js
-function increment() {
-  count.value++
-}
-```
-
-Usage:
-
-```js
-store.increment()
-```
-
-👉 Or even:
-
-```js
-store.count++
-```
-
-<br>
-
-## 🧩 4. Async Action
-
-### Vuex
-
-```js
-actions: {
-  async fetchUser({ commit }) {
-    const data = await api()
-    commit('setUser', data)
-  }
-}
-```
-
-<br>
-
-### Pinia
-
-```js
-async function fetchUser() {
-  const data = await api()
-  user.value = data
-}
-```
-
-<br>
-
-## 🧩 5. Store Usage in Component
-
-### Vuex
-
-```js
-this.$store.state.count
-this.$store.dispatch('increment')
-```
-
-<br>
-
-### Pinia
-
-```js
-const store = useStore()
-
-store.count
-store.increment()
-```
-
-<br>
-
-## 🧩 6. Modules vs Stores
-
-### Vuex
-
-```js
-modules: {
-  user: userModule,
-  cart: cartModule
-}
-```
-
-<br>
-
-### Pinia
-
-```js
-useUserStore()
-useCartStore()
-```
-
-👉 No nesting headache
-
-<br>
-
-## 🧩 7. Destructuring
-
-### Vuex
-
-```js
-const count = computed(() => store.state.count)
-```
-
-<br>
-
-### Pinia
-
-```js
-const { count } = storeToRefs(store)
-```
-
-<br>
-
-# 🧠 Senior Dev Insights
-
-### 🔥 Why Pinia is better
+### Why Pinia is better
 
 * No mutations → less boilerplate
 * Direct state access → cleaner code
 * Better TypeScript support
 * More intuitive mental model
 
-<br>
 
-### ⚠️ When Vuex still appears
-
-* Legacy projects
-* Large enterprise apps not migrated yet
-
-<br>
-
-# 🧠 Mental Model Shift
-
-### Vuex thinking:
-
-```
-Action → Mutation → State → Getter
-```
-
-### Pinia thinking:
-
-```
-Action → State → Getter
-```
-
-👉 One less layer = faster development + fewer bugs
-
-<br>
-
-# 🚀 Final Takeaway
-
-👉 **Pinia removes complexity, not capability**
-
-If you understand Vuex, Pinia will feel like:
-
-> “Why was I doing so much extra work before?”
-
-<br>
-
-If you want, next I can give:
-
-* migration guide (Vuex → Pinia)
-* or real production architecture (auth + API + caching)
 -----------------------self note---------------
-
-1. Store has three concepts, the state, getters and actions and it's safe to assume these concepts are the equivalent of data, computed and methods in components.
-2. Defining in store
-
-```js
-import { defineStore } from 'pinia'
-
-// You can name the return value of `defineStore()` anything you want,
-// but it's best to use the name of the store and surround it with `use`
-// and `Store` (e.g. `useUserStore`, `useCartStore`, `useProductStore`)
-// the first argument is a unique id of the store across your application
-export const useAlertsStore = defineStore('alerts', {
-  // other options...
-})
-```
-
-This name, also referred to as id, is necessary and is used by Pinia to connect the store to the devtools. Naming the returned function use... is a convention across composables to make its usage idiomatic.
-
-
-> ### Note
-
-1. If you are not using the Composition API, and you are using computed, methods, ..., you can use the mapState() helper to map state properties as readonly computed properties:
-
-```js
-import { mapState } from 'pinia'
-import { useCounterStore } from '../stores/counter'
-
-export default {
-  computed: {
-    // gives access to this.count inside the component
-    // same as reading from store.count
-    ...mapState(useCounterStore, ['count'])
-    // same as above but registers it as this.myOwnName
-    ...mapState(useCounterStore, {
-      myOwnName: 'count',
-      // you can also write a function that gets access to the store
-      double: store => store.count * 2,
-      // it can have access to `this` but it won't be typed correctly...
-      magicValue(store) {
-        return store.someGetter + this.count + this.double
-      },
-    }),
-  },
-}
-```
-
-2. Mutating the state
-
-Apart from directly mutating the store with `store.count++`, you can also call the `$patch` method. It allows you to apply multiple changes at the same time with a partial `state` object:
-
-
-```js
-store.$patch({
-  count: store.count + 1,
-  age: 120,
-  name: 'DIO',
-})
-```
-
-
-However, some mutations are really hard or costly to apply with this syntax: any collection modification (e.g. pushing, removing, splicing an element from an array) requires you to create a new collection. Because of this, the $patch method also accepts a function to group these kinds of mutations that are difficult to apply with a patch object:
-
-```js
-store.$patch((state) => {
-  state.items.push({ name: 'shoes', quantity: 1 })
-  state.hasChanged = true
-})
-```
-
-The main difference here is that $patch() allows you to group multiple changes into one single entry in the devtools. Note that both direct changes to state and $patch() are tracked in devtools and can be time traveled.
-
 
 > ### Plugins in Pinia
 

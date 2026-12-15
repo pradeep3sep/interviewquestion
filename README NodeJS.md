@@ -5180,6 +5180,195 @@ ecommerce-project-root/
 
 <br>
 
+> ### How you authenticate the request
+
+**1. User logs in**
+POST /api/login, Sends email and password.
+
+**2. Backend validates credentials**
+Checks user in MySQL/MongoDB and compares the hashed password using bcrypt.
+
+**3. Generate JWT**
+Backend generates an access token containing user information and expiry.
+
+**4. Client sends API request**
+Authorization: Bearer JWT_TOKEN
+
+**5. Authentication middleware**
+Verifies JWT signature, expiration and extracts user information.
+
+
+1. Login API – Validate username and password
+
+Registration – Hash the password
+```js
+const bcrypt = require("bcrypt");
+
+const hashedPassword = await bcrypt.hash(password, 12);
+
+await db.query(
+  "INSERT INTO users (username, email, password) VALUES (?, ?, ?)",
+  [username, email, hashedPassword]
+);
+```
+
+<br>
+
+Login controller – Validate credentials
+
+```js
+const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
+
+const login = async (req, res) => {
+  try {
+    const { username, password } = req.body;
+
+    // 1. Validate input
+    if (!username || !password) {
+      return res.status(400).json({
+        message: "Username and password are required"
+      });
+    }
+
+    // 2. Find user in database
+    const [users] = await db.query(
+      "SELECT * FROM users WHERE username = ?",
+      [username]
+    );
+
+    if (users.length === 0) {
+      return res.status(401).json({
+        message: "Invalid username or password"
+      });
+    }
+
+    const user = users[0];
+
+    // 3. Compare entered password with stored hash
+    const isPasswordValid = await bcrypt.compare(
+      password,
+      user.password
+    );
+
+    if (!isPasswordValid) {
+      return res.status(401).json({
+        message: "Invalid username or password"
+      });
+    }
+
+    // 4. Generate access token
+    const accessToken = jwt.sign(
+      {
+        userId: user.id,
+        username: user.username
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: "15m" }
+    );
+
+    // 5. Return token
+    return res.status(200).json({
+      message: "Login successful",
+      accessToken
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error"
+    });
+  }
+};
+```
+
+<br>
+
+Lets say During login:
+```js
+await bcrypt.compare("hello123", hashedPassword);
+```
+
+bcrypt internally uses the salt information embedded in the stored hash to hash the entered password again and compare the results.
+- If they match → true
+- If they don't match → false
+
+Also
+
+```js
+const hashedPassword = await bcrypt.hash(password, 12);
+```
+The second argument, `12`, is the `salt rounds (cost factor)`, `not` the `actual salt`.
+
+
+#### 1. How bcrypt generates salt
+Internally, bcrypt performs two operations:
+
+**Step 1: Generate a random salt**
+```js
+const salt = await bcrypt.genSalt(12);
+```
+
+**Step 2: Hash the password with that salt**
+```js
+const hashedPassword = await bcrypt.hash(password, salt);
+```
+
+You can combine both operations into one:
+
+```js
+const hashedPassword = await bcrypt.hash(password, 12);
+```
+
+Both approaches produce a salted password hash.
+
+<br>
+
+In bcrypt.hash(password, 12), `12` represents the `cost factor (also called salt rounds)`.
+It determines how `computationally` `expensive the password hashing` operation will be.
+
+**Ek line mein**: Cost factor decide karta hai ki password hashing ko kitna computationally difficult banana hai.
+Cost jitna high, password hash generate aur verify karne mein utna zyada time lagega.
+
+<br>
+
+2. Create authentication middleware
+
+```js
+const jwt = require("jsonwebtoken");
+
+const authenticate = (req, res, next) => {
+  try {
+    const authHeader = req.headers.authorization;
+
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      return res.status(401).json({
+        message: "Access token missing"
+      });
+    }
+
+    const token = authHeader.split(" ")[1];
+
+    const decoded = jwt.verify(
+      token,
+      process.env.JWT_SECRET
+    );
+
+    req.user = decoded;
+
+    next();
+
+  } catch (error) {
+    return res.status(401).json({
+      message: "Invalid or expired token"
+    });
+  }
+};
+
+module.exports = authenticate;
+```
+
+<br>
+
 > ### What are the Types of Authentication in Node.js?
 
 1. **Basic (Username and Password) Authentication**
