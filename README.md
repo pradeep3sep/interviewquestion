@@ -452,27 +452,36 @@ ChangeEvent<HTMLInputElement>
 - filters
 - merging strategies in mixins - 2
 - dynamic components
+- async components
 - `<keep-alive>`, v-once not `<v-onec>`
 - force update
+- deep selectors
 - two way computed property
+- Is recommended to use async for computed properties. then how we handle it, watch
 - Why the component data must be a function
 - Fallthrough Attributes - 4
+- provide/inject used in parent/child respectively
 - Namespacing, Binding Helpers in modules
 
 - Keep in mind below ones are used in computed
-mapState
-mapGetters
+    - mapState
+    - mapGetters
 
 - Iska usage dekh lo methods me use hota h and direct bn jata h
-mapMutations
-mapActions
-
+    - mapMutations
+    - mapActions
 - action ko dispatch karte h mutation ko commit karte h
 - How can you write duplicate virtual nodes in a component
 - How to make router param changes as reactive
 - Event Bus and its 3 points
 - fallthrough attribute
-- provide/inject used in parent/child respectively
+- VueX store structure
+    - state
+    - mutations
+    - actions
+    - getters
+    - Nested modules
+
 
 -----vue3----
 
@@ -482,7 +491,7 @@ mapActions
     - Defination
     - main thing
     - Internally
-- Lifecycle in vue 3
+- Lifecycle in vue 3 - how we adjust one missing from vue 2
 - Can we use Options API and Composition API together?
 - What is the difference between app.use(), app.component(), and app.directive()
 - Can we access `this` keyword inside the setup function?
@@ -505,6 +514,8 @@ mapActions
 - Watch
     - normal watch
     - watching on two
+    - watch on object
+    - watch on some key of object
     - stop watching
     - immediate and deep
     - flush timings
@@ -565,6 +576,8 @@ watchQuery
 - Object.keys() ishme na hi prototype aata h na hi defineProperty aata h
 - for loop me prototype aata h
 - static in classes outsider constructor in classes
+- get and set in the class
+- How you make deep copy with existing functions
 - Obj vs map - 4
 - Higher order function
 - reduce function 2 cases

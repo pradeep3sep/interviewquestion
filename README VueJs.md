@@ -1,3 +1,9 @@
+For the pratice
+1. useDebounce, useFetch
+2. Api call and show 10 data in the UI with input for filtering it
+3. Select dropdown and single select of radio of multiple
+
+
 ```vue
 <template>
   <main id="app">
@@ -1889,38 +1895,6 @@ When you use **scoped CSS** in Vue, styles are **automatically scoped to the com
 **Result:**
 
 * `child-text` inside `Child.vue` is colored **red** from the parent’s scoped CSS.
-
-<br>
-
-> ### What is the purpose of strict mode in vuex?
-
-In strict mode, whenever Vuex state is mutated outside of mutation handlers, an error will be thrown. It make sure that all state mutations can be explicitly tracked by debugging tools. You can just enable this by passing
-`strict: true` while creating the vuex store.
-
-```javascript
-const store = new Vuex.Store({
-  // ...
-  strict: true
-})
-```
-
-
-<br>
-
-> ### Can I use strict mode in production environment?
-
-No, it is not recommended to use strict mode in production environment. Strict mode runs a synchronous deep watcher
-on the state tree for detecting inappropriate mutations and it can be quite expensive when you perform large amount
-of mutations. i.e, It can impact performance if you enable in production mode.
-Hence, it should be handled through build tools,
-
-
-```javascript
-const store = new Vuex.Store({
-  // ...
-  strict: process.env.NODE_ENV !== 'production'
-})
-```
 
 <br>
 
