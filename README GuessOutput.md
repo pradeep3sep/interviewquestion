@@ -696,7 +696,7 @@ function func() {
 </details>
 
 
-### Question 58
+### Question 39
 
 ```js
 async function getData() {
@@ -734,7 +734,7 @@ console.log(data);
 </details>
 
 
-### Question 39
+### Question 40
 ```js
 let message = 'Hello World!';
 message[0] = 'J'
@@ -757,7 +757,7 @@ console.log(name);
  In JavaScript, primitives are immutable i.e. there is no way to change a primitive value once it gets created. So when you try to update the string's first character, there is no change in the string value and prints the same initial value Hello World!. Whereas in the later example, the concatenated value is re-assigned to the same variable which will result into creation of new memory block with the reference pointing to John Smith value and the old memory block value(John) will be garbage collected.
 </details>
 
-### Question 40
+### Question 41
 ```js
 var a = [1,2,3]
 var b = [1,2,3]
@@ -775,7 +775,7 @@ console.log(a == b)
  arrays are coerced to strings by simply joining all the values with comma(,) in between
 </details>
 
-### Question 41
+### Question 42
 ```js
 'a' < 'b' 
 'a' > 'b' 
@@ -793,7 +793,7 @@ console.log(a == b)
 42 > 'hh'  // gives false because the both are different data type so 'hh' are coerced to NaN and the comparison becomes 42 > NaN
 </details>
 
-### Question 42
+### Question 43
 ```js
 +true;
 !'Lydia';
@@ -803,7 +803,7 @@ console.log(a == b)
   <p>1 <br> false</p>
 </details>
 
-### ⭐️ Question 43 - answer without option
+### ⭐️ Question 44 - answer without option
 ```js
 class Chameleon {
   static colorChange(newColor) {
@@ -832,7 +832,7 @@ console.log(freddie.colorChange('orange'));
 
 </details>
 
-### ⭐️ Question 44 - reason
+### ⭐️ Question 45 - reason
 ```js
 function Person(firstName, lastName) {
   this.firstName = firstName;
@@ -862,7 +862,7 @@ We said that `this.firstName` equals `"Sarah"` and `this.lastName` equals `"Smit
 
 </details>
 
-### ⭐️ Question 50
+### ⭐️ Question 46
 
 ```js
 function Car() {
@@ -887,7 +887,7 @@ console.log(myCar.make);
 </details>
 
 
-### ⭐️ Question 45
+### ⭐️ Question 47
 ```js
 function getPersonInfo(one, two, three) {
   console.log(one);
@@ -911,7 +911,7 @@ getPersonInfo`${person} is ${age} years old`;
   <p>If you use tagged template literals, the value of the `first argument` is always an `array of the string values`. The `remaining` arguments get the `values of the passed expressions`!</p>
 </details>
 
-### Question 46
+### Question 48
 ```js
 const obj = { 1: 'a', 2: 'b', 3: 'c' };
 const set = new Set([1, 2, 3, 4, 5]);
@@ -937,7 +937,7 @@ It doesn't work that way for a set. There is no `'1'` in our set: `set.has('1')`
 </details>
 
 
-### Question 47
+### Question 49
 ```js
 function sayHi() {
   return (() => 0)();
@@ -958,7 +958,7 @@ console.log(typeof sayHi());
   The `sayHi` function returns the returned value of the immediately invoked function expression (IIFE). This function returned `0`, which is type `"number"`.
 </details>
 
-### Question 48
+### Question 50
 
 ```js
 const firstPromise = new Promise((res, rej) => {
@@ -984,7 +984,7 @@ Promise.race([firstPromise, secondPromise]).then(res => console.log(res));
   When we pass multiple promises to the `Promise.race` method, it resolves/rejects the first promise that resolves/rejects. To the `setTimeout` method, we pass a timer: 500ms for the first promise (`firstPromise`), and 100ms for the second promise (`secondPromise`). This means that the `secondPromise` resolves first with the value of `'two'`. `res` now holds the value of `'two'`, which gets logged.
 </details>
 
-### Question 49
+### Question 51
 ```js
 function getInfo(member, year) {
   member.name = 'Lydia';
@@ -1015,7 +1015,7 @@ The variable `birthYear` has a reference to the value `"1997"`. The argument `ye
 The value of `person` is an object. The argument `member` has a (copied) reference to the same object. When we modify a property of the object `member` has a reference to, the value of `person` will also be modified, since they both have a reference to the same object. `person's` `name` property is now equal to the value `"Lydia"`
 </details>
 
-### Question 51
+### Question 52
 ```js
 // counter.js
 let counter = 10;
@@ -1047,7 +1047,7 @@ When we try to increment the value of `myCounter`, it throws an error: `myCounte
 
 </details>
 
-### Question 52
+### Question 53
 ```js
 const name = 'Lydia';
 age = 21;
@@ -1074,7 +1074,7 @@ The `name` variable was declared with a `const` keyword, so its deletion is not 
 </details>
 
 
-### ⭐️ Question 53
+### ⭐️ Question 54
 
 ```js
 const person = { name: 'Lydia' };
@@ -1100,7 +1100,7 @@ With the `defineProperty` method, we can add new properties to an object, or mod
 Properties added using the `defineProperty` method are immutable by default. You can override this behavior using the `writable`, `configurable` and `enumerable` properties. This way, the `defineProperty` method gives you a lot more control over the properties you're adding to an object.
 </details>
 
-### Question 54
+### Question 55
 
 ```js
 const info = {
@@ -1127,7 +1127,7 @@ You can still `access symbols` using the `Object.getOwnPropertySymbols()` method
 </details>
 
 
-### ⭐️ Question 55
+### ⭐️ Question 56
 
 ```js
 const settings = {
@@ -1159,7 +1159,7 @@ The second argument of `JSON.stringify` is the replacer. The `replacer` can eith
 
 
 
-### Question 56
+### Question 57
 
 ```js
 let num = 10;
@@ -1190,7 +1190,7 @@ console.log(num2);
 </details>
 
 
-### Question 57
+### Question 58
 ```js
 const value = { number: 10 };
 
@@ -1396,7 +1396,7 @@ second
 
 </details>
 
-### ⭐️ Question 64.b
+### ⭐️ Question 65.b
 
 ```js
 const myPromise = Promise.resolve(Promise.resolve('Promise'));
@@ -1435,7 +1435,7 @@ funcTwo();
 
 </details>
 
-### ⭐️ Question 130
+### ⭐️ Question 66
 
 ```js
 console.log(1)
@@ -1479,7 +1479,7 @@ setTimeout(() => {
 8
 </details>
 
-### ⭐️ Question 150
+### ⭐️ Question 67
 
 ```js
 async function async1(){
@@ -1527,7 +1527,7 @@ console.log(8)
 
 
 
-### Question 65
+### Question 68
 
 ```js
 let name = 'Lydia';
@@ -1553,7 +1553,7 @@ getName();
   Variables with the `let` keyword (and `const`) are hoisted, but unlike `var`, don't get initialized. They are not accessible before the line we declare (initialize) them. This is called the "temporal dead zone". When we try to access the variables before they are declared, JavaScript throws a `ReferenceError`
 </details>
 
-### ⭐️ Question 66
+### ⭐️ Question 69
 
 ```js
 function* generatorOne() {
@@ -1585,7 +1585,7 @@ console.log(two.next().value);
 </details>
 
 
-### Question 67
+### Question 70
 
 ```js
 console.log(`${(x => x)('I love')} to program`);
@@ -1605,7 +1605,7 @@ console.log(`${(x => x)('I love')} to program`);
 
 
 
-### Question 68
+### Question 71
 
 
 ```js
@@ -1666,7 +1666,7 @@ clearInterval(config.alert);
 In summary, after setting `config` to `null`, the 'Alert!' messages will continue to appear every second because `setInterval` is still running.
 </details>
 
-### ⭐️ Question 69
+### ⭐️ Question 72
 
 ```js
 const config = {
@@ -1694,7 +1694,7 @@ console.log(config.language);
 </details>
 
 
-### Question 70
+### Question 73
 
 ```js
 async function* range(start, end) {
@@ -1772,7 +1772,7 @@ In this example, `range` is an asynchronous generator function that yields promi
 </details>
 
 
-### Question 71
+### Question 74
 
 ```js
 const myFunc = ({ x, y, z }) => {
@@ -1796,7 +1796,7 @@ myFunc(1, 2, 3);
 </details>
 
 
-### Question 72
+### Question 75
 
 ```js
 class Counter {
@@ -1829,7 +1829,7 @@ console.log(counterOne.count);
   <p>Answer: D</p>
 </details>
 
-### Question 73
+### Question 76
 
 ```js
 const person = {
@@ -1870,7 +1870,7 @@ After pushing `dancing` and `baking`, the value of `person.hobbies` is `["coding
 </details>
 
 
-### Question 74
+### Question 77
 
 
 ```js
@@ -1906,7 +1906,7 @@ const pet = new Flamingo();
 </details>
 
 
-### Question 75
+### Question 78
 
 ```js
 const user = {
@@ -1946,7 +1946,7 @@ console.log(updatedUser === user)
 </details>
 
 
-### Question 76
+### Question 79
 
 ```js
 const promise1 = Promise.resolve('First')
@@ -1979,7 +1979,7 @@ runPromises()
 </details>
 
 
-### Question 77
+### Question 80
 
 What is value of
 
@@ -1992,7 +1992,7 @@ What is value of
 </details>
 
 
-### Question 79
+### Question 81
 Why below gives true
 ```js
 .1+.2 != .3
@@ -2007,7 +2007,7 @@ In particular only certain sums of powers of two are exactly representable. 0.5 
 </details>
 
 
-### Question 80
+### Question 82
 For which value of `x` the results of the following statements are not the same?
 
 ```js
@@ -2025,7 +2025,7 @@ The same holds true for any value of x that being converted to type Number, retu
 This is why you need to pay attention when you deal with numeric variables. `NaN` can’t be equal, less than or more than any other numeric value, so the only reliable way to check if the value is `NaN`, is to use the `isNaN()` function.
 </details>
 
-### Question 81
+### Question 83
 
 Guess the result
 
@@ -2056,7 +2056,7 @@ Outer func: this.foo = undefined\
 Outer func: self.foo = bar
 </details>
 
-### Question 82
+### Question 84
 Guess the output
 
 ```js
@@ -2076,7 +2076,7 @@ console.log(customObject.get_price())
   <p>20.99</p>
 </details>
 
-### Question 83
+### Question 85
 
 ```js
 (function (a) {
@@ -2092,7 +2092,7 @@ console.log(customObject.get_price())
 
 ### Below 3 cases must see, why having the issue
 
-### ⭐️ Question 84
+### ⭐️ Question 86
 
 ```js
 function Car(color) {
@@ -2108,7 +2108,7 @@ console.log(Car.prototype.currentGear)
   <p>2 <br> 1</p>
 </details>
 
-### ⭐️ Question 85
+### ⭐️ Question 87
 
 ```js
 var User = function () {}
@@ -2127,7 +2127,7 @@ alert(guest.attributes.isAdmin)
 </details>
 
 
-### ⭐️ Question 86
+### ⭐️ Question 88
 
 ```js
 function Person(name) {
@@ -2147,7 +2147,7 @@ console.log(bar.options.name)
   <p>bar, bar</p>
 </details>
 
-### ⭐️ Question 87
+### ⭐️ Question 89
 
 ```js
 var a = {};
@@ -2188,7 +2188,7 @@ a = null;
 
 </details>
 
-### Question 88
+### Question 90
 
 ```js
 var obj = {
@@ -2207,7 +2207,7 @@ console.log(obj.a)
   <p>1</p>
 </details>
 
-### ⭐️ Question 89
+### ⭐️ Question 91
 below 2 code will show different answers
 
 ```js
@@ -2247,7 +2247,7 @@ undefined\
 undefined
 </details>
 
-### ⭐️ Question 91
+### ⭐️ Question 92
 
 ```js
 const arr = [];
@@ -2289,7 +2289,7 @@ console.log(arr[4]());
 </details>
 
 
-### Question 92
+### Question 93
 ```js
  const user = {
      userName: "Jayesh",
@@ -2442,7 +2442,7 @@ show();
 ```
 </details>
 
-### ⭐️ Question 98
+### ⭐️ Question 97
 
 ```js
 console.log(1);
@@ -2479,7 +2479,7 @@ Thus, the output order is `1 2 4 3`.
 </details>
 
 
-### ⭐️ Question 99
+### ⭐️ Question 98
 
 
 ```js
@@ -2522,7 +2522,7 @@ const promise = new Promise((resolve) => {
 
 <br>
 
-### ⭐️ Question 100
+### ⭐️ Question 99
 
 ```js
 console.log(1);
@@ -2623,7 +2623,7 @@ let p = new Promise((resolve, reject) => {
 ```
 </details>
 
-### ⭐️ Question 102
+### ⭐️ Question 101
 
 ```js
 console.log("start");
@@ -2656,7 +2656,7 @@ console.log("end");
 ```
 </details>
 
-### ⭐️ Question 103
+### ⭐️ Question 102
 
 ```js
 const inc = async (x) => {
@@ -2692,7 +2692,7 @@ inc(1).then((x) => {
 ```
 </details>
 
-### ⭐️ Question 104
+### ⭐️ Question 103
 
 ```js
 
@@ -2738,7 +2738,7 @@ fetchData()
 </details>
 
 
-### ⭐️ Question 105
+### ⭐️ Question 104
 
 ```js
 
@@ -2783,7 +2783,7 @@ doTasks();
   Hence, Output would be 6 where a = 1, b = 2, c = 3 and Total time = 3 Sec.
 </details>
 
-### Question 106
+### Question 105
 
 ```js
  let a = true;
@@ -2813,7 +2813,7 @@ doTasks();
   setTimeout function ). Hence, It will console "JC" Infinite times.
 </details>
 
-### ⭐️ Question 107
+### ⭐️ Question 106
 
 ```js
 
@@ -2850,7 +2850,7 @@ After one second callback function attached to first setTimeout pushed into call
 </details>
 
 
-### Question 108
+### Question 107
 
 ```js
 
@@ -2894,7 +2894,7 @@ Promise.resolve().then(() => {
 </details>
 
 
-### Question 109
+### Question 108
 
 ```js
 function getName1() {
@@ -2929,7 +2929,7 @@ getName2("JC");
   ```
 </details>
 
-### Question 110
+### Question 109
 
 ```js
 const arr = [1, 2, 3];
@@ -2959,7 +2959,7 @@ console.log(arr);
   For second call of removeLast(arr), arr is passed directly with same memory reference so mutating array will change original "arr" as well, so arr will be modified to [1, 2].
 </details>
 
-### Question 111
+### Question 110
 
 
 ```js
@@ -2993,7 +2993,7 @@ console.log("end");
   Hence, The Final Output will be start end first.
 </details>
 
-### Question 112
+### Question 111
 
 ```js
 function* generateNumber(i) {
@@ -3026,7 +3026,7 @@ Answer is D) 10 20 40 undefined, Generator is a function that can be paused and 
   **Note:-** A return statement in a generator, when executed, will make the generator finish ( i.e. the done property of the object returned by it will be set to true ).
 </details>
 
-### Question 113
+### Question 112
 
 ```js
  obj1 = {
@@ -3061,7 +3061,7 @@ Answer is D) 10 20 40 undefined, Generator is a function that can be paused and 
   In the case of "let" variables, the obj1 variable will be in temporal dead zone (time frame between hoisted to initialization). 
 </details>
 
-### Question 114
+### Question 113
 
 ```js
 function Person(name) {
@@ -3095,7 +3095,7 @@ console.log(keys);
   whereas for...in loop enumerates properties in the prototype chain as well. 
 </details>
 
-### Question 115
+### Question 114
 
 ```js
 const person = {
@@ -3124,7 +3124,7 @@ person.getInfo();
  
 </details>
 
-### Question 117
+### Question 115
 
 ```js
 function getName1() {
@@ -3160,7 +3160,7 @@ console.log(getName2.prototype);
 
 </details>
 
-### ⭐️ Question 118
+### ⭐️ Question 116
 
 ```js
 function getName() {
@@ -3188,7 +3188,7 @@ console.log(name);
 </details>
 
 
-### Question 119
+### Question 117
 
 ```js
 const person = [{ name: "Jayesh" }, 24];
@@ -3214,7 +3214,7 @@ console.log(person[1]);
 </details>
 
 
-### Question 120
+### Question 118
 
 ```js
 const arr1 = new Array(3);
@@ -3241,7 +3241,7 @@ console.log(arr2);
 
 </details>
 
-### Question 121
+### Question 119
 
 ```js
 const num1 = 034;
@@ -3266,7 +3266,7 @@ console.log(num2);
 </details>
 
 
-### Question 122
+### Question 120
 ```js
 const arr = ["JC", { name: "VK"}, "JC", { name: "VK" }];
 
@@ -3296,7 +3296,7 @@ Answer is B) ["JC", { name: "VK" }, { name: "VK" }] because the above code is to
 </details>
 
 
-### Question 123
+### Question 121
 
 ```js
 
@@ -3325,7 +3325,7 @@ console.log(map.size);
 
 
 
-### Question 124
+### Question 122
 
 ```js
 
@@ -3360,7 +3360,7 @@ console.log(map.size);
   
 </details>
 
-### Question 125
+### Question 123
 
 ```js
  var result;
@@ -3383,7 +3383,7 @@ console.log(map.size);
   
 </details>
 
-### Question 126
+### Question 124
 
 ```js
 let arr = ["Java Script", "with", "JC"];
@@ -3407,7 +3407,7 @@ console.log(res);
 </details>
 
 
-### ⭐️ Question 127
+### ⭐️ Question 125
 
 ```js
 const arr = [1, 2, 3, 4];
@@ -3430,7 +3430,7 @@ console.log(arr);
 </details>
 
 
-### Question 128
+### Question 126
 
 ```js
 const arr = [1, 2, 3];
@@ -3452,7 +3452,7 @@ let sum = arr.reduceRight((acc, curr) => {
   as second argument is not passed to reduceRight() method, currentValue will start from last second element of an array. 
 </details>
 
-### Question 129
+### Question 127
 
 ```js
 const person = {};
@@ -3489,7 +3489,7 @@ console.log(person.age);
 
 
 
-### Question 131
+### Question 128
 
 ```js
 Promise.resolve(1)
@@ -3505,7 +3505,7 @@ Promise.resolve(1)
   <p>Answer is 6</p>
 </details>
 
-### Question 132
+### Question 129
 
 ```js
 Promise.resolve(1)
@@ -3547,7 +3547,7 @@ undefined\
 undefined
 </details>
 
-### Question 134
+### Question 130
 
 ```js
 const p1 = Promise.resolve(1)
@@ -3587,7 +3587,7 @@ Therefore, all comparisons will log `false`.
 
 
 
-### Question 135
+### Question 131
 
 ```js
 console.log(Math.min())
@@ -3609,7 +3609,7 @@ NaN
 </details>
 
 
-### ⭐️ Question 136
+### ⭐️ Question 132
 
 ```js
 var a = 1
@@ -3666,7 +3666,7 @@ console.log(typeof a); // typeof 1 → "number"
 </details>
 
 
-### ⭐️ Question 137
+### ⭐️ Question 133
 
 ```jsx
 function bar(){
@@ -3703,7 +3703,7 @@ function bar() {
 </details>
 
 
-### ⭐️ Question 138
+### ⭐️ Question 134
 
 ```js
 var y =1;
@@ -3719,7 +3719,7 @@ console.log(y)
 </details>
 
 
-### ⭐️ Question 137
+### ⭐️ Question 135
 
 ```js
 Promise.resolve(1)
@@ -3750,7 +3750,7 @@ undefined\
 error2
 </details>
 
-### ⭐️ Question 139
+### ⭐️ Question 136
 
 ```js
 function a() {
@@ -3776,7 +3776,7 @@ a().a()
 </details>
 
 
-### ⭐️ Question 140
+### ⭐️ Question 137
 
 ```js
 // This is a JavaScript Quiz from BFE.dev
@@ -3853,7 +3853,7 @@ So, in summary:
 I hope this clears up any confusion! Let me know if you need further clarification.
 </details>
 
-### ⭐️ Question 141
+### ⭐️ Question 138
 
 ```js
 const arr = [1,,,2]
@@ -3895,7 +3895,7 @@ spread case\
 </details>
 
 
-### ⭐️ ⭐️ Question 142
+### ⭐️ ⭐️ Question 139
 
 ```js
 const obj1 = {
@@ -3937,7 +3937,7 @@ So, the output of the code will be:
 
 
 
-### ⭐️ Question 143
+### ⭐️ Question 140
 
 ```js
 const obj3 = {
@@ -3995,7 +3995,7 @@ So, the outputs will be:
 ```
 </details>
 
-### ⭐️ Question 145
+### ⭐️ Question 141
 
 ```js
 const a = {}
@@ -4028,7 +4028,7 @@ console.log(b.foo2)
 </details>
 
 
-### Question 146
+### Question 142
 
 ```js
 let val = 0
@@ -4074,7 +4074,7 @@ console.log(b.foo)
 </details>
 
 
-### Question 147
+### Question 143
 
 ```js
 const num = +((~~!+[])+(~~!+[])+[]+(~~!+[]))
@@ -4111,7 +4111,7 @@ console.log(num) // 21
 ```
 </details>
 
-### Question 148
+### Question 144
 
 ```js
 const obj = {}
@@ -4132,7 +4132,7 @@ b\
 b
 </details>
 
-### ⭐️ Question 149
+### ⭐️ Question 145
 
 ```js
 function* gen() {
@@ -4182,7 +4182,7 @@ The value `6` is not included in the array because `return` values from generato
 
 
 
-### ⭐️ Question 151
+### ⭐️ Question 146
 
 ```js
 var a = 1;
@@ -4212,7 +4212,7 @@ NaN\
 
 
 
-### ⭐️ Question 152
+### ⭐️ Question 147
 
 ```js
 let num
@@ -4237,7 +4237,7 @@ for (let i = 0; i < 5; i++) {
 </details>
 
 
-### Question 153
+### Question 148
 
 ```js
 class A {
@@ -4268,7 +4268,7 @@ bigfrontend
 </details>
 
 
-### Question 154
+### Question 149
 
 ```jsx
 import React, { useState, useEffect} from 'react'
@@ -4324,7 +4324,7 @@ root.render(<App/>)
  */
 
 ```
-### Question 155
+### Question 150
 
 ```jsx
 import React, { useState, useEffect, memo } from 'react'
@@ -4374,7 +4374,7 @@ A
 D*/
 ```
 
-### ⭐️ Question 156
+### ⭐️ Question 151
 
 ```js
 import React, { useState, useEffect } from 'react'
@@ -4425,7 +4425,7 @@ B
 C
 D*/
 ```
-### ⭐️ Question 157
+### ⭐️ Question 152
 
 ```js
 import React, { useState, useEffect } from 'react'
@@ -4478,7 +4478,7 @@ export function App() {
 }
 ```
 
-### Question 158 
+### Question 153 
 
 ```jsx
 function App() {
