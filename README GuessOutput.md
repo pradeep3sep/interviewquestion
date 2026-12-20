@@ -278,7 +278,7 @@ console.log(person);
   <p>{name: 'pradeep', age: 45}</p>
 </details>
 
-### Question 18
+### ⭐️ Question 18
 ```js
 var count = 1;
 var func1 = function (){
@@ -293,48 +293,6 @@ func2()
 <details>
   <summary>Answer</summary>
   <p>1</p>
-
-
- In JavaScript, variable scoping and closures can sometimes be tricky to understand. The reason the output is `1` instead of `2` involves understanding how JavaScript's lexical scoping and execution context work.
-
-Here's a step-by-step explanation:
-
-1. **Global Execution Context**: 
-   - When the script starts, the global execution context is created. In this context, the `count` variable is defined and initialized to `1`.
-   - The `func1` and `func2` functions are also defined in this global context.
-
-2. **Execution of `func2`**:
-   - When `func2` is called, a new execution context is created for `func2`.
-   - Within this new execution context, a local variable `count` is declared and initialized to `2`.
-
-3. **Calling `func1` from `func2`**:
-   - When `func1` is called from within `func2`, a new execution context is created for `func1`.
-   - `func1` does not have a local `count` variable, so it looks for `count` in its outer (lexical) environment, which is the global context where `func1` was originally defined.
-
-4. **Lexical Environment**:
-   - In JavaScript, functions carry along with them the scope in which they were defined, not the scope from which they were called.
-   - Since `func1` was defined in the global scope, it will look for the `count` variable in the global context, not in the local scope of `func2`.
-
-Therefore, when `func1` executes `console.log(count)`, it finds the `count` variable in the global scope, which has the value `1`, not the local `count` variable inside `func2`.
-
-Here is the relevant part of the code with comments:
-
-```javascript
-var count = 1; // Global variable
-
-var func1 = function () {
-    console.log(count); // Looks for 'count' in its lexical scope, i.e., the global scope
-};
-
-var func2 = function () {
-    var count = 2; // Local variable in func2's scope
-    func1(); // Calls func1, which uses the global scope
-};
-
-func2(); // Executes func2
-```
-
-So, the output is `1` because `func1` uses the `count` from its lexical environment (global scope) where `count` is `1`.
 </details>
 
 ### ⭐️ Question 19
@@ -1431,9 +1389,9 @@ secondFunction();
 <details>
   <summary>Answer</summary>
 
-first
-I have resolved! from first
-I have resolved! from second
+first\
+I have resolved! from first\
+I have resolved! from second\
 second
 
 </details>
@@ -1467,12 +1425,12 @@ funcTwo();
   <summary>Answer</summary>
   <p>Answer: C</p>
 
-  Last line 1!
-  res=>> Promise
-  Promise 2!
-  Last line 2!
-  Promise 1!
-  Timeout 1!
+  Last line 1!\
+  res=>> Promise\
+  Promise 2!\
+  Last line 2!\
+  Promise 1!\
+  Timeout 1!\
   Timeout 2!
 
 </details>
@@ -1510,16 +1468,63 @@ setTimeout(() => {
   <summary>Answer</summary>
   <p>Answer is </p>
 
-1
-2
-3
-4
-7
-5
-6
-9
+1\
+2\
+3\
+4\
+7\
+5\
+6\
+9\
 8
 </details>
+
+### ⭐️ Question 150
+
+```js
+async function async1(){
+  console.log(1)
+  await async2()
+  console.log(2)
+}
+
+async function async2(){
+  console.log(3)
+}
+
+console.log(4)
+
+setTimeout(function(){
+  console.log(5)
+}, 0)
+
+async1()
+
+new Promise(function(resolve){
+  console.log(6)
+  resolve()
+}).then(function(){
+  console.log(7)
+})
+
+console.log(8)
+
+```
+
+<details>
+  <summary>Answer</summary>
+  <p>Answer is </p>
+
+4\
+1\
+3\
+6\
+8\
+2\
+7\
+5
+</details>
+
 
 
 ### Question 65
@@ -2240,28 +2245,6 @@ Jayesh
 For the second one\
 undefined\
 undefined
-
-
-**Explanation of second is below**
-
-1. **Variable Declaration and Hoisting:**
-   - `var player = "Virat";` declares a global variable `player` with the value `"Virat"`.
-   - Inside the `displayPlayer` function, there is another declaration of `player` with `var`.
-
-2. **Function Execution:**
-   - When the `displayPlayer` function is called, JavaScript performs the following steps:
-     - **Hoisting:** JavaScript hoists the `var player` declaration to the top of the function scope. However, the initialization (the assignment `player = "VK"`) remains in place. So, the variable `player` inside the function is declared but not yet assigned a value at the start.
-     - The function's execution proceeds with the `if` block where `player` is checked.
-
-3. **Inside the `if` Block:**
-   - The `if (player === "Virat")` condition checks the value of `player` inside the function scope. At this point, due to hoisting, the `player` variable is declared but not yet initialized, so it is `undefined`.
-   - Since `undefined` is not equal to `"Virat"`, the `if` block is not executed.
-   - Therefore, the line `var player = "VK";` inside the `if` block does not run, and `console.log(player);` inside the `if` block is not executed.
-
-4. **Logging Outside the `if` Block:**
-   - After the `if` block, `console.log(player);` is executed.
-   - Since the assignment `player = "VK"` was never reached due to the `if` condition failing, `player` remains `undefined` inside the function.
-
 </details>
 
 ### ⭐️ Question 91
@@ -4198,52 +4181,6 @@ The value `6` is not included in the array because `return` values from generato
 </details>
 
 
-### Question 150
-
-```js
-async function async1(){
-  console.log(1)
-  await async2()
-  console.log(2)
-}
-
-async function async2(){
-  console.log(3)
-}
-
-console.log(4)
-
-setTimeout(function(){
-  console.log(5)
-}, 0)
-
-async1()
-
-new Promise(function(resolve){
-  console.log(6)
-  resolve()
-}).then(function(){
-  console.log(7)
-})
-
-console.log(8)
-
-```
-
-<details>
-  <summary>Answer</summary>
-  <p>Answer is </p>
-
-4\
-1\
-3\
-6\
-8\
-2\
-7\
-5
-</details>
-
 
 ### ⭐️ Question 151
 
@@ -4268,9 +4205,9 @@ var name = 1;
   <p>Answer is </p>
 
 NaN\
-2undefined\
+2undefined in online but 21 in browser\
 NaN\
-2undefined
+2undefined in online but 21 in browser
 </details>
 
 
@@ -4556,95 +4493,4 @@ function App() {
     </div>
   )
 }
-```
-
-### Question 159
-
-```jsx
-import React, { useState, memo, createContext, useEffect, useContext} from 'react'
-import ReactDOM from 'react-dom'
-
-const MyContext = createContext(0);
-
-function B() {
-  const count = useContext(MyContext)
-  console.log('B')
-  return null
-}
-
-const A = memo(() => {
-  console.log('A')
-  return <B/>
-})
-
-function C() {
-  console.log('C')
-  return null
-}
-function App() {
-  const [state, setState] = useState(0)
-  useEffect(() => {
-    setState(state => state + 1)
-  }, [])
-  console.log('App')
-  return <MyContext.Provider value={state}>
-    <A/>
-    <C/>
-  </MyContext.Provider>
-}
-
-/* App
-A
-B
-C
-App
-B
-C */
-
-// React Rendering Process
-
- // - Trigger Re-render: When the state of a component changes, React schedules a re-render of that component and all of its children.
-Render in JSX Order: React renders the children in the order they appear in the JSX tree.
-
- // - Context Consumers: When a context value changes, all consumers of that context will re-render, but they will still follow the rendering order defined by the parent component.
-```
-
-### Question 162
-
-```jsx
-```
-
-### Question 163 
-
-```jsx
-```
-
-### Question 164 
-
-```jsx
-```
-
-### Question 165 
-
-```jsx
-```
-
-### Question 166 
-
-```jsx
-```
-
-### Question 167 
-
-```jsx
-```
-
-### Question 168 
-
-```jsx
-```
-
-### Question 169
-
-```jsx
 ```

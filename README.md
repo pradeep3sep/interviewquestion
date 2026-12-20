@@ -93,7 +93,7 @@ Based on the technologies we've discussed and the code you've shared:
 - JS
 - TS
 - System design
-- Polyfill - pratice map,filter,reduce
+- Polyfill - pratice map,filter,reduce, flat
 
 <br>
 

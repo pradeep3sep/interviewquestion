@@ -1,3 +1,14 @@
+> ### Special case of variable
+
+```js
+var name = "test"
+z = "bbbbb"
+```
+
+Both of the above creates the variable on the global window in non strict mode.
+
+<br>
+
 > ### .then() vs await while promise
 
 <br>
@@ -62,7 +73,7 @@ Inside function
 
 Yahan kya hua?
 
-### yha dhyan de ki jaise hi await milta h to ush function ko pause krta h and function k bahr jo sync js hota h usko execute karta phir Microtask Queue ko execute karta h, macrotask queue ko nhi execute karta h, uske bad jo function pause hua hota h usko chaltu kr deta h
+### yha dhyan de ki jaise hi await milta h to await k bagal me koi function h usko execute krta h then ush main function ko pause krta h and function k bahr jo sync js hota h usko execute karta phir Microtask Queue ko execute karta h, macrotask queue ko nhi execute karta h, uske bad jo function pause hua hota h usko chaltu kr deta h
 
 
 **Important:** `await` poore JavaScript ko pause nahi karta, sirf current async function ko pause karta hai.
@@ -1776,6 +1787,37 @@ console.log(Object.isExtensible(newObject)); //true
  
 
 ### Array k sare method
+
+<br>
+
+> ### Array.prototype.flat()
+
+Default flat is 1, we do not pass in it. We can pass upto Infinity
+
+```js
+const arr1 = [0, 1, 2, [3, 4]];
+
+console.log(arr1.flat());
+// expected output: Array [0, 1, 2, 3, 4]
+
+const arr2 = [0, 1, [2, [3, [4, 5]]]];
+
+console.log(arr2.flat());
+// expected output: Array [0, 1, 2, Array [3, Array [4, 5]]]
+
+console.log(arr2.flat(2));
+// expected output: Array [0, 1, 2, 3, Array [4, 5]]
+
+console.log(arr2.flat(Infinity));
+// expected output: Array [0, 1, 2, 3, 4, 5]
+```
+
+#### Using flat() on sparse arrays
+
+```js
+const arr5 = [1, 2, , 4, 5];
+console.log(arr5.flat()); // [1, 2, 4, 5]
+```
 
 <br>
 
