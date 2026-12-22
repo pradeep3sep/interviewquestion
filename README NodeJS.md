@@ -1186,8 +1186,8 @@ Response sent back to frontend
 │                         NODE.JS                              │
 │                                                              │
 │  ┌────────────────────────────────────────────────────────┐  │
-│  │               JavaScript Application                    │  │
-│  │                  (Express / Node.js)                    │  │
+│  │               JavaScript Application                   │  │
+│  │                  (Express / Node.js)                   │  │
 │  └───────────────────────────┬────────────────────────────┘  │
 │                              │                               │
 │  ┌───────────────────────────▼────────────────────────────┐  │
@@ -1197,9 +1197,9 @@ Response sent back to frontend
 │  │  │      Main V8         │  │     Worker Threads     │  │  │
 │  │  │                      │  │                        │  │  │
 │  │  │  Main Thread         │  │  Worker Thread 1       │  │  │
-│  │  │  Call Stack           │  │  Worker Thread 2       │  │  │
-│  │  │  Event Loop           │  │  Own V8 Isolates       │  │  │
-│  │  │  Executes JS          │  │  Executes JS           │  │  │
+│  │  │  Call Stack          │  │  Worker Thread 2       │  │  │
+│  │  │  Event Loop          │  │  Own V8 Isolates       │  │  │
+│  │  │  Executes JS         │  │  Executes JS           │  │  │
 │  │  └──────────┬───────────┘  └────────────────────────┘  │  │
 │  │             │                                          │  │
 │  │  ┌──────────▼───────────────────────────────────────┐  │  │
@@ -1207,15 +1207,15 @@ Response sent back to frontend
 │  │  └──────────────────────────┬───────────────────────┘  │  │
 │  │                             │                          │  │
 │  │  ┌──────────────────────────▼───────────────────────┐  │  │
-│  │  │                    LIBUV                        │  │  │
+│  │  │                     LIBUV                        │  │  │
 │  │  │                                                  │  │  │
-│  │  │  ┌──────────────────┐  ┌──────────────────────┐  │  │
-│  │  │  │   Event Loop     │  │   Thread Pool        │  │  │
-│  │  │  │                  │  │                      │  │  │
-│  │  │  │  Timers          │  │  File System I/O     │  │  │
-│  │  │  │  Poll            │  │  Crypto Operations   │  │  │
-│  │  │  │  Check           │  │  DNS Lookup          │  │  │
-│  │  │  └──────────────────┘  └──────────────────────┘  │  │
+│  │  │  ┌──────────────────┐  ┌──────────────────────┐  │  │  │
+│  │  │  │   Event Loop     │  │   Thread Pool        │  │  │  │
+│  │  │  │                  │  │                      │  │  │  │
+│  │  │  │  Timers          │  │  File System I/O     │  │  │  │
+│  │  │  │  Poll            │  │  Crypto Operations   │  │  │  │
+│  │  │  │  Check           │  │  DNS Lookup          │  │  │  │
+│  │  │  └──────────────────┘  └──────────────────────┘  │  │  │
 │  │  └──────────────────────────────────────────────────┘  │  │
 │  └────────────────────────────────────────────────────────┘  │
 │                                                              │
@@ -1327,7 +1327,7 @@ console.log(os.constants.errno); // Error constants
 <br>
 
 
-> ### What is the purpose of the fs module?
+> ### What is the purpose of the fs module? or How do you read and write files in Node.js
 
 <details>
 
@@ -1540,34 +1540,77 @@ The asynchronous APIs let the parent continue working. Their synchronous counter
 
 <br>
 
-> ### How do you read and write files in Node.js?
+> ### Describe the event-driven programming in Node js or How node js is event driven
+
+**Event-driven programming** is a programming approach where the execution of code depends on events and their corresponding handlers (callbacks).
+
+In Node.js, `instead of continuously waiting for an operation to complete`, we `register` event listeners or `callbacks`. When an `event occurs`, Node.js `executes` the `associated handler`.
+
+<br>
+
+#### 1. How does it work?
+
+1. An event occurs, such as an HTTP request, file completion or user action.
+2. Node.js detects the event.
+3. A callback or event handler is registered to handle it.
+4. When the event is ready, its handler is scheduled for execution.
+5. The Event Loop executes the callback when the JavaScript thread is available.
+
+<br>
+
+#### 2. Example using EventEmitter - Keep in mind EventEmitter is for custom event
+
+Node.js provides a built-in module called `events`.
 
 ```js
-import { readFile, writeFile, appendFile } from 'node:fs/promises';
+const EventEmitter = require("events");
 
-try {
-  // Write a file (creates it or overwrites existing contents).
-  await writeFile('example.txt', 'Hello, Node.js!\n', 'utf8');
+const emitter = new EventEmitter();
 
-  // Read the file as text.
-  const contents = await readFile('example.txt', 'utf8');
-  console.log(contents);
+// Register event listener
+emitter.on("userCreated", (user) => {
+  console.log("User created:", user.name);
+});
 
-  // Add text without overwriting.
-  await appendFile('example.txt', 'Another line.\n', 'utf8');
-} catch (error) {
-  console.error('File operation failed:', error.message);
-}
+// Trigger event
+emitter.emit("userCreated", {
+  name: "Amit"
+});
 ```
+
+<br>
+
+**Below is real example**, when it is executing the file code, fs is event and callback function is registered, when fs is completed then callback is called
+
+```js
+const fs = require('fs');
+
+console.log('1. Start');
+
+fs.readFile('test.txt', 'utf8', (err, data) => {
+    if (err) throw err;
+
+    console.log('3. File reading completed');
+});
+
+console.log('2. End');
+```
+
+<br>
+
+- Node.js follows an event-driven architecture where execution is driven by events such as incoming HTTP requests, file operations, timers, and database responses.
+- When Node.js encounters an asynchronous operation, it delegates the operation to the underlying system or libuv instead of blocking the main JavaScript thread.
+- Once the operation completes, its callback or continuation is scheduled for execution. The event loop coordinates the execution of these callbacks when the call stack is available. 
+- This allows Node.js to handle multiple concurrent requests efficiently without creating a separate JavaScript thread for every request."
 
 <br>
 
 > ### How do you use the EventEmitter in Node.js?
 
-Node.js’s built-in `EventEmitter` lets you register listeners for named events and trigger them with data.
+EventEmitter is a `built-in Node.js class` that allows us to `create, emit, and listen to custom events`.
 
 ```js
-import { EventEmitter } from 'node:events';
+const EventEmitter = require('events');
 
 const emitter = new EventEmitter();
 
@@ -1600,15 +1643,7 @@ Key points:
 - **`.once(event, listener)`** automatically removes the listener after its first call.
 - **`.off(event, listener)`** removes a listener using the same function reference.
 
-Handle the special `'error'` event: emitting it without a registered listener throws an error.
-
-```js
-emitter.on('error', (error) => {
-  console.error('Something failed:', error.message);
-});
-
-emitter.emit('error', new Error('Connection lost'));
-```
+<br>
 
 For CommonJS, use:
 
@@ -2731,74 +2766,6 @@ This is particularly important for interviews.
 - Worker Threads help execute CPU-intensive JavaScript in parallel.
 - Cluster helps scale a Node.js server across multiple processes.
 - Child Process helps execute external commands or separate Node.js processes.
-
-<br>
-
-> ### Describe the event-driven programming in Node js or How node js is event driven
-
-**Event-driven programming** is a programming approach where the execution of code depends on events and their corresponding handlers (callbacks).
-
-In Node.js, instead of continuously waiting for an operation to complete, we register event listeners or callbacks. When an event occurs, Node.js executes the associated handler.
-
-eg whenever something happens, such as an HTTP request arriving, a file being read, a database operation completing, or a timer expiring, Node.js can trigger a corresponding callback or event handler.
-
-#### **1. How does it work?**
-
-1. An event occurs, such as an HTTP request, file completion or user action.
-2. Node.js detects the event.
-3. A callback or event handler is registered to handle it.
-4. When the event is ready, its handler is scheduled for execution.
-5. The Event Loop executes the callback when the JavaScript thread is available.
-
-#### **2. Example using EventEmitter**
-
-Node.js provides a built-in module called `events`.
-
-```js
-const EventEmitter = require("events");
-
-const emitter = new EventEmitter();
-
-// Register event listener
-emitter.on("userCreated", (user) => {
-  console.log("User created:", user.name);
-});
-
-// Trigger event
-emitter.emit("userCreated", {
-  name: "Amit"
-});
-```
-
-**Output:**
-
-```
-User created: Amit
-```
-
-Here:
-
-- `on()` registers an event listener.
-- `emit()` triggers an event.
-- The callback executes when the event is emitted.
-
-Below is real example, when it is executing the file code, fs is event and callback function is registered, when fs is completed then callback is called
-
-```js
-const fs = require('fs');
-
-console.log('1. Start');
-
-fs.readFile('test.txt', 'utf8', (err, data) => {
-    if (err) throw err;
-
-    console.log('3. File reading completed');
-});
-
-console.log('2. End');
-```
-
-"Node.js follows an event-driven architecture where execution is driven by events such as incoming HTTP requests, file operations, timers, and database responses. When Node.js encounters an asynchronous operation, it delegates the operation to the underlying system or libuv instead of blocking the main JavaScript thread. Once the operation completes, its callback or continuation is scheduled for execution. The event loop coordinates the execution of these callbacks when the call stack is available. This allows Node.js to handle multiple concurrent requests efficiently without creating a separate JavaScript thread for every request."
 
 <br>
 
@@ -5197,6 +5164,7 @@ Authorization: Bearer JWT_TOKEN
 **5. Authentication middleware**
 Verifies JWT signature, expiration and extracts user information.
 
+<br>
 
 1. Login API – Validate username and password
 

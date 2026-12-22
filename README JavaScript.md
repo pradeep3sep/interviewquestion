@@ -127,7 +127,7 @@ In simple words:
 
 JavaScript can start a time-consuming task, continue executing other code, and come back to the result when that task is completed.
 
-**Fire and forget thing**
+**Fire and move on thing**
 
 The `Event Loop` is `responsible` for `coordinating asynchronous operations` and `executing their callbacks` on the main JavaScript thread.
 
@@ -194,11 +194,7 @@ Filter
 
 #### Synchronous (Sync) functions in JavaScript
 
-**Definition:**
 Synchronous code runs **line by line**. Each operation **blocks** the next one until it finishes.
-
-**Key points:**
-
 * Execution is **sequential**
 * One task at a time
 * Slow operations block the main thread
@@ -207,11 +203,7 @@ Synchronous code runs **line by line**. Each operation **blocks** the next one u
 
 #### Asynchronous (Async) functions in JavaScript
 
-**Definition:**
 Asynchronous code allows JavaScript to **start a task and move on**, without waiting for it to finish.
-
-**Key points:**
-
 * **Non-blocking**
 * Long tasks run in the background
 * Result is handled later
@@ -255,19 +247,7 @@ async function fetchData() {
 
 <br>
 
-### Sync vs Async (Quick Comparison)
-
-| Feature     | Synchronous    | Asynchronous       |
-| ----------- | -------------- | ------------------ |
-| Blocking    | Yes            | No                 |
-| Execution   | One by one     | Parallel-like      |
-| Performance | Slower for I/O | Faster & efficient |
-| UI Freeze   | Yes            | No                 |
-| Usage       | Calculations   | API calls, timers  |
-
-<br>
-
-#### 1️⃣ Calling async code **from sync code**
+#### Calling async code from sync code
 
 You **cannot pause sync code** directly.
 Instead, you **start async work** and handle the result later.
@@ -2533,6 +2513,8 @@ clean code by avoiding nested function calls.
 
 👉 Compose flows from right-to-left, calling each function with the return result of the last one.
 
+<details>
+
 ```js
 // 💡Let's take an Example -
 
@@ -2617,6 +2599,7 @@ const composedPlayerName = compose(
 
 console.log(composedPlayerName); // VIRAT
 ```
+</details>
 
 <br>
  

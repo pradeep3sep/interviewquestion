@@ -138,8 +138,10 @@ Based on the technologies we've discussed and the code you've shared:
 - Node js architecure diagram
 - Main Features of Node.js- 5
 - Core Modules - 7 and its few function
-- EventEmitter in Node.js
+- Event driven archicture of node js, real example not the event emitter
+- Event emitter in node js, 4 methods of it.
 - Node.js Cluster or Worker Processes
+- CommonJS Modules (CJS) vs ES Modules (ESM) - 1
 - Event loop, its diagram
     - Timer - Callback of setTimeout, setInterval added to callback queue
     - Poll - I/O callbacks
@@ -153,7 +155,7 @@ Based on the technologies we've discussed and the code you've shared:
 - what is Worker Thread or child thread
 - Event driven programming in node js, eg fs
 - How can you monitor the performance of a Node.js app
-- Prevent memory leaks in node - 4
+- Prevent memory leaks in node - 5
 - security best practices for Node.js - OWSAP - basically FE + authenticate,autho + db hash + rate limiting
 - what is node js streams, and backpressure
 - handle errors in Node.js - 4
@@ -175,6 +177,8 @@ Based on the technologies we've discussed and the code you've shared:
 - Top 5 REST Guideline
 - Concept of Idempotence in RESTful APIs
 - Folder Structure of a REST API Project in Node.js
+- Code wise How you authenticate the request
+- bcrypt salt round, internal also
 - Mongoose -ODM
 - Database Sharding
 - CAP theorem
@@ -569,6 +573,7 @@ watchQuery
 - Var and function declaration are hoisted while let, const and classes in TDZ
 - Debounce code and throttle code
 - Deep copy trick
+- different error names - 4
 - Call, Apply, and Bind
 - This in various condition
     - Arrow Function IIFE
@@ -602,7 +607,7 @@ watchQuery
 ———S.Design——
 - Defer means end
 - Suppose there is scenario where user is using it, as the time passes it is getting slower, what could be the reason and how you will resolve it - 3
-- When will you choose the SSR over the CSR - 6
+- When will you choose the SSR over the CSR - 6 - not the common answer
 - When you will choose the csr over ssr - 4
 - CSR vs SSR - 7
 - Design of light/dark mode and theme
