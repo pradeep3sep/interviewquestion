@@ -294,41 +294,6 @@ This is especially important for high-traffic endpoints.
 
 <br>
 
-### What metrics would I monitor?
-
-I would monitor cache effectiveness instead of assuming caching improves performance.
-
-Illustrative cache performance dashboard
-
-Cache hit ratio
-
-#### 90%
-
-Illustrative target
-
-Cache miss ratio
-
-#### 10%
-
-Illustrative
-
-Cache hits
-
-900
-
-Cache misses
-
-100
-
-Example based on 1,000 requests. Actual targets depend on workload and cache policy.
-
-I would also monitor P95/P99 response latency, database query volume, Redis memory utilization, eviction rates, cache refresh failures, and stale data incidents.
-
-A high cache-hit ratio isn't necessarily good if users are receiving incorrect or outdated data.
-
-<br>
-<br>
-
 > ### Data Persistence in Redis
 
 **Data persistence in Redis** means saving data from Redis's in-memory storage to disk so that the data is not lost when Redis restarts or crashes.

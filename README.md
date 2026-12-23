@@ -205,10 +205,9 @@ Based on the technologies we've discussed and the code you've shared:
     - in which table we add the it
     - syntex (2 thing)
 - JOIN - Diff btw INNER JOIN, LEFT JOIN, RIGHT JOIN, Self Join and syntex
-- Indexing- which keys indexing automatically created - 3
 - Over clause
 - create table and add data in it
-- 10 MySQL query
+- Top 10 MySQL query interview questions
 
 ```sql
 SELECT users.name, addresses.city
@@ -286,10 +285,12 @@ ON users.id = addresses.user_id;
     - Pagination - 2 type
     - indexing, avpoid select *
     - Optimize join
-    - batch processing
+    - HTTP Streaming
 - 10,000 concurrent database connections - 5
-- Suppose only 1 ticket left and it is visible to 100 person and 100 person request it at same time
-- Why you have considered the microservice instead of monolithic
+- Stages of CI/CD pipeline
+- How would you handle 10,000 concurrent database connections
+- Why you have considered the microservice instead of monolithic - 3
+- Suppose only 1 ticket left and it is visible to 100 person and 100 person request it at same time - 2
 
 <br>
 

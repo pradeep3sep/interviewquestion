@@ -2763,53 +2763,32 @@ Fetch only the required columns to reduce disk I/O, network transfer, and memory
 
 <br>
 
-#### 4. If we need to process all 20 lakh records
-
-For example, suppose we need to generate an Excel report or perform some bulk processing.
-
-I would use **batch processing** instead of fetching all records at once.
-
-Node.js example:
+#### 4.Instead of converting all 1 million records into one large JSON response and sending it at once, we stream the data in chunks.
 
 ```js
-async function processUsers() {
-    let lastId = 0;
-    const batchSize = 1000;
+app.get("/users", async (req, res) => {
+  res.setHeader(
+    "Content-Type",
+    "application/x-ndjson"
+  );
 
-    while (true) {
-        const users = await db.query(
-            `SELECT id, name, email
-             FROM users
-             WHERE id > ?
-             ORDER BY id
-             LIMIT ?`,
-            [lastId, batchSize]
-        );
+  const stream = db.queryStream(
+    "SELECT * FROM users"
+  );
 
-        if (users.length === 0) break;
+  stream.on("data", (user) => {
+    res.write(JSON.stringify(user) + "\n");
+  });
 
-        for (const user of users) {
-            await processUser(user);
-        }
+  stream.on("end", () => {
+    res.end();
+  });
 
-        lastId = users[users.length - 1].id;
-    }
-}
+  stream.on("error", (err) => {
+    res.destroy(err);
+  });
+});
 ```
-
-**Why batch processing?**
-
-- `Doesn't load` 20 lakh records into `Node.js memory`.
-- Prevents excessive memory consumption.
-- Reduces the risk of Node.js heap out-of-memory errors.
-- Allows us to monitor and resume processing.
-
-For production workloads, I would also consider:
-
-- Background jobs using BullMQ and Redis.
-- Retry mechanisms for failed batches.
-- Checkpointing to resume from the last processed ID.
-- Controlled concurrency instead of processing everything simultaneously.
 
 <br>
 
@@ -2827,23 +2806,6 @@ Instead:
 
 This keeps memory consumption under control.
 
-<br>
-
-#### 6. Additional optimizations
-
-| Technique          | Purpose                                                                      |
-| ------------------ | ---------------------------------------------------------------------------- |
-| Indexing           | Faster data retrieval                                                        |
-| Cursor pagination  | Efficient pagination                                                         |
-| Batch processing   | Reduce memory consumption                                                    |
-| Redis caching      | Reduce repeated DB queries                                                   |
-| Read replicas      | Distribute read traffic                                                      |
-| Connection pooling | Reuse database connections                                                   |
-| Query optimization | Reduce execution time                                                        |
-| Background jobs    | Handle heavy processing asynchronously                                       |
-| Table partitioning | Improve management of very large datasets when queries align with partitions |
-
-<br>
 <br>
 
 > ### Can you explain the CI/CD pipeline of your project?
@@ -3361,7 +3323,7 @@ Only one user successfully books the ticket.
 
 <br>
 
-### 3. Solution 2: SELECT FOR UPDATE (Pessimistic Locking)
+### Solution 2: SELECT FOR UPDATE (Pessimistic Locking)
 
 You can also use database transactions with row-level locking.
 
