@@ -2447,7 +2447,7 @@ CREATE TABLE employees (
 
 
 INSERT INTO employees (id, name, salary, department_id, manager_id) VALUES
-(1, 'John', 100000, 1, NULL),
+(1, 'John', 110000, 1, NULL),
 (2, 'Alice', 90000, 1, 1),
 (3, 'Bob', 80000, 1, 1),
 (4, 'Charlie', 80000, 1, 1),
@@ -2458,14 +2458,15 @@ INSERT INTO employees (id, name, salary, department_id, manager_id) VALUES
 (9, 'Henry', 110000, 3, NULL),
 (10, 'Ivy', 95000, 3, 9),
 (11, 'Jack', 85000, 3, 9),
-(12, 'Kate', 70000, 3, 9);
+(12, 'Kate', 70000, 3, 9),
+(13, 'Peter', 120000, 1, 1);
 
 SELECT * FROM employees;
 ```
 
 <br>
 
-### 1. Find the second-highest salary from employees
+### 1. Find the second-highest salary from employees or Nth highest
 
 ```sql
 SELECT MAX(salary) FROM employees WHERE salary < (SELECT MAX(salary) FROM employees)
@@ -2475,23 +2476,13 @@ SELECT MAX(salary) FROM employees WHERE salary < (SELECT MAX(salary) FROM employ
 SELECT DISTINCT salary FROM employees ORDER BY salary DESC LIMIT 1 OFFSET 1;
 ```
 
-<br>
-
-### 2. Find the Nth highest salary from employees
-
-```sql
-SELECT DISTINCT salary FROM employees ORDER BY salary DESC LIMIT 1 OFFSET 2;
-```
-
 ```sql
 SELECT salary
 FROM ( SELECT salary,DENSE_RANK() OVER (ORDER BY salary DESC) AS ranking FROM employees ) AS ranked_employees
 WHERE ranking = 3;
 ```
 
-<br>
-
-### 3. Find the third-highest salary without using LIMIT
+Find the third-highest salary without using LIMIT
 
 ```sql
 SELECT MAX(salary) AS third_highest_salary
@@ -2508,7 +2499,7 @@ WHERE salary < (
 
 <br>
 
-### 4. Find duplicate records in a table from employees
+### 2. Find duplicate records in a table from employees
 
 ```sql
 SELECT salary, COUNT(*) AS total FROM employees GROUP BY salary HAVING COUNT(*) > 1;
@@ -2516,7 +2507,7 @@ SELECT salary, COUNT(*) AS total FROM employees GROUP BY salary HAVING COUNT(*) 
 
 <br>
 
-### 5. Find employees earning more than their manager from employee
+### 3. Find employees earning more than their manager from employee
 
 ```sql
 SELECT
@@ -2534,7 +2525,7 @@ WHERE e.salary > m.salary;
 
 <br>
 
-### 6. Find the highest-paid employee in each department from employees
+### 4. Find the highest-paid employee in each department from employees and 2nd highest
 
 ```sql
 SELECT *
@@ -2545,32 +2536,7 @@ FROM (
 WHERE salary_rank = 1;
 ```
 
-<br>
-
-### 7. Find the second-highest salary in each department
-
-```sql
-SELECT
-    department_id,
-    name,
-    salary
-FROM (
-    SELECT
-        department_id,
-        name,
-        salary,
-        DENSE_RANK() OVER (
-            PARTITION BY department_id
-            ORDER BY salary DESC
-        ) AS ranking
-    FROM employees
-) AS ranked
-WHERE ranking = 2;
-```
-
-<br>
-
-### 8. Find the top 3 highest-paid employees in each department
+Find the top 3 highest-paid employees in each department
 
 ```sql
 SELECT *
@@ -2588,7 +2554,7 @@ WHERE ranking <= 3;
 
 <br>
 
-### 8. Find employees whose salary is greater than the department's average salary
+### 5. Find employees whose salary is greater than the department's average salary
 
 ```sql
 SELECT * FROM employees WHERE salary > (SELECT AVG(salary) FROM employees);
@@ -2596,7 +2562,7 @@ SELECT * FROM employees WHERE salary > (SELECT AVG(salary) FROM employees);
 
 <br>
 
-### 9. Find employees whose salary is greater than the each department's average salary
+### 6. Find employees whose salary is greater than the each department's average salary
 
 ```sql
 SELECT *
@@ -2613,7 +2579,7 @@ WHERE salary > department_avg_salary;
 
 <br>
 
-### 10. Find departments having more than 5 employees
+### 7. Find departments having more than 5 employees
 
 ```sql
 SELECT
@@ -2639,7 +2605,7 @@ HAVING COUNT(e.id) > 5;
 
 <br>
 
-### 11. Find employees who have the same salary
+### 8. Find employees who have the same salary
 
 ```sql
 SELECT *

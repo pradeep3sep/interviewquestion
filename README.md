@@ -197,7 +197,7 @@ Based on the technologies we've discussed and the code you've shared:
 - for adding string
 - INT, VARCHAR(), PRIMARY KEY, AUTO_INCREMENT
 - function - COUNT, SUM, AVG, MIN(), MAX() - Remeber GROUP BY use kra ya nhi ishme to
-- Jab group by kare to same cheez select me bhi chaiye
+- Jab group by kare to same cheez select me bhi chaiye, also select me window function aur jisse group kia h wahi hi rahega, extra like name etc nhi work karega
 - WHERE and HAVING in GROUP BY 
 - Partition By - defination
 - Transactions and AutoCommit
@@ -371,7 +371,7 @@ Nuxt vs Next
 * Pick, Omit - ye object k h
 * Extract, Exclude - ye union k h
 * Partial, Required, NonNullable
-* Record<Keys, Type>
+* `Record<Keys, Type>`
 * exception of tuple - how you manage
 * keyof type operator - yha type k against keyof use hoga, na ki object - real object pe typeof then key of use karo
 * ReturnType<> - here also type function, if using normal fn then with typeof fn()
@@ -385,7 +385,7 @@ onClick	MouseEvent
 onChange	ChangeEvent
 onSubmit	FormEvent
 onKeyDown	KeyboardEvent
-ChangeEvent<HTMLInputElement>
+`ChangeEvent<HTMLInputElement>`
 
 <br>
 
