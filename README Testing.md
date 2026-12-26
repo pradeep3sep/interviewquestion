@@ -759,51 +759,8 @@ expect(input).toHaveValue("john@gmail.com");
 
 ### Bonus Real-world Expectations
 
-**1. Basic Jest Test Example**
-```js
-// sum.js
-function sum(a, b) {
-  return a + b;
-}
-module.exports = sum;
-```
 
-```js
-// sum.test.js
-const sum = require('./sum');
-
-describe("Sum function", () => {
-  test("adds two numbers", () => {
-    expect(sum(2, 3)).toBe(5);
-  });
-});
-```
-
-<br>
-
-**2. Async Test Example**
-
-```js
-// user.js
-async function fetchUser() {
-  return { id: 1, name: "John" };
-}
-module.exports = fetchUser;
-```
-
-```js
-// user.test.js
-const fetchUser = require('./user');
-
-test("resolves user", async () => {
-  const user = await fetchUser();
-  expect(user).toEqual({ id: 1, name: "John" });
-});
-```
-
-<br>
-
-**3. Mocking Example (`jest.fn`)**
+**1. Mocking Example (`jest.fn`)**
 
 ```js
 function greet(getName) {
@@ -819,7 +776,7 @@ test("mock injected function", () => {
 
 <br>
 
-**4. Mocking External Modules (Axios)**
+**2. Mocking External Modules (Axios)**
 
 ```js
 // api.js
@@ -844,17 +801,6 @@ test("fetch users", async () => {
   const users = await getUsers();
   expect(users).toEqual([{ id: 1 }]);
   expect(axios.get).toHaveBeenCalledWith("/users");
-});
-```
-
-<br>
-
-**5. Example Snapshot Test**
-
-```js
-test("object snapshot", () => {
-  const user = { id: 1, name: "John" };
-  expect(user).toMatchSnapshot();
 });
 ```
 
@@ -1581,6 +1527,7 @@ it("calls API with correct payload when button is clicked", async () => {
 });
 ```
 
+<br>
 
 > ### Testing with the store
 

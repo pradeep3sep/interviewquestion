@@ -5623,191 +5623,204 @@ Disadvantages:
 
 <br>
 
-> ### CAP Theorem
+
+> ### CAP Theorem in Distributed Systems
 
 Video - https://www.youtube.com/watch?v=rb2R5I9S5d8
 
-It explains the trade-offs a distributed system faces when multiple servers communicate with each other and store data.
+Let's understand CAP Theorem using a simple **e-commerce application like Amazon or Flipkart**.
 
-CAP stands for:
-
-1. C – Consistency
-2. A – Availability
-3. P – Partition Tolerance
-
-Let's understand each one with simple examples.
-
-#### 1. Consistency (C)
-
-Consistency means every user should get the latest updated data, regardless of which server handles the request.
-
-<details>
-
-Imagine you have two servers:
-
-- Server A
-- Server B
-
-Initially, both have a bank balance of ₹10,000.
-
-You withdraw ₹2,000 from Server A.
-
-Now:
-
-- Server A: ₹8,000
-- Server B: ₹10,000 (old data)
-
-If another user requests the balance from Server B, it should not return ₹10,000 if the system promises strong consistency.
-
-It should return the latest value: ₹8,000.
-
-![ABCs of Databases](https://images.openai.com/static-rsc-4/lZ71bVWpoO_8ZmjoAZbC2wTAcWUdh03mYDpzmDO0j--Kx52jqVKcIJrBn7dmalvyetKNhCJZQLpNFMWA6W1Ut-GYUVIRiMNnq27TZP-j68-47tsNt342x0ElSU5LgbIQzeOkfkoETx7S3M43Yng0boBydp4QeqppiIzCrCPRgbc?purpose=inline)
-
-In simple words: All users should see the latest committed data.
-
-</details>
-
-<br>
-
-#### 2. Availability (A)
-
-Availability means every request received by the system should get a response, even if some servers are unavailable.
-
-<details>
-
-Imagine an e-commerce application running on two servers:
-
-- Server A
-- Server B
-
-Server A goes down.
-
-Server B is still working.
-
-The application should continue responding to user requests through Server B.
-
-The response might contain slightly outdated data, but the system remains available.
-
-In simple words: The system should always respond to requests, even if some components fail.
-
-Note: Availability does not mean every response must be successful. It means every request to a non-failing node receives a non-error response within a reasonable time.
-
-</details>
-
-<br>
-
-#### 3. Partition Tolerance (P)
-
-Partition tolerance means the system continues operating even when communication between servers breaks.
-
-<details>
-
-Imagine two servers in different locations:
-
-- Server A (Delhi)
-- Server B (Mumbai)
-
-Both servers are working, but due to a network failure, they cannot communicate with each other.
-
-![Outsmarting Network Partitions With GemFire](https://images.openai.com/static-rsc-4/sb6lRvGLFOj7Z3e8-HbD8gE6DETmMwHw5dXnsPFRLqb6rYZwEA09rZ5q_AFJ2VvkNr6ZRhK3rWLCalhT_-OjFRiMHPJKBv_6oQiPI1zsXSvvhWaXSalBTDjgeeNpT0IOIsog8DCAofaL91Z-1UJlERr8HTtMh_pO9mHdeJNayds?purpose=inline)
-
-This situation is called a Network Partition.
-
-The system must decide how to behave:
-
-- Should it reject some requests to maintain consistency?
-- Or should it continue accepting requests, potentially returning outdated data?
-
-This is where the CAP trade-off comes in.
-
-</details>
-
-<br>
-
-### Understanding the CAP trade-off
-
-**The CAP theorem says**: When a network partition occurs, a distributed system must choose between Consistency and Availability.
-
-It cannot guarantee both simultaneously during a partition.
-
-![Dark Side of Distributed Systems: Latency and Partition Tolerance](https://images.openai.com/static-rsc-4/v19S-l-xUlVcugrLp67HYQ70VvWD-hZIqzwq0q2ZvPcPYGoVDcN8-_TI68DOH0wQhhEQAQqBbfEa4Itqv7XQkVXFAbH5vEZsNOREbk9N9_dChbn-syVepVPx8oWrYa3b8o9zePUN8BFwAsO93L4hZ7sbZswFP4Mx9jQgW480arI?purpose=inline)
-
-
-There are three commonly discussed combinations:
-
-#### 1. CP – Consistency + Partition Tolerance
-
-Prioritizes consistency
-
-The system maintains consistent data even during network failures.
-
-If servers cannot communicate, some requests may be rejected or delayed.
-
-Example use cases:
-
-- Banking transactions
-- Financial systems
-- Inventory reservation
+First, imagine your application has millions of users. You cannot manage everything using a single server, so you have multiple servers (nodes) distributed across different locations.
 
 For example:
 
-You have ₹10,000 in your bank account.
+**Note:** Keep in mind we have the DB replicas at each server
 
-Two servers cannot communicate.
+<br>
 
-Instead of allowing both servers to process withdrawals independently, the system may reject one transaction until consistency can be guaranteed.
+**Your e-commerce application**
 
-#### 2. AP – Availability + Partition Tolerance
+**Server A** -> Delhi -> Stock: 10
 
-Prioritizes availability
+**Server B** -> Mumbai -> Stock: 10
 
-The system continues accepting requests even when servers cannot communicate.
 
-However, users might temporarily receive outdated data.
+Servers communicate and synchronize data - **Shared product inventory**
 
-When connectivity is restored, the system reconciles the data.
+<br>
 
-Example use cases:
+Now, CAP Theorem says a distributed system has three important properties:
 
-- Social media feeds
-- Distributed shopping carts
-- Some NoSQL databases
+- **C – Consistency**
+- **A – Availability**
+- **P – Partition Tolerance**
 
-For example:
+Let's understand each one.
 
-You update your profile picture.
+<br>
 
-Due to network partition:
+### C – Consistency
 
-- Server A shows the new picture.
-- Server B still shows the old picture.
+Consistency means **every user should get the latest, correct data**, even if they access different servers.
 
-Both servers continue responding.
+Example:
 
-Eventually, both servers synchronize.
+Suppose you have only 1 iPhone left in stock.
 
-#### 3. CA – Consistency + Availability
+1. User A opens the product page on Server A.
+2. User A purchases the iPhone.
+3. Stock becomes 0.
+4. User B opens the same product page on Server B.
 
-No partition tolerance
+If consistency is maintained, User B should also see stock as 0.
 
-The system provides consistency and availability as long as there is no network partition.
+**In simple words:** No matter which server you access, you should get the latest data.
 
-However, in a genuinely distributed system, network partitions are possible.
+<br>
 
-Therefore, CA cannot be guaranteed alongside partition tolerance.
+### A – Availability
 
-A traditional single-node relational database is sometimes used as an approximate CA example, but it is not a distributed CA system in the strict CAP sense.
+Availability means **every request should receive a response**, even if some servers have problems.
 
-#### Real-world database examples
+Example:
 
-| Database         | Common CAP behavior                                                                                    |
-| ---------------- | ------------------------------------------------------------------------------------------------------ |
-| MongoDB          | CP-oriented                                                                                            |
-| Apache Cassandra | AP-oriented by default                                                                                 |
-| HBase            | CP-oriented                                                                                            |
-| DynamoDB         | Configurable consistency; availability and consistency behavior depends on operation and configuration |
+Suppose your e-commerce application has two servers:
 
-Important: These classifications are simplified. Actual behavior depends on configuration, replication, consistency levels, and failure conditions.
+- Server A – Delhi
+- Server B – Mumbai
+
+Suddenly, Server A crashes.
+
+If availability is maintained, users should still be able to access the application through Server B.
+
+**In simple words:** Your application should respond to requests even when some servers fail.
+
+<br>
+
+### P – Partition Tolerance
+
+This is the most important concept to understand.
+
+Partition tolerance means **your system should continue operating even when communication between two servers breaks.**
+
+Let's understand with our e-commerce example.
+
+Suppose Server A is in Delhi and Server B is in Mumbai.
+
+Both servers are running, but suddenly the network connection between them breaks.
+
+
+Now imagine:
+
+1. Server A has stock = 1.
+2. Server B also has stock = 1.
+3. User A purchases the product through Server A.
+4. Server A updates stock to 0.
+5. But Server B doesn't know about this update because the network is broken.
+6. User B accesses Server B and sees stock = 1.
+
+Now we have a problem!
+
+The system needs to decide what to do.
+
+That's where CAP Theorem comes into the picture.
+
+<br>
+
+### CAP Theorem: The actual concept
+
+CAP Theorem says:
+
+**When a network partition happens, a distributed system must choose between Consistency (C) and Availability (A). It cannot guarantee both simultaneously.**
+
+Let's understand both choices.
+
+### **Option 1: CP – Consistency + Partition Tolerance**
+
+The system chooses consistency over availability.
+
+In our example:
+
+- Server A updates stock to 0.
+- Server B cannot communicate with Server A.
+- Server B doesn't know the latest stock.
+- Instead of showing potentially incorrect stock, Server B rejects or waits on the request.
+
+
+
+Consistency maintained
+
+Some requests unavailable
+
+
+
+**Result:** Data remains correct, but some users cannot access certain operations temporarily.
+
+### **Option 2: AP – Availability + Partition Tolerance**
+
+The system chooses availability over consistency.
+
+In our example:
+
+- Server A updates stock to 0.
+- Server B cannot communicate with Server A.
+- Server B continues accepting requests.
+- User B might still see stock = 1.
+
+
+
+Availability maintained
+
+Temporary inconsistency
+
+
+
+**Result:** Users can continue using the application, but they might temporarily see outdated data.
+
+## **Quick comparison**
+
+| Property                | Meaning                                                       |
+| ----------------------- | ------------------------------------------------------------- |
+| C – Consistency         | Latest and correct data                                       |
+| A – Availability        | Every request gets a response                                 |
+| P – Partition Tolerance | System handles network communication failure                  |
+| CP                      | Prefer correct data over responding to every request          |
+| AP                      | Prefer responding to requests over always showing latest data |
+
+## **One important interview point**
+
+You might hear that CAP says you can only choose two out of three.
+
+But that's a simplified explanation.
+
+The more accurate understanding is:
+
+- When there is no network partition, a system can provide both consistency and availability.
+- When a network partition occurs, you have to choose between consistency and availability.
+- In a distributed system, network partitions are something you must be prepared to handle.
+
+**Remember this simple example:**
+
+Imagine an e-commerce website selling the last iPhone.
+
+- **CP:** Don't allow another purchase if stock cannot be verified.
+- **AP:** Continue accepting purchases even if stock information might be outdated.
+- **P:** Continue handling the network failure rather than assuming servers can always communicate.
+
+That's the CAP Theorem!
+
+## **Check your understanding**
+
+Let's try one interview-style question:
+
+Suppose Flipkart has two servers. The network connection between them breaks. Both servers are running.
+
+Server A has stock = 0, but Server B has stock = 1.
+
+**If Flipkart decides to continue accepting orders from Server B, which CAP approach is it following: CP or AP? And why?**
+
+
+
 
 <br>
 

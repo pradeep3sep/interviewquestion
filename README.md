@@ -153,7 +153,6 @@ Based on the technologies we've discussed and the code you've shared:
 - Is node js single thread or multi thread
 - How to handle CPU-intensive tasks
 - what is Worker Thread or child thread
-- Event driven programming in node js, eg fs
 - How can you monitor the performance of a Node.js app
 - Prevent memory leaks in node - 5
 - security best practices for Node.js - OWSAP - basically FE + authenticate,autho + db hash + rate limiting

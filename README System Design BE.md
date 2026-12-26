@@ -688,6 +688,256 @@ The second API is not technically mandatory. You can design an asynchronous work
 <br>
 <br>
 
+> ### Lets say we have 1GB of data, how we manage with s3.
+
+**Multipart upload** is implemented on both React and Node.js, but each has a different responsibility:
+- Node.js: Initiates the multipart upload with S3, generates pre-signed URLs, and completes or aborts the upload.
+- React: Splits the file into chunks, uploads chunks to S3, tracks progress, and sends the ETags back to Node.js.
+
+<br>
+
+The backend needs three main endpoints:
+- Initiate multipart upload.
+- Generate pre-signed URLs for chunks.
+- Complete multipart upload.
+
+
+
+Backend implementation
+```js
+// routes/upload.js
+
+const express = require("express");
+const router = express.Router();
+
+const {
+  S3Client,
+  CreateMultipartUploadCommand,
+  UploadPartCommand,
+  CompleteMultipartUploadCommand,
+  AbortMultipartUploadCommand
+} = require("@aws-sdk/client-s3");
+
+const { getSignedUrl } =
+  require("@aws-sdk/s3-request-presigner");
+
+const s3 = new S3Client({
+  region: process.env.AWS_REGION
+});
+
+const BUCKET = process.env.S3_BUCKET;
+
+// 1. Initiate multipart upload
+router.post("/initiate", async (req, res) => {
+  const { fileName, fileType } = req.body;
+
+  const key = `uploads/${Date.now()}-${fileName}`;
+
+  const result = await s3.send(
+    new CreateMultipartUploadCommand({
+      Bucket: BUCKET,
+      Key: key,
+      ContentType: fileType
+    })
+  );
+
+  // Production: save key, uploadId and userId in DB
+
+  res.json({
+    uploadId: result.UploadId,
+    key
+  });
+});
+
+
+// 2. Generate presigned URL for each chunk
+router.post("/sign-part", async (req, res) => {
+  const { uploadId, key, partNumber } = req.body;
+
+  // Production: verify ownership using DB
+
+  const command = new UploadPartCommand({
+    Bucket: BUCKET,
+    Key: key,
+    UploadId: uploadId,
+    PartNumber: partNumber
+  });
+
+  const url = await getSignedUrl(s3, command, {
+    expiresIn: 3600
+  });
+
+  res.json({ url });
+});
+
+
+// 3. Complete multipart upload
+router.post("/complete", async (req, res) => {
+  const { uploadId, key, parts } = req.body;
+
+  const result = await s3.send(
+    new CompleteMultipartUploadCommand({
+      Bucket: BUCKET,
+      Key: key,
+      UploadId: uploadId,
+      MultipartUpload: {
+        Parts: parts.map(part => ({
+          ETag: part.ETag,
+          PartNumber: part.PartNumber
+        }))
+      }
+    })
+  );
+
+  // Production: verify ownership and update DB status
+
+  res.json({
+    message: "Upload completed",
+    location: result.Location
+  });
+});
+
+
+// 4. Abort multipart upload
+router.post("/abort", async (req, res) => {
+  const { uploadId, key } = req.body;
+
+  await s3.send(
+    new AbortMultipartUploadCommand({
+      Bucket: BUCKET,
+      Key: key,
+      UploadId: uploadId
+    })
+  );
+
+  res.json({ message: "Upload aborted" });
+});
+
+module.exports = router;
+```
+
+**Notice something important: Node.js never receives the actual file chunks. It only communicates with AWS to manage the multipart session and generate upload URLs.**
+
+<br>
+
+React — Multipart upload implementation
+
+This is where the actual chunking happens.
+
+Suppose the user uploads a 100 MB file.
+
+```js
+const CHUNK_SIZE = 20 * 1024 * 1024; // 20 MB
+
+async function uploadFile(file) {
+
+  // STEP 1: Initiate upload
+  const init = await axios.post(
+    "/api/upload/initiate",
+    {
+      fileName: file.name,
+      fileType: file.type
+    }
+  );
+
+  const { uploadId, key } = init.data;
+
+  const totalParts = Math.ceil(
+    file.size / CHUNK_SIZE
+  );
+
+  const uploadedParts = [];
+
+  // STEP 2: Upload individual chunks
+  for (let partNumber = 1;
+       partNumber <= totalParts;
+       partNumber++) {
+
+    const start = (partNumber - 1) * CHUNK_SIZE;
+    const end = Math.min(
+      start + CHUNK_SIZE,
+      file.size
+    );
+
+    // Split original file
+    const chunk = file.slice(start, end);
+
+    // Get presigned URL from backend
+    const signed = await axios.post(
+      "/api/upload/sign-part",
+      {
+        uploadId,
+        key,
+        partNumber
+      }
+    );
+
+    // Upload chunk directly to S3
+    const response = await axios.put(
+      signed.data.url,
+      chunk
+    );
+
+    // Store ETag returned by S3
+    uploadedParts.push({
+      ETag: response.headers.etag,
+      PartNumber: partNumber
+    });
+  }
+
+  // STEP 3: Complete upload
+  const result = await axios.post(
+    "/api/upload/complete",
+    {
+      uploadId,
+      key,
+      parts: uploadedParts
+    }
+  );
+
+  return result.data;
+}
+```
+
+The important JavaScript statement is:
+```js
+const chunk = file.slice(start, end);
+```
+
+It creates a Blob containing only the selected portion of the original file. It doesn't require you to load the entire file into memory manually.
+
+**Can we upload chunks in parallel?**
+
+Yes. The previous React example uploads sequentially. In production, I'd generally use controlled concurrency.
+
+For example, upload 3 chunks simultaneously:
+
+```js
+const concurrency = 3;
+
+for (let i = 0; i < totalParts; i += concurrency) {
+
+  const batch = [];
+
+  for (
+    let j = i;
+    j < Math.min(i + concurrency, totalParts);
+    j++
+  ) {
+    batch.push(uploadSinglePart(j + 1));
+  }
+
+  await Promise.all(batch);
+}
+```
+
+Here uploadSinglePart() contains the signing and S3 PUT logic for one chunk.
+
+This improves upload speed without sending all chunks simultaneously.
+
+<br>
+<br>
+
 > ### Auto scaling your app - EC2 Auto Scaling Group (ASG)
 
 video - https://youtu.be/O8tVez5n6uA?si=V-Q0Z-Odr1EuHdXf&t=372
