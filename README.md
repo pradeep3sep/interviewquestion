@@ -204,17 +204,15 @@ Based on the technologies we've discussed and the code you've shared:
     - in which table we add the it
     - syntex (2 thing)
 - JOIN - Diff btw INNER JOIN, LEFT JOIN, RIGHT JOIN, Self Join and syntex
-- Over clause
-- create table and add data in it
-- Top 10 MySQL query interview questions
-
 ```sql
 SELECT users.name, addresses.city
 FROM users
 INNER JOIN addresses
 ON users.id = addresses.user_id;
 ```
-
+- Over clause
+- create table and add data in it
+- Top 10 MySQL query interview questions
 - MySQL Indexes
     - key whose index is created automaically - 3
     - cost of indexing - 2
@@ -252,18 +250,18 @@ ON users.id = addresses.user_id;
 <br>
 
 --------------System Design BE------------
-- S3 upload - from node, pre-signed url with key
+- S3 upload - from node, pre-signed url with key, also multipart upload from S3
 - EC2 Auto Scaling Group (ASG)
 - configure auto scaling
     - Launch Template
     - Auto Scaling Group
     - Scaling Policy
-- difference between Target Tracking and Step Scaling
+- Difference between Target Tracking and Step Scaling
 - Application Load Balancer (ALB)
     - Target Group
     - Health Checks api call
 - Real-world architecture of ASG and ALB
--  load balancing algorithms
+- Load balancing algorithms
     - Round robin
     - Least connection
 - Public subnet and private subnet
@@ -282,7 +280,7 @@ ON users.id = addresses.user_id;
 - api is start giving the timeout - 5
 - 20 lakh (2 million) records in your database 
     - Pagination - 2 type
-    - indexing, avpoid select *
+    - indexing, avoid select *
     - Optimize join
     - HTTP Streaming
 - 10,000 concurrent database connections - 5
@@ -393,7 +391,7 @@ onKeyDown	KeyboardEvent
 - Render phase vs commit phase - 4
 - React phase of 1st load and state update
 - Types of component in react - 3
-- Types of error in react - 4
+- Types of errors in react - 4
 - How using useref makes it to call the uncontrolled component
 - Second argument of react memo
 - functional vs class component - 5
@@ -589,20 +587,22 @@ watchQuery
 - What is the difference between null and undefined - 2
 - Puri ek class banao and extend karo with static and private
 
-------------- HTML-------------
-
+------------- HTML & CSS-------------
+- How to use select, checbox
 - use a srcset
 - How to make table
 - box model or box sizing in css
 - adjacent and general sibling in css sign and work
 - What is the difference between the flexbox and grid,when we will choose grid and flex box. How you gonna define its usablity
+- difference between inline, inline-block, and block
+- Ways can we add CSS to our HTML file.
+    - style tag
 
 ———Misc———
 - Can you give an example of an @media property other than screen
 - When should you use translate () instead of absolute positioning
 - Advantage of preprocessor - 4
 - How would you approach fixing browser-specific styling issues - autoprefixer
-- Polyfill of flat,shift,unshift
 
 ———S.Design——
 - Defer means end
@@ -620,7 +620,7 @@ watchQuery
 - How do microfrontend communicate - 1
 - Scalable code in react - 10
 - Optimze react app - 9
-- Access and refresh toke, flow when using the one jwt, flow when using the both
+- Access and refresh toke, flow when using the one jwt, flow when using the both. Token rotation also
 - Accessibility in React - 5
 - Core web vital manage
 - 3 -ve & +ve of vue and react

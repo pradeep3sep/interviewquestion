@@ -8,6 +8,11 @@ A pseudo-class is used to define a special state of an element.
 
 <br>
 
+> ### What is flexbox
+Flexbox is a `layout module in CSS` that provides a more efficient and flexible way to arrange and align elements in a container. The main idea behind Flexbox is that you can `turn` any `container element` into a `flexible container`,
+
+<br>
+
 > ### When will you choose CSS grid over Flexbox?
 
 | Feature          | Grid                   | Flexbox                     |
@@ -22,9 +27,8 @@ I choose CSS Grid when I need two-dimensional layout control, especially for com
 I choose Flexbox when I need to align or distribute elements along a single direction, such as navigation bars, buttons, and component-level layouts.
 
 In real-world applications, I don't consider Grid and Flexbox competitors. I often combine both depending on the layout requirements.
+
 <br>
-
-
 
 In CSS, both **Flexbox and Grid are layout systems** used to arrange elements on a webpage. However, the major difference is how they handle layout dimensions.
 
@@ -37,14 +41,18 @@ In CSS, both **Flexbox and Grid are layout systems** used to arrange elements on
 
 **Example 1: Navbar - flexbox**
 
-![Header UI designs, themes, templates and downloadable graphic elements on Dribbble](https://images.openai.com/static-rsc-4/Cgv0zdewA81kBvtTwNN_ZWKBN8VCv6uF47EdWhqr6aL_RmTBWzU7qez4DWK6hxmn1yo4VSyjPl4HTMOcyBb3BdvFSye16lyk17G3JkFQKPpPGjbcCmkgNpRFcXiHRrqy-mI-hwaW0xgl90hhPwoHXrcihav7OcvJy0VhmSkfE8U?purpose=inline)
+<img src="https://images.openai.com/static-rsc-4/Cgv0zdewA81kBvtTwNN_ZWKBN8VCv6uF47EdWhqr6aL_RmTBWzU7qez4DWK6hxmn1yo4VSyjPl4HTMOcyBb3BdvFSye16lyk17G3JkFQKPpPGjbcCmkgNpRFcXiHRrqy-mI-hwaW0xgl90hhPwoHXrcihav7OcvJy0VhmSkfE8U?purpose=inline" 
+     alt="Header UI design"
+     width="400">
 
 <br>
 
 **Example 1: Dashboard layout - Grid**
+<img src="https://images.openai.com/static-rsc-4/EgQ7ULAhJYV1l5Vn8RZ7eYpI1a7BpDOdlK8zDASMRzNdKoRjNaSOzIDHZUtElVODt4_07A4ARQjARBFdTKJ02pgJZyoQV8NgXOr1j0TzO_tQdNm2A9U9_-aPcTmjW1-z9g8nxobMTx9nmExQMQYCRct9bGNu5NRAacLIzhsVwKE?purpose=inline"
+     alt="Boron - Neubrutalism PHP Admin & Dashboard Template"
+     width="400">
 
-![Boron - Neubrutalism PHP Admin & Dashboard Template](https://images.openai.com/static-rsc-4/EgQ7ULAhJYV1l5Vn8RZ7eYpI1a7BpDOdlK8zDASMRzNdKoRjNaSOzIDHZUtElVODt4_07A4ARQjARBFdTKJ02pgJZyoQV8NgXOr1j0TzO_tQdNm2A9U9_-aPcTmjW1-z9g8nxobMTx9nmExQMQYCRct9bGNu5NRAacLIzhsVwKE?purpose=inline)
-
+<br>
 
 ```css
 .dashboard {
@@ -55,10 +63,11 @@ In CSS, both **Flexbox and Grid are layout systems** used to arrange elements on
 }
 ```
 
-grid-tempate-column :200px 200px 200px is equivalent to repeat(3,200px) means there will be 3 column with each width 200px 
-grid-tempate-column :1fr 2fr 1fr, means 1 & 3rd column will be width of 25% and 2nd column will be width of 50%
+grid-tempate-column :200px 200px 200px is equivalent to repeat(3,200px) means there will be 3 column with each width 200px\
+grid-tempate-column :1fr 2fr 1fr, means 1 & 3rd column will be width of 25% and 2nd column will be width of 50%\
 grid-tempate-row: repeat(3,200px) we want 3 rows whole height will be 200px
 
+<br>
 
 > ### CSS Attribute Selectors
 
@@ -162,11 +171,6 @@ Each selector allows for different levels of specificity and targeting, enabling
 - If you set the value of box-sizing to `border-box`, the `width and height` of an element are calculated based on the `content, padding, and border` of the element. This can be useful in situations where you want to set a specific width for an element that includes its padding and border, rather than having to calculate the total width manually.
 
 The Box Model is the foundational concept in CSS that describes the structure of an HTML element. It encompasses four key components: content, padding, border, and margin.
-
-<br>
-
-> ### What is flexbox
-Flexbox is a `layout module in CSS` that provides a more efficient and flexible way to arrange and align elements in a container. The main idea behind Flexbox is that you can `turn` any `container element` into a `flexible container`,
 
 <br>
 

@@ -155,6 +155,10 @@ flowchart TD
     F --> G[New theme saved in localStorage]
 ```
 
+Below is the code
+
+<details>
+
 #### App.jsx
 
 ```js
@@ -218,11 +222,12 @@ button {
   cursor: pointer;
 }
 ```
+</details>
 
 <br>
 <br>
 
-> ### how you handle token refresh and concurrent api request(when many api fails with 401 at a time, becuse it cause request of multiple refresh api call)
+> ### How you handle token refresh and concurrent api request(when many api fails with 401 at a time, becuse it cause request of multiple refresh api call)
 
 #### 1. What happens in real life?
 
@@ -1669,7 +1674,7 @@ Client uses Access Token → API calls
 
 Access Token expires
   ↓
-Client sends Refresh Token → /refresh
+Client sends Refresh Token → /refresh (This part written in interceptor of axios)
   ↓
 Server returns new Access Token
 ```
@@ -1697,6 +1702,24 @@ Set-Cookie: refreshToken=xyz; Path=/auth/refresh; HttpOnly; Secure
 | Long-lived token is risky   | Short-lived access token |
 | Frequent re-login is bad UX | Refresh token            |
 | Token theft                 | Limited access window    |
+
+<br>
+<br>
+
+> ### How do you implement token rotation?
+
+Token rotation is a security mechanism in authentication where the **refresh token is replaced with a new refresh token every time it is used to generate a new access token.**
+
+Without rotation:
+
+- The same refresh token is reused multiple times.
+- If someone steals it, they may continue generating access tokens until it expires.
+
+With rotation:
+
+- Every refresh request generates a new access token and a new refresh token.
+- The previous refresh token becomes invalid.
+- If an already-used refresh token is reused, the server can detect possible token theft and revoke the token family.
 
 <br>
 <br>
@@ -3849,18 +3872,9 @@ valid before it must be refreshed.
 
 > ### What is proxy ?
 
-A proxy server is an intermediary server that sits between the client, which is a browser and the server.
-
-1. Security, so proxies help in protecting both clients and servers from threats 
-2. Caching, They store frequently accessed content, which eventually reduces the latency and improve the overall performance.
-3. Traffic control they distribute requests efficiently, preventing the overloads of the back end systems and anonymity.
-4. Sometimes these proxies match the IP addresses of the client and help maintaining the user privacy.
-
-
-**What is a proxy server, and why is it used?**
-
 A proxy server is an intermediary system that sits between a client (such as a user's browser or device) and a destination server. When a client makes a request, the proxy server forwards it to the destination server, receives the response, and then relays it back to the client.
 
+<br>
 
 **Why is a Proxy Server Used?**
 
@@ -3873,13 +3887,15 @@ servers.
 4. **Content Filtering** – Blocks access to restricted or harmful content.
 5. **Compression & Optimization** – Reduces bandwidth consumption.
 
-
+<br>
 
 Type of Proxy Server
 * **Forward proxy** → sits **in front of clients**
 * **Reverse proxy** → sits **in front of servers**
 
-## Forward Proxy
+<br>
+
+### Forward Proxy
 
 ```
 +--------+        +---------------+        +----------------+
@@ -3890,6 +3906,8 @@ Type of Proxy Server
 ```
 
 **Who it represents:** the **client**
+
+<br>
 
 ### How it works
 
@@ -3904,23 +3922,9 @@ The server doesn’t really know who the original client is.
 * Internet access control in offices
 * Caching responses to reduce bandwidth
 
-### Real-world examples
+<br>
 
-* Corporate proxy servers
-* VPNs (conceptually similar)
-* Browser-configured proxies
-
-### Key points
-
-* Client **must know** about the proxy
-* Proxy is configured on the client side
-* Server sees the proxy’s IP, not the client’s
-
-
-
-## Reverse Proxy
-
-
+### Reverse Proxy
 ```
 
                 +-------------------+
@@ -3940,6 +3944,8 @@ Client -------->|  Cloudflare)      |
 
 
 **Who it represents:** the **server**
+
+<br>
 
 ### How it works
 
@@ -3963,15 +3969,9 @@ The client thinks it’s talking directly to the server.
 * **Cloudflare**
 * **AWS ALB / Nginx Ingress**
 
-### Key points
+<br>
 
-* Client **does not know** it’s a proxy
-* Configured on the server side
-* Improves performance, security, and scalability
-
-
-
-## Side-by-side Comparison
+### Side-by-side Comparison
 
 | Aspect           | Forward Proxy    | Reverse Proxy            |
 | ---------------- | ---------------- | ------------------------ |
@@ -3981,92 +3981,9 @@ The client thinks it’s talking directly to the server.
 | Main use         | Privacy, control | Load balancing, security |
 | Client awareness | Yes              | No                       |
 
-
-
-## Simple analogy 🏫
-
-* **Forward proxy** → You ask a friend to go buy something *for you*
-* **Reverse proxy** → Reception desk that routes visitors to the right employee
-
-
-
-## Developer angle (useful for you 👨‍💻)
-
-* **Frontend / Backend apps** → Reverse proxy (Nginx, Cloudflare)
-* **Scraping, testing APIs, privacy** → Forward proxy
-* **Microservices** → Reverse proxy + load balancer is almost mandatory
-
-
-**How does a forward proxy improve security and privacy?**
-A forward proxy enhances security and privacy in several ways:
-
-🔒 Hiding Client Identity: A forward proxy masks the client’s IP address so that the target website only sees
-the proxy’s IP. This helps in anonymous browsing and bypassing geo-blocking restrictions.
-
-🔒 Encryption of Traffic: VPN-based forward proxies encrypt internet traffic, preventing ISPs and hackers
-from spying on user activities.
-
-🔒 Content Filtering & Malware Protection: Organizations use forward proxies to block malicious websites and prevent
-phishing attacks.
-
-🔒 Access Control:Companies restrict employee access to specific websites using forward proxies.
-
-
-**How does a reverse proxy help in load balancing and caching?**
-A reverse proxy improves system efficiency by handling requests in an optimized way:
-⚖ Load Balancing: 
-  - A reverse proxy distributes incoming requests across multiple backend servers,
-  preventing any single server from being overloaded.
-  - Algorithms used: Round Robin, Least Connections, IP Hashing.
-
-🛑 Caching Content:
-  - Frequently requested content (HTML pages, images, videos) is stored in the reverse
-proxy’s cache.
-  - Reduces response time and server load by serving cached content instead of fetching it from backend servers.
-
-🔐 Security & DDoS Protection:
-  - Reverse proxies can block malicious traffic before it reaches the backend servers.
-  - Example: Cloudflare protects websites from DDoS attacks by filtering traffic at the proxy level.
-
-
-
-**How does a reverse proxy protect backend servers from DDoS attacks?**
-A reverse proxy defends against Distributed Denial of Service (DDoS) attacks by:
-
-🛑 Traffic Filtering:It analyzes requests and blocks malicious IPs and bots before they reach backend
-servers.
-
-📊 Rate Limiting: Limits the number of requests from a single IP to prevent excessive traffic.
-
-🔍 Anomaly Detection:Uses AI-based traffic analysis to detect attack patterns.
-
-🔄 Load Distribution: Distributes traffic across multiple servers to prevent overload during high-traffic attacks.
-
-
-
-**How does SSL termination work in a reverse proxy?**
-SSL termination is the process where the reverse proxy decrypts HTTPS traffic before forwarding it to backend servers.
-
-Benefits of SSL Termination:
-✅ Reduces Server Load – Backend servers don’t need to handle SSL decryption.
-✅ Improves Performance – Faster response times.
-✅ Centralized Security – Easier to manage SSL certificates at the proxy level.
-
-
-Example: Cloudflare handles SSL termination for websites, reducing the burden on
-origin servers.
-
-**What are the advantages of using Cloudflare, Nginx, or HAProxy as a reverse proxy?**
-
-| Tool        | Advantages                                                                 |
-|------------|-----------------------------------------------------------------------------|
-| Cloudflare | DDoS protection, CDN caching, global load balancing                          |
-| Nginx      | High-performance web server, easy to configure, great for static content caching |
-| HAProxy    | Best for enterprise-grade load balancing, health checks, and high availability |
-
 <br>
 
-## Communication Protocols
+> ### Communication Protocols
 
 Communication protocols are essential rules and conventions for data transfer between network devices. These protocols define how data is formatted, transmitted, and received, enabling reliable communication across networks. Here are some common types of communication protocols:
 
@@ -4147,9 +4064,6 @@ FTP is used to transfer computer files between client and server. It has separat
 ![common network protocols](images/protocol.jpg)
 
 <br>
-
-TCP (Transmission Control Protocol)
-
 <br>
 
 > ### Rest API
@@ -4335,7 +4249,7 @@ In this way, `ETag` helps maintain up-to-date data while optimizing server-clien
 
 <br>
 
-> ### what are the points you will keep in mind while creating a project from scratch
+> ### What are the points you will keep in mind while creating a project from scratch
 
 1. **Requirement Gathering & Analysis**  
    - Understand business needs and objectives.  
@@ -4389,7 +4303,7 @@ In this way, `ETag` helps maintain up-to-date data while optimizing server-clien
 
 <br>
 
-> ### what is GRAPHQL
+> ### What is GRAPHQL
 
 GraphQL is a query language for APIs, developed by Facebook in 2012 and open-sourced in 2015. It’s designed to provide a more efficient, powerful, and flexible alternative to REST by enabling clients to request only the data they need, exactly in the shape they need it.
 
@@ -6352,80 +6266,6 @@ Common fixes I’ve seen:
 
 <br>
 
-> ### When would you choose Protocol Buffers over JSON?
-
-* **Performance:**
-  Protobuf is more efficient in size and speed compared to JSON.
-
-* **Binary Format:**
-  Protobuf is compact and ideal for bandwidth-sensitive applications.
-
-* **Strongly Typed Schema:**
-  JSON does not enforce schemas, but Protobuf ensures data consistency.
-
-* **gRPC Compatibility:**
-  Protobuf is designed for gRPC-based communication, making it ideal for microservices.
-
-However, if human readability is a priority or schema flexibility is needed, JSON might be preferable.
-
-<br>
-
-> ### How does serialization impact API performance and efficiency?
-
-* **Response time:**
-  Lighter serialization formats (e.g., Protobuf) reduce payload size, improving API response times.
-
-* **Processing overhead:**
-  Text-based formats like JSON/XML require more CPU for parsing, while binary formats are optimized for speed.
-
-* **Bandwidth consumption:**
-  Efficient serialization reduces data transfer costs, making APIs more scalable.
-
-<br>
-
-> ### How does serialization affect caching strategies in systems like Redis?
-
-* **Choice of format:**
-  JSON is commonly used because it’s human-readable and flexible, but Protobuf/Avro can improve performance.
-
-* **Compression impact:**
-  Serialized data can be compressed for storage efficiency.
-
-* **Latency considerations:**
-  Using compact formats reduces the time taken for cache retrieval.
-
-* **Key-value stores:**
-  Efficient serialization allows for faster lookups and retrievals.
-
-<br>
-
-> ### How does serialization impact CPU and memory usage?
-
-* **Text-based formats (JSON, XML):**
-  Higher CPU usage due to parsing overhead.
-
-* **Binary formats (Protobuf, Avro):**
-  Lower CPU and memory footprint due to optimized storage.
-
-* **Large data structures:**
-  Inefficient serialization can cause high memory consumption.
-
-<br>
-
-> ### Why do some databases like MongoDB use BSON instead of JSON?
-
-* **Binary format:**
-  BSON is optimized for storage and retrieval.
-
-* **Supports additional data types:**
-  Includes date, integer, and byte array types, which JSON lacks.
-
-* **Efficient indexing:**
-  Improves query performance in databases like MongoDB.
-
-<br>
-<br>
-
 > ### Security Concerns in Session Management
 * Session Hijacking: Stolen session IDs
 * Cross-Site Request Forgery (CSRF): Unauthorized actions
@@ -6488,7 +6328,7 @@ However, if human readability is a priority or schema flexibility is needed, JSO
 
 <br>
 
-### What is the difference between horizontal and vertical scaling?
+> ### What is the difference between horizontal and vertical scaling?
 
 #### Horizontal Scaling (Scaling Out)
 

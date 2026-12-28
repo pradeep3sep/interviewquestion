@@ -2,15 +2,15 @@
 
 ### Checkbox
 
-```js
-<div id="app">
+In vue
+```vue
+<template>
   <label>
     <input type="checkbox" v-model="checked">
     Accept Terms
   </label>
-
   <p>Checked: {{ checked }}</p>
-</div>
+</template>
 
 <script>
 new Vue({
@@ -25,7 +25,6 @@ new Vue({
 ```js
 <input type="checkbox" :checked="checked" @change="handleChange">
 
-
 methods: {
   handleChange(e) {
     this.checked = e.target.checked;
@@ -33,6 +32,9 @@ methods: {
 }
 ```
 
+<br>
+
+In react
 ```js
 import { useState } from "react";
 
@@ -84,8 +86,9 @@ function App() {
 }
 ```
 
+<br>
 
-> ### select in vue 2 and react
+> ### Select in vue 2 and react
 
 ```js
 <template>
@@ -138,9 +141,9 @@ function App() {
 export default App;
 ```
 
+<br>
 
-
-### Start with DOCTYPE
+> ### Start with DOCTYPE
 All HTML documents must start with a <!DOCTYPE> declaration. The declaration is not an HTML tag. It is an "information" to the browser about what document type to expect. In HTML 5, the declaration is simple: <!DOCTYPE html>
 
 DOCTYPE is required for activating no-quirks mode.
