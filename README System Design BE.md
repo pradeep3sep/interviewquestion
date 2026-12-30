@@ -3244,30 +3244,6 @@ For example, consider a React frontend communicating with your Node.js backend.
 
 > ### How would you handle 10,000 concurrent database connections?
 
-#### 1. First, understand the problem
-
-Let's assume we have a Node.js application running on multiple instances, and 10,000 users are accessing APIs simultaneously.
-
-If every incoming request creates a new database connection, we could quickly exhaust the database's available connections.
-
-For example:
-
-- 10,000 concurrent requests.
-- Each request opens a new MySQL connection.
-- Database connection limit is 1,000.
-
-The application will start receiving connection errors once the database reaches its connection limit.
-
-Also, maintaining thousands of idle connections consumes database memory and other resources.
-
-<br>
-
-#### 2. How would I handle it?
-
-I would use the following strategies.
-
-<br>
-
 **1. Connection pooling**
 
 This is the first and most important step.
@@ -3411,22 +3387,6 @@ If the application has a high number of read operations, I would introduce read 
 - Read operations go to read replicas.
 
 This distributes read traffic across multiple database instances.
-
-<br>
-
-**7. Implement backpressure and timeouts**
-
-Even with pooling, requests can accumulate in the connection queue.
-
-I would implement:
-
-- Connection acquisition timeouts.
-- Query execution timeouts.
-- Request rate limiting.
-- Queue limits.
-- Graceful degradation when the database is overloaded.
-
-This prevents the application from accepting unlimited work when the database cannot process it.
 
 <br>
 

@@ -125,8 +125,21 @@ Based on the technologies we've discussed and the code you've shared:
 
 <br>
 
---------------Node js------------
+--------------Pratice based------------
+- JS code of debounce
+- Polyfill of map,filter,reduce,flat
+- 10 SQL pratice
+- api call with input html table, data filtering, customDebounce,custom fetch
+- Class with static, extends, get, set
+- Select and checkbox
 
+<br>
+
+--------------Node js------------
+- Version initially and now
+    - express - 4 to 5
+    - node - 14 to 26
+- How you gonna upgrade the node version in project
 - Difference Between SQL & NoSQL - 6
 - When will you choose SQL - 3 + 1
 - When will you choose NoSQL - 2 + 1
@@ -268,11 +281,11 @@ ON users.id = addresses.user_id;
 - SQS, before and after SQS, diagram part name, visibility, DLQ, polling
 - SNS, pub-sub, diagram of SNS
 - Combined diagram using the SNS, SQS
-- 10,000 request
+- 10,000 request - 6 + 5 in DB
     - Load Balancer
     - Horizontal scaling
     - Redis caching
-    - Database optimization (indexing, pooling, pagination, worker thread)
+    - Database optimization (indexing, pooling, pagination, Fetch only the required columns, Avoid N+1 queries.)
     - Rate limiting
     - SNS, SQS
 -Strucure of JWT and inside each
@@ -283,9 +296,8 @@ ON users.id = addresses.user_id;
     - indexing, avoid select *
     - Optimize join
     - HTTP Streaming
-- 10,000 concurrent database connections - 5
 - Stages of CI/CD pipeline
-- How would you handle 10,000 concurrent database connections
+- How would you handle 10,000 concurrent database connections - 5
 - Why you have considered the microservice instead of monolithic - 3
 - Suppose only 1 ticket left and it is visible to 100 person and 100 person request it at same time - 2
 
@@ -399,7 +411,6 @@ onKeyDown	KeyboardEvent
 - forward refs
 - redux persist, localstorage and external package
 - limitations of useRef - (4)
-- Custom hook for debounce, api calling pratice, some data, custom fetch
 - Other than useeffect, is there any other lifecycle method (details of 3rd hook, use & code & occur in which sequence)
 - error boundaries me 2 thing code me, what type of error it catches
 - error not caught by error boundaries, how we handle
@@ -419,11 +430,9 @@ onKeyDown	KeyboardEvent
 - Try to use less ref hook, it directly update the DOM without comparing the virtual DOM
 - default props - before 17 it is used, now using directly default
 - batching, diffing, reconciliation,React Fiber
-- Abort controller
 - portals in React
 - useEffect and useLayoutEffect (3 point + 1 point)
-- useDeferredValue
-- useTransition Hook
+- useDeferredValue, useTransition Hook
 - useImperativeHandle
 - When we will use the local state, usecontext, redux toolkit, and localstorage
 - What will happen if you use props in initial state?
@@ -431,7 +440,6 @@ onKeyDown	KeyboardEvent
 - React unidirectional flow
 - Defination of Concurrent Rendering, also method (4)
 - Rule of Thumb in memo (4 point)
-- useCallback, useTransition syntex
 - createSelector - helper that calculates derived data from Redux state and remembers the result
 - Hooks which can be used in performance optimization - 5 
 - React Fiber and how does it differ from the old reconciliation algorithm
@@ -441,6 +449,7 @@ onKeyDown	KeyboardEvent
 <br>
 
 ———Vue———
+
 - what is Lifecycle hooks defination, various Lifecycle hooks defination(when it runs)
 - plugins - 4
 - vue reactivity
@@ -550,7 +559,7 @@ watchQuery
 ———-----------—JS--------------———
 - How .then vs await gets executed
 - Async defination (JS md file top)
-- LET VAR CONST
+- LET VAR CONST - 4
 - What is the purpose of template tag in html
 - Promise.race, Promise.any
 - defination of iife, and purpose
@@ -570,7 +579,6 @@ watchQuery
 - also get the solution for the sum(1)(2)
 - Var and function declaration are hoisted while let, const and classes in TDZ
 - Debounce code and throttle code
-- Deep copy trick
 - different error names - 4
 - Call, Apply, and Bind
 - This in various condition
@@ -585,12 +593,9 @@ watchQuery
 - Higher order function
 - reduce function 2 cases
 - What is the difference between null and undefined - 2
-- Puri ek class banao and extend karo with static and private
 
 ------------- HTML & CSS-------------
-- How to use select, checbox
 - use a srcset
-- How to make table
 - box model or box sizing in css
 - adjacent and general sibling in css sign and work
 - What is the difference between the flexbox and grid,when we will choose grid and flex box. How you gonna define its usablity

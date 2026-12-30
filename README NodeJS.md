@@ -15,6 +15,275 @@ Visit above url for details of Event loop
 <br>
 <br>
 
+> ### How you gonna upgrade the node version in project
+
+I will follow a proper migration strategy to ensure:
+
+1. Existing application functionality does not break.
+2. Third-party packages remain compatible.
+3. APIs behave as expected.
+4. Performance does not degrade.
+5. Production downtime is avoided or minimized.
+6. If something goes wrong, I can roll back quickly.
+
+<br>
+
+### 1. First, understand what is changing
+
+- Check APIs that might have been removed or changed.
+- Suppose our application uses an API that was deprecated in Node.js 20 and removed in a later version. It might work perfectly in Node.js 20 but fail in Node.js 26.
+
+<br>
+
+### 2. Check third-party package compatibility
+
+I will check whether all our dependencies support Node.js 26.
+
+- Express compatibility.
+- Mongoose compatibility.
+- MySQL driver compatibility.
+- Authentication libraries.
+- Logging libraries.
+- Redis clients.
+- AWS SDK.
+- Testing libraries such as Jest.
+- Any native dependencies such as bcrypt.
+
+<br>
+
+### 3. Check breaking changes and deprecated APIs
+
+I will read the official Node.js migration and release notes, particularly the changes introduced between versions 20 and 26.
+
+For example, Node.js 26 introduces:
+
+- V8 14.6.
+- Undici 8.0.
+- Temporal API enabled by default.
+- Important deprecations and removals.
+
+These changes could affect application behavior or libraries that depend on Node.js internals.&#x20;
+
+I will specifically search our codebase for deprecated APIs and test affected functionality.
+
+I can also run:
+
+```bash
+node --trace-deprecation app.js
+```
+
+This helps identify deprecated API usage at runtime.
+
+<br>
+
+### 4. Check environment and infrastructure compatibility
+
+I will not check only the application code. I will also verify the infrastructure where the application runs.
+
+For example:
+
+| Component      | What I will check                   |
+| -------------- | ----------------------------------- |
+| Docker         | Base image supports Node 26         |
+| AWS EC2        | OS and architecture compatibility   |
+| AWS Lambda     | Node.js 26 runtime availability     |
+| PM2            | Compatible process manager version  |
+| Nginx          | Reverse proxy behavior              |
+| CI/CD          | Build pipeline uses Node 26         |
+| Native modules | Rebuild and binary compatibility    |
+| Monitoring     | APM and logging agent compatibility |
+
+<br>
+
+### 5. Upgrade locally and run the application
+
+Now I will start the actual migration.
+
+First, I will create a separate migration branch:
+
+```bash
+git checkout -b upgrade/node-26
+```
+
+Install Node.js 26 and verify:
+
+```bash
+node -v
+npm -v
+```
+
+Update the project's Node.js version configuration.
+
+For example, in `package.json`:
+
+```json
+{
+  "engines": {
+    "node": ">=26 <27"
+  }
+}
+```
+
+Then install dependencies using the existing lockfile and check for installation issues:
+
+```bash
+npm ci
+```
+
+If dependencies need changes, I will update them carefully and commit the lockfile changes.
+
+Now start the application:
+
+```bash
+npm start
+```
+
+I will check whether the application starts without errors.
+
+<br>
+
+### 6. Execute automated and manual testing
+
+This is where I will spend significant time.
+
+I will execute different types of tests.
+
+**A. Unit testing**
+
+Test individual functions and business logic.
+
+```bash
+npm run test
+```
+
+**B. Integration testing**
+
+Test communication between:
+
+- Express APIs and MySQL.
+- Express APIs and MongoDB.
+- Redis and Node.js.
+- External third-party APIs.
+- AWS services such as S3 and SQS.
+
+**C. API testing**
+
+I will test important APIs:
+
+- Login and authentication.
+- Registration.
+- CRUD operations.
+- Payment gateway integration.
+- File uploads.
+- Background jobs.
+
+**D. Load testing**
+
+I will compare Node.js 20 and Node.js 26 under similar workloads.
+
+For example:
+
+| Metric                | Node 20  | Node 26 |
+| --------------------- | -------- | ------- |
+| Average response time | Baseline | Compare |
+| CPU utilization       | Baseline | Compare |
+| Memory consumption    | Baseline | Compare |
+| Requests per second   | Baseline | Compare |
+| Error rate            | Baseline | Compare |
+
+I want to ensure that the upgrade doesn't introduce performance regressions.
+
+<br>
+
+### 7. Deploy to staging first
+
+After successful local testing, I will deploy the application to the staging environment using Node.js 26.
+
+Then I will execute regression testing and involve QA.
+
+<br>
+
+### 8. Production deployment strategy
+
+Now comes the most important part.
+
+I will prefer a **Blue-Green Deployment or Canary Deployment** instead of directly replacing the existing production application.
+
+**Blue-Green Deployment**
+
+- **Blue**: Currently running stable production version (Node.js v1).
+- **Green**: Newly deployed version (Node.js v2).
+
+How it works in real life:
+1. Currently, all users are using the Blue environment (v1).
+2. You deploy your new code (v2) to the Green environment.
+3. You test the Green environment. For example, login, add to cart, payment, etc.
+4. Once everything works, you tell the load balancer to send users to Green instead of Blue.
+5. Now all users are using v2.
+
+[5 Must-Know Deployment Strategies - by Saurabh Dashora](https://images.openai.com/static-rsc-4/li2dib3Nf-4pWrAYHf3qIhdZcEwHjPh9pYncGsv4XF-1xkSYOSt_26SNx353ZiobYS2NcxXtqieCaO7R6IdkYy1Bngrq36gjlYTxQ2KyY01ihnXm7_v3DRvVkhZOFyh-43T-DqL2RAt8HpTctOCSJaBr1uH-A2-Chx3TJ6dQz2k?purpose=inline)
+
+
+**What if v2 has a problem?**
+
+Suppose users start facing payment failures.
+
+You simply tell the load balancer:
+
+"Stop sending traffic to Green. Send everyone back to Blue."
+
+That's it! Your old application is already running, so you don't need to deploy it again.
+
+
+
+<br>
+
+**Canary Deployment (Gradually releasing to users)**
+
+[Implementing Canary Deployment with AWS Lambda and AWS API Gateway. | by Okey Ebere | Medium](https://images.openai.com/static-rsc-4/NfgllUgERkLN4tgNPkCRRE5HdNDp7rqWVclMTEBSg4Sb5jyIFYa4O7F_0dQPLZdBYmaR1Op6nfZlINYdP98iL1sPtSJOeRXPbWSs0df0YVLfRfSqtGwO0O04DdnkWnbR76FO5rr1eHQmhPTXL-nYVtTGtl8Zw8SBanG74CDX7lI?purpose=inline)
+
+
+How it works in real life:
+1. Your existing application v1 is serving all users.
+2. You deploy v2 alongside v1.
+3. You configure your traffic routing:
+   - 95% users → v1
+   - 5% users → v2
+4. Monitor the new version for errors and payment failures.
+5. If everything works, increase the percentage.
+
+**What if v2 has a problem?**
+
+Suppose users using v2 are experiencing payment failures.
+
+You change the traffic routing:
+- v1 → 100%
+- v2 → 0%
+Only the small group of users who received v2 was exposed to the problem.
+
+<br>
+
+### How I would answer this in an interview
+
+First, I will analyze the release notes and identify breaking changes, deprecated APIs and runtime changes.
+
+Second, I will check third-party dependency compatibility, especially Express, database drivers, authentication libraries and native modules.
+
+Third, I will verify infrastructure compatibility, including Docker, AWS, PM2 and CI/CD pipelines.
+
+Then I will create a separate migration branch, upgrade Node.js locally, resolve compatibility issues and execute unit, integration, regression and load tests.
+
+After successful local testing, I will deploy to staging and perform complete regression testing.
+
+For production, I will prefer canary or blue-green deployment. I will gradually shift traffic to Node.js 26 while monitoring error rates, response times, CPU, memory and database connectivity.
+
+If I observe any critical issue, I will immediately roll back traffic to the existing Node.js 20 deployment.
+
+Once everything is stable, I will complete the migration and continue monitoring production.
+
+<br>
+<br>
+
 > ### What is the Difference Between SQL & NoSQL?
 
 **SQL (MySQL, PostgreSQL)** - Data is stored in tables. We define schemas, columns, data types, primary keys, foreign keys, and relationships.
