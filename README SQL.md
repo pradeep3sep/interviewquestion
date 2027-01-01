@@ -2642,3 +2642,763 @@ INNER JOIN orders o
 INNER JOIN products p
     ON o.product_id = p.id;
 ```
+
+<br>
+<br>
+
+--------------- POSTGRESQL----------------
+
+- PostgreSQL – Database engine.
+- pgAdmin – GUI for managing PostgreSQL.
+- DBeaver – Alternative database management tool.
+
+> ### Connect to Server
+
+1. Connect using pgAdmin (GUI)
+
+Follow these steps:
+1. Open pgAdmin.
+2. Right-click on Servers.
+3. Select Register → Server.
+4. Under General, enter a server name, for example My PostgreSQL Server.
+5. Under Connection, enter details and save
+
+<br>
+
+2. Connect to PostgreSQL from Node.js
+
+```
+npm install pg
+```
+
+db.js
+```js
+const { Pool } = require('pg');
+
+const pool = new Pool({
+    user: 'postgres',
+    host: 'localhost',
+    database: 'my_database',
+    password: 'your_password',
+    port: 5432
+});
+
+module.exports = pool;
+```
+
+```js
+const express = require('express');
+const pool = require('./db');
+
+const app = express();
+
+app.get('/users', async (req, res) => {
+    try {
+        const result = await pool.query('SELECT * FROM users');
+
+        res.json(result.rows);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Database error' });
+    }
+});
+
+app.listen(3000);
+```
+
+<br>
+<br>
+
+> ### Syntax differences between mySQL and PostgreSQL
+
+
+### 1. Creating a table
+
+**MySQL**
+
+```sql
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100),
+    email VARCHAR(150),
+    age INT
+);
+```
+
+**PostgreSQL**
+
+```sql
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100),
+    email VARCHAR(150),
+    age INT
+);
+```
+
+Main differences:
+
+| MySQL          | PostgreSQL   |
+| -------------- | ------------ |
+| AUTO_INCREMENT | SERIAL       |
+
+<br>
+
+
+### 2. Returning inserted records
+
+This is an important difference.
+
+**MySQL**
+
+```sql
+INSERT INTO users (name, email, age)
+VALUES ('John', 'john@gmail.com', 28);
+
+SELECT LAST_INSERT_ID();
+```
+
+**PostgreSQL**
+
+```sql
+INSERT INTO users (name, email, age)
+VALUES ('John', 'john@gmail.com', 28)
+RETURNING id;
+```
+
+PostgreSQL's `RETURNING` is particularly useful because it can return the inserted or updated row directly.
+
+For example:
+
+```sql
+UPDATE users
+SET age = 30
+WHERE id = 1
+RETURNING *;
+```
+
+You can use `RETURNING` with INSERT, UPDATE, and DELETE.
+
+<br>
+
+
+### 3. UNIQUE constraint
+
+Both support the same basic syntax.
+
+```sql
+CREATE TABLE users (
+    id INT PRIMARY KEY,
+    email VARCHAR(150) UNIQUE
+);
+```
+
+However, there is an important NULL difference in how uniqueness is handled.
+
+- MySQL permits multiple NULL values in a UNIQUE column.
+- PostgreSQL also permits multiple NULL values by default.
+- PostgreSQL additionally supports `NULLS NOT DISTINCT`, which treats NULL values as equal for uniqueness.
+
+Example:
+
+```sql
+CREATE TABLE users (
+    id INT PRIMARY KEY,
+    email VARCHAR(150) UNIQUE NULLS NOT DISTINCT
+);
+```
+
+This is a PostgreSQL-specific option.
+
+# **3. JOINs comparison**
+
+## **3.4 FULL OUTER JOIN**
+
+Returns all matching and non-matching records from both tables.
+
+```sql
+SELECT
+    users.name,
+    orders.amount
+FROM users
+FULL OUTER JOIN orders
+    ON users.id = orders.user_id;
+```
+
+PostgreSQL supports FULL OUTER JOIN
+
+MySQL does not directly support FULL OUTER JOIN
+
+In MySQL, you can achieve similar results using LEFT JOIN and RIGHT JOIN with UNION.
+
+```sql
+SELECT
+    users.name,
+    orders.amount
+FROM users
+LEFT JOIN orders
+    ON users.id = orders.user_id
+
+UNION
+
+SELECT
+    users.name,
+    orders.amount
+FROM users
+RIGHT JOIN orders
+    ON users.id = orders.user_id;
+```
+
+## **3.5 CROSS JOIN**
+
+Returns the Cartesian product of both tables.
+
+```sql
+SELECT *
+FROM users
+CROSS JOIN orders;
+```
+
+If the first table contains 3 records and the second contains 3 records, the result contains 9 combinations.
+
+Same syntax in both.
+
+
+### **What is LATERAL JOIN?**
+
+This is an interesting PostgreSQL feature.
+
+Normally, a subquery in the FROM clause cannot directly reference columns from a preceding table in that same FROM clause.
+
+`LATERAL` allows that.
+
+Example:
+
+```sql
+SELECT
+    u.id,
+    u.name,
+    recent_order.amount
+FROM users u
+LEFT JOIN LATERAL (
+    SELECT amount
+    FROM orders o
+    WHERE o.user_id = u.id
+    ORDER BY o.id DESC
+    LIMIT 1
+) recent_order ON TRUE;
+```
+
+What happens here?
+
+1. PostgreSQL takes one user.
+2. It executes the subquery using that user's ID.
+3. It fetches the latest matching order.
+4. It repeats this for the remaining users.
+
+This is useful when you need to fetch the latest order, latest payment, or latest transaction for every customer.
+
+MySQL 8.0.14+ also supports lateral derived tables, so this is no longer an exclusive PostgreSQL feature.
+
+# **4. GROUP BY and HAVING comparison**
+
+
+## **4.4 String aggregation**
+
+Suppose you want to retrieve all product names for each category in a single row.
+
+**MySQL**
+
+```sql
+SELECT
+    category_id,
+    GROUP_CONCAT(name) AS products
+FROM products
+GROUP BY category_id;
+```
+
+**PostgreSQL**
+
+```sql
+SELECT
+    category_id,
+    STRING_AGG(name, ', ') AS products
+FROM products
+GROUP BY category_id;
+```
+
+Result:
+
+| category_id | products               |
+| ----------- | ---------------------- |
+| 1           | Mobile, Laptop, Tablet |
+| 2           | Shirt, Jeans           |
+
+
+## **5.6 Correlated subquery**
+
+A correlated subquery references a column from the outer query.
+
+Example: Find products whose price is greater than the average price of their own category.
+
+```sql
+SELECT *
+FROM products p
+WHERE price > (
+    SELECT AVG(price)
+    FROM products
+    WHERE category_id = p.category_id
+);
+```
+
+The inner query depends on the current product's category.
+
+Both databases support this.
+
+
+
+
+## **6.2 Decimal and floating-point types**
+
+| MySQL        | PostgreSQL                |
+| ------------ | ------------------------- |
+| DECIMAL(p,s) | NUMERIC(p,s)              |
+| NUMERIC(p,s) | NUMERIC(p,s)              |
+| FLOAT        | REAL / FLOAT4             |
+| DOUBLE       | DOUBLE PRECISION / FLOAT8 |
+
+For money-related values, prefer exact numeric types.
+
+```sql
+CREATE TABLE products (
+    price NUMERIC(10,2)
+);
+```
+
+Both databases support this syntax.
+
+For example, `NUMERIC(10,2)` allows 10 total digits, with 2 digits after the decimal point.
+
+## **6.3 String types**
+
+| MySQL      | PostgreSQL |
+| ---------- | ---------- |
+| CHAR(n)    | CHAR(n)    |
+| VARCHAR(n) | VARCHAR(n) |
+| TEXT       | TEXT       |
+| TINYTEXT   | TEXT       |
+| MEDIUMTEXT | TEXT       |
+| LONGTEXT   | TEXT       |
+
+Example:
+
+```sql
+CREATE TABLE users (
+    name VARCHAR(100),
+    description TEXT
+);
+```
+
+Same syntax.
+
+PostgreSQL's `TEXT` can store variable-length text without a fixed declared maximum (subject to PostgreSQL's overall field-size limit).
+
+## **6.4 Boolean type**
+
+**MySQL**
+
+```sql
+CREATE TABLE users (
+    is_active BOOLEAN
+);
+```
+
+In MySQL, `BOOLEAN` is an alias for `TINYINT(1)`.
+
+**PostgreSQL**
+
+```sql
+CREATE TABLE users (
+    is_active BOOLEAN
+);
+```
+
+PostgreSQL has a genuine Boolean type.
+
+Values:
+
+```sql
+-- PostgreSQL
+INSERT INTO users (is_active)
+VALUES (TRUE);
+```
+
+PostgreSQL supports:
+
+- TRUE
+- FALSE
+- NULL
+
+In MySQL, Boolean values are represented internally as numeric values.
+
+## **6.5 Date and time types**
+
+| MySQL     | PostgreSQL                                        |
+| --------- | ------------------------------------------------- |
+| DATE      | DATE                                              |
+| TIME      | TIME                                              |
+| DATETIME  | TIMESTAMP WITHOUT TIME ZONE                       |
+| TIMESTAMP | TIMESTAMP WITH TIME ZONE (conceptually different) |
+| YEAR      | No direct equivalent                              |
+
+Example:
+
+```sql
+CREATE TABLE orders (
+    id INT PRIMARY KEY,
+    order_date DATE,
+    created_at TIMESTAMP
+);
+```
+
+Both support the common DATE and TIMESTAMP syntax.
+
+But be careful with timezone handling.
+
+PostgreSQL:
+
+```sql
+created_at TIMESTAMP WITH TIME ZONE
+```
+
+Also called `TIMESTAMPTZ`.
+
+It represents an absolute point in time and converts displayed values according to the session timezone.
+
+MySQL's `TIMESTAMP` also performs timezone conversion, but its storage and supported range differ. MySQL `DATETIME` does not perform automatic timezone conversion.
+
+## **6.6 JSON types**
+
+This is a particularly important difference for backend developers.
+
+**MySQL**
+
+```sql
+CREATE TABLE users (
+    id INT PRIMARY KEY,
+    details JSON
+);
+```
+
+**PostgreSQL**
+
+```sql
+CREATE TABLE users (
+    id INT PRIMARY KEY,
+    details JSON
+);
+```
+
+PostgreSQL supports two JSON types:
+
+- `JSON`: Stores JSON text and validates its structure.
+- `JSONB`: Stores a decomposed binary representation, which supports efficient indexing and querying.
+
+Example:
+
+```sql
+CREATE TABLE users (
+    id INT PRIMARY KEY,
+    details JSONB
+);
+```
+
+Sample data:
+
+```sql
+INSERT INTO users (id, details)
+VALUES (
+    1,
+    '{"city": "Delhi", "age": 28}'
+);
+```
+
+Retrieve city:
+
+**PostgreSQL**
+
+```sql
+SELECT details->>'city'
+FROM users;
+```
+
+**MySQL**
+
+```sql
+SELECT JSON_UNQUOTE(
+    JSON_EXTRACT(details, '$.city')
+)
+FROM users;
+```
+
+Notice the syntax difference.
+
+PostgreSQL provides convenient JSON operators:
+
+| Operator | Meaning                                     |
+| -------- | ------------------------------------------- |
+| `->`     | Get JSON object or array element            |
+| `->>`    | Get value as text                           |
+| `@>`     | Check JSON containment                      |
+| `?`      | Check whether a key or array element exists |
+
+## **6.7 ENUM**
+
+Suppose an order can have only these statuses:
+
+- pending
+- completed
+- cancelled
+
+**MySQL**
+
+```sql
+CREATE TABLE orders (
+    id INT PRIMARY KEY,
+    status ENUM(
+        'pending',
+        'completed',
+        'cancelled'
+    )
+);
+```
+
+**PostgreSQL**
+
+First create an ENUM type:
+
+```sql
+CREATE TYPE order_status AS ENUM (
+    'pending',
+    'completed',
+    'cancelled'
+);
+```
+
+Then use it:
+
+```sql
+CREATE TABLE orders (
+    id INT PRIMARY KEY,
+    status order_status
+);
+```
+
+Important difference: PostgreSQL ENUM is a separately defined database type that can be reused across tables.
+
+## **6.8 UUID**
+
+UUID is useful when you want globally unique identifiers rather than sequential integer IDs.
+
+**MySQL**
+
+```sql
+CREATE TABLE users (
+    id CHAR(36) PRIMARY KEY
+);
+```
+
+MySQL also supports a native `UUID` data type starting with MySQL 8.4.
+
+**PostgreSQL**
+
+```sql
+CREATE TABLE users (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid()
+);
+```
+
+PostgreSQL has a native UUID type.
+
+
+## **7.2 Current date and time**
+
+Both support:
+
+```sql
+SELECT CURRENT_DATE;
+SELECT CURRENT_TIMESTAMP;
+```
+
+## **7.3 Case-insensitive search**
+
+**MySQL**
+
+```sql
+SELECT *
+FROM users
+WHERE name LIKE '%john%';
+```
+
+Whether LIKE is case-sensitive depends on the collation.
+
+**PostgreSQL**
+
+```sql
+SELECT *
+FROM users
+WHERE name ILIKE '%john%';
+```
+
+`ILIKE` performs case-insensitive pattern matching.
+
+## **7.4 Upsert (INSERT or UPDATE)**
+
+This is very useful in real-world backend development.
+
+Suppose a user already exists, and you want to update their name instead of inserting a duplicate.
+
+**MySQL**
+
+```sql
+INSERT INTO users (id, name)
+VALUES (1, 'John')
+ON DUPLICATE KEY UPDATE
+name = 'John';
+```
+
+**PostgreSQL**
+
+```sql
+INSERT INTO users (id, name)
+VALUES (1, 'John')
+ON CONFLICT (id)
+DO UPDATE SET
+name = EXCLUDED.name;
+```
+
+`EXCLUDED` refers to the row that was attempted to be inserted.
+
+## **7.5 Auto-generated IDs**
+
+**MySQL**
+
+```sql
+id INT AUTO_INCREMENT PRIMARY KEY
+```
+
+**PostgreSQL**
+
+```sql
+id SERIAL PRIMARY KEY
+```
+
+Or the more modern standard:
+
+```sql
+id INT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY
+```
+
+# **8. Indexes comparison**
+
+
+**Partial index**
+
+```sql
+CREATE INDEX idx_active_users
+ON users(email)
+WHERE status = 'active';
+```
+
+This index contains only active users.
+
+MySQL does not support PostgreSQL-style partial indexes directly.
+
+
+<br>
+<br>
+
+> ### When will you choose MySQL vs PostgreSQL
+
+**1. When would I choose MySQL?**
+
+I would prefer **MySQL when the application primarily deals with traditional relational data and straightforward database operations.**
+
+
+1. Traditional CRUD-based applications
+2. Simple relational queries
+3. Existing MySQL infrastructure
+4. Read-heavy applications
+
+**Note that PostgreSQL can also handle read-heavy workloads. This isn't an exclusive MySQL advantage.**
+
+<br>
+
+**2. When would I choose PostgreSQL?**
+
+I would prefer **PostgreSQL when the application requires advanced database capabilities, complex queries, or flexible data handling.**
+
+**Condition 1: Complex queries and reporting**
+
+Imagine we're building an analytics platform.
+
+We need to calculate:
+
+- Monthly revenue.
+- Customer purchase patterns.
+- Top-performing products.
+
+PostgreSQL provides powerful SQL features, including CTEs, window functions, and advanced aggregation.
+
+MySQL supports CTEs and window functions too, but PostgreSQL provides additional capabilities for sophisticated queries.
+
+
+**Condition 2: Heavy JSON operations**
+
+Imagine we're storing dynamic product configurations.
+
+Different products have different attributes.
+
+For example:
+
+```json
+{
+  "productId": 101,
+  "attributes": {
+    "color": "black",
+    "storage": "256GB",
+    "warranty": "2 years"
+  }
+}
+```
+
+If we frequently need to query, filter, and index these JSON properties, PostgreSQL's JSONB functionality is particularly useful.
+
+**Condition 3: Advanced indexing requirements**
+
+PostgreSQL provides specialized indexes:
+
+- GIN
+- GiST
+- BRIN
+- B-tree
+- Hash
+
+These give us more indexing options for specialized workloads.
+
+**Condition 4: Geographical applications**
+
+Imagine we're building an application like Uber.
+
+We need to:
+
+- Find nearby drivers.
+- Calculate geographical distances.
+- Search locations within a particular radius.
+- Perform geographical queries.
+
+PostgreSQL with its PostGIS extension is an excellent choice for these requirements.
+
+**Condition 5: Advanced data integrity and extensibility**
+
+If our application requires custom data types, advanced constraints, extensions, or sophisticated database-level operations, PostgreSQL gives us considerable flexibility.

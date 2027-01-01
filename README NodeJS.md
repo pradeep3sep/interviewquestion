@@ -6269,6 +6269,1113 @@ Date
 <br>
 <br>
 
+> ### AWS Lambda function
+
+- We can create the version of the lambda function, v1 and v2 we can not edit but latest version we can edit
+
+- We can create the alias means we can create the url for environment like production or test, and distribute the traffic in it
+
+
+- external package kaise use kre
+https://www.youtube.com/watch?v=7r1r3M7ZCvo&list=PL6XT0grm_TfhgfHy-MvShXdRJlu1GkUFR&index=18
+
+
+- How we manage the git in that code
+
+> ### AWS Lambda function
+
+AWS Lambda is a `serverless computing service` provided by AWS that allows you to `execute` your code `without managing servers`.
+
+1. Write a function to send an email.
+2. Upload that function to AWS Lambda.
+3. Configure a trigger.
+4. Whenever an order is placed, AWS Lambda executes your function.
+5. Once execution finishes, the compute environment can be reused or eventually shut down.
+
+
+#### Internal working of AWS Lambda
+
+AWS Lambda internally manages something called an Execution Environment.
+
+1. Initialization (Init)
+2. Invocation (Invoke)
+3. Shutdown
+
+
+#### What is a Cold Start?
+
+Suppose your Lambda function has never been executed before.
+
+A user places an order, and AWS receives the request.
+
+AWS needs to:
+
+1. Create a new execution environment.
+2. Download/load your application code.
+3. Start the Node.js runtime.
+4. Load dependencies.
+5. Execute your handler.
+
+This additional `initialization time` is called a **Cold Start**.
+
+[Understanding Cold and Warm Starts in AWS Lambda | Abdullah jiroudi posted on the topic | LinkedIn](https://images.openai.com/static-rsc-4/-Q4QY75AQgGhdTmrkVIYfbIUnFuF5XVtdRqPhHqveoqddMx_soOWYdAv9MYLJiewbVUL4zk9hukvzPHx8cM7pcyLAAL_sH677gpEZbSUi5bd6FtGfZt2FGGc3mNz5PWlA-QlZCBM2ukQqRje7EDjVJ-J2eQMJcF4AY062pwxcWI?purpose=inline)
+
+<br>
+
+#### What is a Warm Start?
+
+Now suppose the first request has completed.
+
+AWS may keep that execution environment available for some time.
+
+When another request arrives, AWS can reuse the same environment.
+
+This is called a **Warm Start**.
+
+
+
+## **7. How does AWS Lambda handle multiple requests?**
+
+This is another important interview concept.
+
+Imagine your application receives 100 requests simultaneously.
+
+Lambda can create multiple execution environments.
+
+For standard Lambda execution environments, each environment processes one invocation at a time.
+
+For example:
+
+- Environment A processes request 1.
+- Environment B processes request 2.
+- Environment C processes request 3.
+
+And so on.
+
+AWS automatically manages the number of environments based on incoming demand, subject to concurrency quotas and scaling limits.
+
+This is called **Automatic Scaling**.
+
+<br>
+
+#### How can we trigger AWS Lambda?
+
+Lambda doesn't need to be called only through an API.
+
+There are several services that can trigger it.
+
+| AWS service      | Example                                |
+| ---------------- | -------------------------------------- |
+| API Gateway      | Execute Lambda when an API is called   |
+| S3               | Execute Lambda when a file is uploaded |
+| SQS              | Process messages from a queue          |
+| SNS              | Process notifications                  |
+| EventBridge      | Execute Lambda on a schedule or event  |
+| DynamoDB Streams | React to database changes              |
+
+
+<br>
+<br>
+
+> ### What are the advantages of AWS Lambda over traditional EC2-based servers?
+
+#### 1. No server management
+
+With EC2, you are responsible for managing the virtual server.
+
+You need to:
+
+- Launch an EC2 instance.
+- Install Node.js and other dependencies.
+- Configure the operating system.
+- Manage server updates and security patches.
+- Monitor server health.
+
+
+
+#### 2. Automatic scaling
+
+**With EC2:**
+
+- You need to configure Auto Scaling Groups.
+- Configure load balancers.
+- Add more EC2 instances based on demand.
+- Monitor server capacity.
+
+**With Lambda:**
+
+- AWS automatically creates additional execution environments as demand increases.
+- You don't manually provision additional servers.
+- AWS manages the scaling process, subject to concurrency quotas and scaling limits.
+
+
+#### 3. Cost efficiency
+
+| Scenario        | EC2                              | Lambda                             |
+| --------------- | -------------------------------- | ---------------------------------- |
+| No requests     | Instance can still incur charges | No invocation compute charge       |
+| 100 requests    | Instance remains running         | Charges for execution              |
+| 10,000 requests | May require more instances       | Automatically scales within limits |
+
+Lambda is not always cheaper. For continuously busy workloads, EC2 or containers may be more cost-effective.
+
+
+#### 4. High availability
+
+`With EC2`, you need to design your infrastructure for high availability.
+
+For example:
+
+- Deploy instances across multiple Availability Zones.
+- Configure load balancers.
+- Configure health checks.
+- Replace unhealthy instances.
+
+`With Lambda`, AWS manages the underlying compute infrastructure and availability across its supported infrastructure.
+
+You still need to design your application and dependent services for failure handling.
+
+
+#### 5. Faster deployment
+
+With EC2, you typically need to:
+
+1. Configure the server.
+2. Install dependencies.
+3. Deploy your application.
+4. Start your Node.js process using PM2 or another process manager.
+
+With Lambda:
+
+1. Write your function.
+2. Package your dependencies.
+3. Deploy your function.
+4. Configure its trigger.
+
+This makes deploying small, independent functions relatively straightforward.
+
+
+#### 6. Built-in monitoring integration
+
+Lambda integrates with Amazon CloudWatch.
+
+You can monitor:
+
+- Number of invocations.
+- Execution duration.
+- Errors.
+- Throttling.
+- Concurrent executions.
+- Application logs.
+
+With EC2, you generally need to configure more of the server-level monitoring yourself.
+
+
+#### 7. When should we choose Lambda?
+
+| Use case                                               | Suitable option                        |
+| ------------------------------------------------------ | -------------------------------------- |
+| Send order confirmation email                          | Lambda                                 |
+| Process uploaded images                                | Lambda                                 |
+| Consume SQS messages                                   | Lambda                                 |
+| Run scheduled database cleanup                         | Lambda                                 |
+| Continuously running Express application               | EC2 / ECS                              |
+| Long-running background process                        | EC2 / ECS                              |
+| WebSocket connections requiring persistent connections | EC2 / ECS or suitable managed services |
+
+**Important:** Lambda has a maximum execution timeout of 15 minutes per invocation. It is not designed for unlimited, continuously running processes.
+
+
+
+<br>
+<br>
+
+> ### What is the difference between synchronous and asynchronous invocation in Lambda?
+
+The main difference is **whether the service invoking Lambda waits for the Lambda function to finish executing or not.**
+
+
+#### 1. Synchronous Invocation
+
+In synchronous invocation, the caller invokes the Lambda function and **waits for the function to complete execution and return a response.**
+
+Think of it like a normal API request in Express.js.
+
+Example
+```javascript
+exports.handler = async (event) => {
+    const orderId = event.orderId;
+
+    const order = await getOrderFromDB(orderId);
+
+    return {
+        statusCode: 200,
+        body: JSON.stringify(order)
+    };
+};
+```
+
+<br>
+
+#### 2. Asynchronous Invocation
+
+In asynchronous invocation, the caller sends an event to Lambda and **doesn't wait for the function to finish executing.**
+
+AWS accepts the event, queues it internally for processing, and returns a response to the caller indicating that the event was accepted.
+
+Lambda processes the event later.
+
+Example: Suppose your order service invokes another Lambda to send an email.
+
+```javascript
+const AWS = require("aws-sdk");
+
+const lambda = new AWS.Lambda();
+
+await lambda.invoke({
+    FunctionName: "sendOrderEmail",
+    InvocationType: "Event",
+    Payload: JSON.stringify({
+        orderId: 101,
+        email: "user@example.com"
+    })
+}).promise();
+
+console.log("Email processing triggered");
+```
+
+Notice this:
+
+```javascript
+InvocationType: "Event"
+```
+
+This tells AWS to invoke the Lambda asynchronously.
+
+The caller doesn't wait for the email to be sent. It receives an acceptance response (normally HTTP 202) once AWS accepts the event.
+
+<br>
+
+#### Key differences
+
+| Feature                 | Synchronous              | Asynchronous                 |
+| ----------------------- | ------------------------ | ---------------------------- |
+| Caller waits?           | Yes                      | No                           |
+| Response                | Actual function response | Event acceptance response    |
+| HTTP status             | Depends on function/API  | Normally 202 on acceptance   |
+| Event queue             | No Lambda async queue    | Yes, internal queue          |
+| Retry on function error | Caller handles retries   | Lambda retries automatically |
+| Best suited for         | Immediate API responses  | Background processing        |
+| Example                 | Fetch order details      | Send order email             |
+
+<br>
+
+#### 4. What happens if Lambda execution fails?
+
+This is a very important interview question.
+
+
+#### Synchronous failure
+
+Suppose your Lambda function tries to fetch order details from MongoDB, but MongoDB is unavailable.
+
+The Lambda execution fails.
+
+- The caller receives an error.
+- Lambda doesn't automatically retry the function just because it failed.
+- The caller can decide whether to retry.
+
+#### Asynchronous failure
+
+Suppose your email Lambda fails because the email service is temporarily unavailable.
+
+AWS Lambda has `built-in retry behaviour` for asynchronous invocations.
+
+By default:
+
+- Lambda retries a function error twice after the initial attempt.
+- This means up to `three total attempts` for function errors.
+- Events can remain in the asynchronous queue for up to six hours by default.
+- You can configure a Dead Letter Queue (DLQ) or an on-failure destination to handle events that cannot be processed successfully.
+
+<br>
+<br>
+
+> ### How do you create and deploy an AWS Lambda function using Node.js?
+
+There are two common ways to deploy a Lambda function:
+
+1. AWS Management Console – directly through the browser.
+2. Using serverless package from your local machine.
+
+
+### Below is for the AWS Management Console – directly through the browser
+
+<details>
+
+#### Create a Node.js Lambda function
+
+First, log in to your AWS account.
+
+1. Search for **Lambda** in the AWS Console.
+2. Open AWS Lambda.
+3. Click **Create function**.
+4. Select **Author from scratch**.
+
+[Understanding AWS Lambda: A Beginner's Guide](https://images.openai.com/static-rsc-4/HpP7jqQoUpX0v6M5yduxS7F3KhXxHK4Fyz3AwERovfpI2mQdWE05sWX1GbYAp4v9W49WpCDmGenXgITZtkAFJR6e5urtRk8pM-nikrAZ2RXTSV1gKgSAiccGPyhdIDrAXmxafxBf6pzKXzuhwz2UUh8n-f20LhisisNhtC_UH3E?purpose=inline)
+
+
+Now configure the function:
+
+| Setting       | Value                                                   |
+| ------------- | ------------------------------------------------------- |
+| Function name | `getUserDetails`                                        |
+| Runtime       | Node.js 22.x (or a currently supported Node.js runtime) |
+| Architecture  | x86_64                                                  |
+| Permissions   | Create a new role with basic Lambda permissions         |
+
+Click **Create function**.
+
+<br>
+
+#### 2. Understand the Lambda handler
+
+Once the function is created, AWS provides a default code editor.
+
+You'll see something similar to this:
+
+[게임 개발 시 AWS Lambda를 통한 서버리스 아키텍처 활용하기 | Amazon Web Services 한국 블로그](https://images.openai.com/static-rsc-4/IPWZYDOFwEDEqJpskb3lM-O2NOTMsHFLaNPl-TZlGmFX6HWmoPdEcyKvoS6D3LEkw-bsw40j6CjUpKCf_-WwLgcHHxluh1fIbB6JuBHzRlt-02eNgWTvl4ycD1TdCcG085KT1GTixkoMJf0nmfm_x371XY9opQ7fhGug3DX6YRE?purpose=inline)
+
+
+Let's write our own code.
+
+Create or replace the code in `index.mjs`:
+
+```javascript
+export const handler = async (event, context) => {
+
+    console.log("Event received:", event);
+
+    const userId = event.userId;
+
+    const user = {
+        id: userId,
+        name: "Pradeep",
+        email: "pradeep@example.com"
+    };
+
+    return {
+        statusCode: 200,
+        body: JSON.stringify({
+            message: "User fetched successfully",
+            data: user
+        })
+    };
+};
+```
+
+Let's understand the important parts.
+
+- `handler`: Entry point of your Lambda function.
+- `event`: Contains input data passed to your function.
+- `context`: Contains runtime information about the current invocation.
+- `return`: Returns the result of the execution.
+
+Notice that we haven't created an Express server or called `app.listen()`.
+
+Lambda invokes our handler directly.
+
+<br>
+
+#### 3. Deploy the function
+
+After writing the code:
+
+1. Click **Deploy** in the Lambda code editor.
+2. AWS saves and deploys your updated code.
+3. Your function is now ready to execute.
+
+[Otorgue a Connect Customer acceso a su AWS Lambda funciones - Amazon Connect Customer](https://images.openai.com/static-rsc-4/dfX1HYW7kZBwj4gFMTO2nkIVFpRqB8meVdDMb4QR1GqmZZrVoUc4i15sOOq891dvIVuvGTavruAuJqZH7J0SzF-0MxKcIU5BZ6ZAT16kb53iFMxjCePCe3sCn1X-4aHxXAgfNBwLdzLIbe4mf-l8CDcJsn0Qnx1bftNfbYTCQrI?purpose=inline)
+
+<br>
+
+#### 4. Test the Lambda function
+
+Now let's test whether our function works.
+
+Click the **Test** tab and create a test event.
+
+Use this JSON:
+
+```json
+{
+    "userId": 101
+}
+```
+
+Click **Test**.
+
+Your Lambda function receives this JSON as the `event` argument.
+
+Expected response:
+
+```json
+{
+    "statusCode": 200,
+    "body": "{\"message\":\"User fetched successfully\",\"data\":{\"id\":101,\"name\":\"Pradeep\",\"email\":\"pradeep@example.com\"}}"
+}
+```
+
+For the logs of that functions or console log then we have to go to cloudwatch logs
+
+</details>
+
+<br>
+
+### Using serverless package from your local machine.
+
+video - https://www.youtube.com/watch?v=6oR9u7Gb0bU
+
+We will install serverless framework - https://www.serverless.com/framework/docs/getting-started
+
+```
+npm i -g serverless
+```
+
+In an empty directory, run the onboarding command. 
+
+It asks you to pick a template (choose AWS / Node.js / HTTP API or AWS / Python / HTTP API), name the service, sign in AWS credentials using access key and secret key. You can create it using IM role creation in aws:
+
+```
+serverless
+```
+
+When project is created you will see the folder structure like
+
+```
+.gitignore
+handler.js
+README.md
+serverless.yml
+```
+
+in handler.js
+```js
+exports.hello = async (event) => {
+  return {
+    statusCode: 200,
+    body: JSON.stringify({ message: 'Hello from my-service' }),
+  }
+}
+```
+
+in serverless.yml
+```yml
+# serverless.yml
+service: my-service
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  region: us-east-1
+
+functions:
+  hello:
+    handler: handler.hello
+    events:
+      - httpApi:
+          path: /
+          method: get
+```
+
+To deploy it we run the command
+
+```
+serverless deploy
+```
+
+- We can add the `environment variable in serverless.yml` file and acces that variable through `process.env`
+- If we needed some external dependency, we can do directly
+  ```
+  npm i mongodb
+  ```
+  It will create the package.json and add in it
+- To run the lambda locally and debug, we need to add the pulgin in serverless.yml
+  ```yml
+  plugins:
+  - serverless-offline
+  ```
+  Then run below command
+  ```
+  npm install serverless-offline --save-dev
+  ```
+
+  Now to run the serverless locally, run below command
+  ```
+  serverless offline
+  ```
+  It will give localhost url which we can run in postman and debug it
+
+
+<br>
+<br>
+
+> ### How do you manage environment variables and secrets in Lambda?
+
+In AWS Lambda, we manage environment variables through **Lambda Configuration**, and for sensitive information, we generally use **AWS Secrets Manager** or **AWS Systems Manager Parameter Store**.
+
+<br>
+
+### 1. Environment variables in AWS Lambda
+
+AWS Lambda provides an environment variables section where you can store configuration values as key-value pairs.
+
+For example:
+
+| Key          | Value                                                                     |
+| ------------ | ------------------------------------------------------------------------- |
+| NODE_ENV     | production                                                                |
+| DB_NAME      | ecommerce                                                                 |
+| LOG_LEVEL    | info                                                                      |
+| API_BASE_URL | [https://api.example.com](https://api.example.com?utm_source=chatgpt.com) |
+
+**How to configure them?**
+1. Open AWS Lambda.
+2. Select your Lambda function.
+3. Go to **Configuration**.
+4. Select **Environment variables**.
+5. Click **Edit**.
+6. Add your key-value pairs.
+7. Save the changes.
+
+[Guided Lab: Using Environment Variables in AWS Lambda - Tutorials Dojo](https://images.openai.com/static-rsc-4/cVjoJvD8WLmOojAl_5vpQ9NGD7hyPa7YdADDFdCZ3cav71_24HRmy_DkwiJVSbRBaZnXnNMZQV16k_yAg-yzYQRFHD4yKHzJ75XM0HY2dJ05VWZvfywZLRPeWDzreRsT4s1HGS9GbMvcspm9BTO0l4UrzSDg0hLRbtRVdVkvp4A?purpose=inline)
+
+
+Now AWS makes these variables available to your Node.js function through `process.env`.
+
+#### How to access them in Node.js?
+
+```javascript
+exports.handler = async (event) => {
+
+    const environment = process.env.NODE_ENV;
+
+    const databaseName = process.env.DB_NAME;
+
+    console.log(environment);
+    console.log(databaseName);
+
+    return {
+        statusCode: 200,
+        body: "Success"
+    };
+};
+```
+
+This is exactly how you access environment variables in a normal Node.js application.
+
+**Important:** Lambda environment variables are version-specific configuration and are encrypted at rest. However, they are not automatically hidden from people who have permission to view the function configuration.
+
+So, don't treat ordinary environment variables as a secure vault for sensitive credentials.
+
+<br>
+
+### 2. How do you manage sensitive information?
+
+Now suppose you need to store:
+
+```plaintext
+MONGO_URI
+JWT_SECRET
+RAZORPAY_KEY_SECRET
+```
+
+These are sensitive values.
+
+For this, AWS provides a service called **AWS Secrets Manager**.
+
+![hello](https://images.openai.com/static-rsc-4/0Ct9YtPiUQDbNHAMtIIabUXLPYDUoOi8l1AaSFr3lpJvPJhTMGeaRf352aRgKZaKgpnHBMv1KFDSXVmG06mAjLDaPIqIIkSBr6S9wJZ__ryn7PX_8W3blufkO8XAN71vflULXkVU0uB30pfvSnvweWYgg4ajLurrirJjlmCWf_zv1bmu1ws9d0FHtNITcmpl?purpose=fullsize)
+
+
+For example, you can create a secret called:
+
+```plaintext
+ecommerce/production/database
+```
+
+And store:
+
+```json
+{
+    "username": "admin",
+    "password": "my-database-password",
+    "host": "database.example.com",
+    "database": "ecommerce"
+}
+```
+
+You can also configure automatic secret rotation for supported credentials and rotation workflows.
+
+#### How do you access Secrets Manager from Lambda?
+
+First, install the AWS SDK package:
+
+```bash
+npm install @aws-sdk/client-secrets-manager
+```
+
+Then use the following code:
+
+```javascript
+const {
+    SecretsManagerClient,
+    GetSecretValueCommand
+} = require("@aws-sdk/client-secrets-manager");
+
+const client = new SecretsManagerClient({
+    region: "ap-south-1"
+});
+
+let cachedSecret;
+
+async function getDatabaseSecret() {
+
+    if (cachedSecret) {
+        return cachedSecret;
+    }
+
+    const response = await client.send(
+        new GetSecretValueCommand({
+            SecretId: "ecommerce/production/database"
+        })
+    );
+
+    cachedSecret = JSON.parse(response.SecretString);
+
+    return cachedSecret;
+}
+
+exports.handler = async (event) => {
+
+    const dbSecret = await getDatabaseSecret();
+
+    console.log("Database secret retrieved");
+
+    // Use dbSecret to configure your database connection.
+
+    return {
+        statusCode: 200,
+        body: "Success"
+    };
+};
+```
+
+Here is what happens:
+
+1. Lambda starts executing.
+2. It checks whether the secret is already cached.
+3. If not, it requests the secret from AWS Secrets Manager.
+4. Secrets Manager returns the secret.
+5. We parse the JSON response.
+6. We use the credentials to establish a database connection.
+
+The caching here is in memory. It can be reused if AWS reuses the same execution environment, but it isn't guaranteed to persist.
+
+Also, this example doesn't automatically refresh a rotated secret. You need a refresh or expiry strategy when credentials rotate.
+
+#### How does Lambda get permission to access Secrets Manager?
+
+
+Your Lambda function cannot automatically access every AWS service.
+
+You need to configure an **IAM Execution Role**.
+
+You need to attach an IAM policy similar to this:
+
+```json
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Action": [
+                "secretsmanager:GetSecretValue"
+            ],
+            "Resource": "arn:aws:secretsmanager:ap-south-1:123456789012:secret:ecommerce/production/database-*"
+        }
+    ]
+}
+```
+
+This allows the Lambda execution role to retrieve the specified secret.
+
+If the secret uses a customer-managed KMS key, the role also needs the appropriate `kms:Decrypt` permission.
+
+**Interview point:** We should follow the principle of least privilege, meaning Lambda should only have access to the secrets it actually needs.
+
+<br>
+<br>
+
+> ### What is a cold start in AWS Lambda, and how can you reduce it?
+
+When a Lambda function is invoked for the first time, or when AWS needs additional execution environments to handle increased traffic, AWS performs some initialization before executing your actual function.
+
+This initialization time is called a **Cold Start**.
+
+<br>
+
+#### How can we reduce Cold Starts?
+
+There are several ways:
+
+**1. Provisioned Concurrency**
+
+This is one of the most effective solutions.
+
+AWS keeps a specified number of Lambda execution environments initialized and ready to handle requests.
+
+For example:
+
+- You configure 10 provisioned concurrent executions.
+- AWS keeps 10 environments initialized.
+- When requests arrive, they can use these ready environments.
+- This significantly reduces cold-start latency.
+
+Note: Provisioned Concurrency has additional costs.
+
+**2. Reduce package size**
+
+Avoid installing unnecessary npm packages.
+
+For example, instead of importing an entire large library, import only the functionality you need.
+
+Smaller deployment packages generally mean faster initialization.
+
+**3. Initialize reusable resources outside the handler**
+
+In Node.js, create database clients and SDK clients outside the Lambda handler.
+
+Example:
+
+```javascript
+const AWS = require("aws-sdk");
+
+const s3 = new AWS.S3();
+
+// Reused across warm invocations
+exports.handler = async (event) => {
+    const result = await s3.listBuckets().promise();
+
+    return {
+        statusCode: 200,
+        body: JSON.stringify(result)
+    };
+};
+```
+
+This avoids recreating the client on every invocation.
+
+
+**4. Avoid unnecessary initialization**
+
+Don't perform expensive operations during application initialization unless required.
+
+For example:
+
+- Loading unnecessary modules.
+- Reading large configuration files.
+- Establishing unnecessary connections.
+- Performing expensive computations.
+
+#### Important interview point
+
+**Does increasing Lambda memory reduce cold starts?**
+
+It can.
+
+Increasing Lambda memory also increases the CPU resources available to the function.
+
+This can speed up runtime initialization and dependency loading.
+
+However, it doesn't guarantee that cold starts will disappear.
+
+<br>
+<br>
+
+> ### What is provisioned concurrency, and how is it different from reserved concurrency?
+
+#### What is Provisioned Concurrency?
+
+Provisioned Concurrency means **AWS keeps a specified number of Lambda execution environments initialized and ready to handle incoming requests.**
+
+This helps reduce cold starts.
+
+**Important:** Provisioned Concurrency has additional charges, even when those environments aren't processing requests.
+
+<br>
+
+#### What is Reserved Concurrency?
+
+Reserved Concurrency means **you reserve a specific amount of concurrency capacity for a Lambda function and set its maximum concurrent executions.**
+
+It helps prevent one Lambda function from consuming all available account concurrency.
+
+**Example:**
+
+Imagine your application has three Lambda functions:
+
+- Order processing
+- Payment processing
+- Email notifications
+
+You configure:
+
+| Lambda function     | Reserved concurrency |
+| ------------------- | -------------------- |
+| Order processing    | 50                   |
+| Payment processing  | 30                   |
+| Email notifications | 20                   |
+
+Now:
+
+- Order processing can execute a maximum of 50 concurrent requests.
+- Payment processing can execute a maximum of 30.
+- Email notifications can execute a maximum of 20.
+
+If order processing receives 100 simultaneous requests, only 50 can execute concurrently. The remaining requests may be throttled or retried depending on the invocation mechanism.
+
+**Important:** Reserved Concurrency does not pre-initialize execution environments and does not directly eliminate cold starts.
+
+<br>
+
+#### Can we use both together?
+
+Yes
+
+You can configure both for the same Lambda function.
+
+For example:
+
+- Reserved Concurrency = 100
+- Provisioned Concurrency = 20
+
+This means:
+
+- The function can execute a maximum of 100 concurrent requests.
+- 20 execution environments are pre-initialized.
+- Requests beyond the provisioned capacity can use additional environments, subject to available concurrency.
+- Those additional environments might experience cold starts.
+
+**Example configuration**
+
+Reserved concurrency
+
+**100**
+
+20 provisioned environments
+
+80 additional capacity
+
+Illustration: 20 environments are pre-initialized within the function's 100-concurrency limit.
+
+<br>
+<br>
+
+> ### What are Lambda layers, and when would you use them?
+
+**AWS Lambda Layers allow you to share common code, libraries, dependencies, and other resources across multiple Lambda functions without packaging them separately inside every function.**
+
+Let's understand with a Node.js example.
+
+Imagine you're building an e-commerce application with three Lambda functions:
+
+1. `createOrder`
+2. `updateOrder`
+3. `cancelOrder`
+
+All three functions use the same npm libraries:
+
+- `jsonwebtoken`
+- `lodash`
+- Common utility functions
+- Database connection configuration
+
+Without Lambda Layers, you would need to package these dependencies separately with each Lambda function.
+
+With Lambda Layers, you can package common dependencies once and attach that layer to multiple Lambda functions.
+
+
+### **4. When would you use Lambda Layers?**
+
+Here are some practical scenarios:
+
+| Scenario                 | Why use a layer?                          |
+| ------------------------ | ----------------------------------------- |
+| Common npm dependencies  | Share dependencies across functions       |
+| Logging utility          | Reuse the same logger                     |
+| Database utilities       | Share database helper code                |
+| Authentication utilities | Reuse common JWT verification code        |
+| Monitoring libraries     | Share monitoring and tracing dependencies |
+
+For example, if 20 Lambda functions use the same authentication utility, you can maintain that utility in one layer rather than duplicating it across all 20 functions.
+
+#### Important things to remember
+
+1. A Lambda function can use multiple layers.
+2. Layers are versioned. When you publish a new version, you can attach that version to your functions.
+3. Layers can be shared across multiple Lambda functions.
+4. Layers must be compatible with the function's runtime and architecture.
+5. A Lambda function and all its layers together have a maximum unzipped deployment size of 250 MB.
+6. Updating a layer does not automatically update functions already using an older layer version.
+
+
+<br>
+<br>
+
+> ### How we create the lambda such that i want the functionality that one lambda call another lambda
+
+In AWS, one Lambda function can call another Lambda function. This is called **Lambda-to-Lambda invocation**.
+
+First, create two Lambda functions from AWS Console.
+- `orderLambda`
+- `emailLambda`
+
+#### Step 1: Create Email Lambda (Lambda B)
+
+This Lambda will receive data and send an email.
+
+`emailLambda/index.js`
+
+```javascript
+exports.handler = async (event) => {
+    console.log("Received event:", event);
+
+    const { email, orderId } = event;
+
+    // Your email sending logic here
+    console.log(`Sending email to ${email}`);
+    console.log(`Order ID: ${orderId}`);
+
+    return {
+        success: true,
+        message: "Email sent successfully"
+    };
+};
+```
+
+#### Step 2: Create Order Lambda (Lambda A)
+
+Now we need to invoke the second Lambda from the first Lambda.
+
+First, install the AWS SDK package:
+
+```bash
+npm install @aws-sdk/client-lambda
+```
+
+`orderLambda/index.js`
+
+```javascript
+const {
+    LambdaClient,
+    InvokeCommand
+} = require("@aws-sdk/client-lambda");
+
+const lambdaClient = new LambdaClient({
+    region: "ap-south-1"
+});
+
+exports.handler = async (event) => {
+
+    // Assume order is created successfully
+    const order = {
+        orderId: "ORD123",
+        email: "user@gmail.com"
+    };
+
+    // Invoke another Lambda
+    const command = new InvokeCommand({
+        FunctionName: "emailLambda",
+
+        InvocationType: "RequestResponse",
+
+        Payload: Buffer.from(JSON.stringify({
+            email: order.email,
+            orderId: order.orderId
+        }))
+    });
+
+    const response = await lambdaClient.send(command);
+
+    const result = JSON.parse(
+        Buffer.from(response.Payload).toString()
+    );
+
+    return {
+        message: "Order created",
+        emailLambdaResponse: result
+    };
+};
+```
+
+#### 3. Important: InvocationType
+
+AWS provides three invocation types.
+
+| Type              | Meaning                                                           |
+| ----------------- | ----------------------------------------------------------------- |
+| `RequestResponse` | Synchronous call. Waits for the second Lambda's response.         |
+| `Event`           | Asynchronous call. Does not wait for the second Lambda to finish. |
+| `DryRun`          | Checks whether you have permission to invoke the Lambda.          |
+
+
+#### 4. Very important: IAM permissions
+
+Just because Lambda A knows the name of Lambda B doesn't mean it can invoke it.
+
+You must give Lambda A permission to invoke Lambda B.
+
+Go to:
+
+1. AWS Console → IAM.
+2. Roles → Find the execution role of `orderLambda`.
+3. Add permissions.
+4. Attach a policy allowing `lambda:InvokeFunction` on `emailLambda`.
+
+Example IAM policy:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "lambda:InvokeFunction",
+      "Resource": "arn:aws:lambda:ap-south-1:123456789:function:emailLambda"
+    }
+  ]
+}
+```
+
+Replace the account ID with your AWS account ID.
+
+#### 5. What happens if Lambda B fails?
+
+This is important in production.
+
+For asynchronous invocation (`Event`), configure:
+
+- Retry attempts.
+- Dead Letter Queue (DLQ).
+- Lambda asynchronous invocation failure destination.
+- CloudWatch monitoring.
+
+For synchronous invocation (`RequestResponse`), handle errors in Lambda A and decide whether to retry.
+
+<br>
+<br>
+
 > ### Payment gateway intergration
 
 A customer adds a product to the cart and clicks **Pay Now**.

@@ -164,6 +164,8 @@ Based on the technologies we've discussed and the code you've shared:
     each process.nextTick() and Promises
 - Thread pool working
 - Is node js single thread or multi thread
+- Payment gateway intergration
+- How you gonna upgrade the node version in project
 - How to handle CPU-intensive tasks
 - what is Worker Thread or child thread
 - How can you monitor the performance of a Node.js app
@@ -194,6 +196,7 @@ Based on the technologies we've discussed and the code you've shared:
 - Mongoose -ODM
 - Database Sharding
 - CAP theorem
+- Lambda functions
 
 <br>
 
@@ -239,6 +242,8 @@ ON users.id = addresses.user_id;
         SELECT AVG(salary) FROM users
     );
     ```
+- PostgreSQL k changes vs mySQL
+- When will you choose MySQL vs PostgreSQL
 
 <br>
 
