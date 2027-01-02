@@ -5920,9 +5920,9 @@ Servers communicate and synchronize data - **Shared product inventory**
 
 Now, CAP Theorem says a distributed system has three important properties:
 
-- **C – Consistency**
-- **A – Availability**
-- **P – Partition Tolerance**
+- **C – Consistency** - Every read receives the most recent write or an error
+- **A – Availability** - Every request receives a response, without guarantee that it contains the most recent version of the information
+- **P – Partition Tolerance** - The system continues to operate despite arbitrary partitioning due to network failures
 
 Let's understand each one.
 
@@ -6117,68 +6117,14 @@ The actual trade-off between consistency and availability happens when a network
 
 <br>
 
-> ### Choosing the Best Database
+> ### Techniques to scale a relational database
 
-video - https://youtu.be/SxkdolSNZPc?si=znbRVonoIye2XK1U
-
-![alt text](image-27.png)
-
-![alt text](image-28.png)
-
-![alt text](image-29.png)
-
-![alt text](image-30.png)
-
-<br>
-
-> ### Database replication
-
-video - https://www.youtube.com/watch?v=3CF4mVEhMKE
-
-![alt text](image-11.png)
-
-![alt text](image-12.png)
-
-![alt text](image-13.png)
-
-![alt text](image-14.png)
-
-<br>
-
-> ### What is Message Queue | RabbitMQ | Kafka
-
-video - https://www.youtube.com/watch?v=IeLP6UhdT78
-
-![alt text](image-15.png)
-
-![alt text](image-16.png)
-
-![alt text](image-17.png)
-
-![alt text](image-18.png)
-
-![alt text](image-19.png)
-
-![alt text](image-20.png)
-
-![alt text](image-21.png)
-
-![alt text](image-22.png)
-
-![alt text](image-23.png)
-
-<br>
-
-
-> ### How to Scale the Database | System Design Basics
-
-video - https://youtu.be/Am9LI2Ea6Xo?si=f8_bF_a4t9ip2xV0
-
-![alt text](image-24.png)
-
-![alt text](image-25.png)
-
-![alt text](image-26.png)
+master-slave replication
+master-master replication
+federation
+sharding
+denormalization
+SQL tuning
 
 <br>
 
